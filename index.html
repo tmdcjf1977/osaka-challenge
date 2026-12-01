@@ -187,6 +187,10 @@
   .lb.live{background:var(--red-soft);color:#B91C1C;border:1px solid #FECACA}
   .lb.open{background:#F8FAFC;color:#94A3B8;border:1px solid #EEF2F7}
   .lb .cd{font-variant-numeric:tabular-nums}
+  .dstat .dline{line-height:1.55}
+  .dstat .lb.saved{margin-top:2px;background:#F1F5F9;color:#475569;border:1px solid #E2E8F0}
+  .dstat .lb.cv-ok{margin-top:2px;background:var(--green-soft);color:#047857;border:1px solid #A7F3D0}
+  .dstat .lb.cv-no{margin-top:2px;background:var(--amber-soft);color:#B45309;border:1px solid #FDE68A}
   @media (max-width:420px){
     .drow{grid-template-columns:56px minmax(78px,1fr);grid-template-areas:"name input" "stat stat";row-gap:5px}
     .dname{grid-area:name}
@@ -194,6 +198,31 @@
     .dstat{grid-area:stat;text-align:left}
     .dname .tday{display:none}
   }
+
+  /* ── 운동 종류 선택기 · 기타운동 환산 ──── */
+  .sportsel{border:1px solid #BFDBFE;background:linear-gradient(180deg,#F8FBFF,#EFF6FF);border-radius:14px;padding:11px 12px;margin:2px 0 12px}
+  .sportsel .ss-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .sportsel .ss-t{font-size:12.5px;font-weight:800;color:#1D4ED8;letter-spacing:-.01em}
+  .sportsel .ss-note{font-size:10.5px;font-weight:700;color:#64748B}
+  .sportopts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:9px}
+  @media (max-width:560px){ .sportopts{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .sopt{appearance:none;border:1.5px solid #DBEAFE;background:#fff;color:var(--ink2);font:inherit;border-radius:11px;
+    padding:8px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:.15s;min-width:0}
+  .sopt b{font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .sopt em{font-size:9.5px;font-style:normal;font-weight:700;color:var(--muted)}
+  .sopt:hover{border-color:#93C5FD}
+  .sopt:active{transform:scale(.97)}
+  .sopt.on{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+  .sopt.on b{color:#1D4ED8}
+  .sopt.on em{color:#2563EB}
+  .convbox{border:1px solid #A7F3D0;background:var(--green-soft);border-radius:12px;padding:9px 11px;margin-top:11px}
+  .convbox.warn{border-color:#FDE68A;background:var(--amber-soft)}
+  .convbox .cv-h{font-size:11.5px;font-weight:800;color:#047857;letter-spacing:-.01em}
+  .convbox.warn .cv-h{color:#B45309}
+  .convbox .cv-l{font-size:11px;font-weight:700;color:#334155;margin-top:4px;line-height:1.6;font-variant-numeric:tabular-nums}
+  .convbox .cvday{display:inline-block;margin-right:8px}
+  .convbox .cvday.warn{color:#B45309}
+  .dinput input.min{border-color:#BFDBFE;background:#F8FBFF}
 
   /* ── summary grid ─────────────────────── */
   .sumgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
@@ -479,6 +508,7 @@
       <span class="pill">13주 · 주 25km</span>
       <span class="pill" id="pillPen">미달 주 10,000원</span>
       <span class="pill" id="pillDeduct">인증 1회당 2,000원 차감</span>
+      <span class="pill" id="pillSport">기타운동 30분 = 5km</span>
     </div>
     <div class="modebadge" id="modeBadge" role="status" style="display:none"></div>
     <p id="heroSub">2026.11.30(월) ~ 2027.02.28(일) · 5명 · 김연아 · 박금숙 · 안주형 · 임나은 · 한승철</p>
@@ -513,7 +543,7 @@
       <div class="chead">
         <div>
           <h2>내 기록 입력</h2>
-          <div class="sub">이름을 고른 뒤 요일별 거리를 입력하세요</div>
+          <div class="sub">이름을 고른 뒤 운동 종류를 선택하고 거리(km) 또는 기타운동 시간(분)을 입력하세요</div>
         </div>
         <button class="addbtn" id="btnAddPerson" type="button" aria-haspopup="dialog" aria-controls="addPersonModal">＋ 인원 추가</button>
       </div>
@@ -548,7 +578,16 @@
         <div class="pg-err" id="pinErr" role="alert"></div>
       </div>
 
+      <div class="sportsel" id="sportSel" role="group" aria-label="운동 종류 선택">
+        <div class="ss-h">
+          <span class="ss-t">운동 종류</span>
+          <span class="ss-note" id="sportNote">달리기 = km 입력 · 기타운동 = 분 입력 (30분 이상 → 5km 인정)</span>
+        </div>
+        <div class="sportopts" id="sportOpts"></div>
+      </div>
+
       <div class="days" id="dayList"></div>
+      <div class="convbox warn hidden" id="sportConv" role="status" aria-live="polite"></div>
 
       <div class="sumgrid">
         <div class="sg"><div class="k">주 합계</div><div class="v" id="inSum">0<small>km</small></div></div>
@@ -582,6 +621,7 @@
         · 각 날짜 칸은 <b>그 날짜 23:59:59</b>(한국 시간)가 지나면 자동으로 <b>🔒 마감</b> 처리되고 수정할 수 없습니다.<br>
         · <b>입력·수정은 본인만</b>: 이름을 누른 뒤 그 사람의 <b>4자리 PIN</b>을 처음 한 번 설정하면, 그 다음부터는 그 기기에서 바로 입력됩니다. 조회(누적·차트·벌금)는 누구나 볼 수 있습니다. 공용 기기라면 <b>🔒 잠금</b>을 눌러 이 기기에 기억된 PIN을 지우세요.<br>
         · 아직 마감 전인 날짜는 <b>23:59 마감</b> 표시와 남은 시간이 1초 단위로 갱신됩니다.<br>
+        · <b>운동 종류</b>: <b>달리기</b>는 거리(km), <b>기타운동(계단오르기 · 천국의계단 · 실내자전거)</b>은 시간(분)을 입력합니다. 기타운동은 <b>30분 이상 인증 시 5km 인정</b>(30분 미만은 미인정)으로 저장되고, 입력하는 즉시 환산 결과가 표시됩니다.<br>
         · <b>마감된 날짜의 빈 칸은 0km</b>로 계산됩니다(기록을 안 넣은 날 = 안 뛴 날).<br>
         · <b>벌금</b>: 주간 목표 미달 시 기본 벌금에서 그 주 <b>달리기 인증(0km 초과 기록) 1회당</b> 일정액이 차감되고, 남은 금액이 벌금입니다 — <span id="rulePen">기본 ₩10,000 · 1회 ₩8,000 · 3회 ₩4,000 · 5회 이상 ₩0</span><br>
         <span id="ruleServer">· 거리는 <b>Google 스프레드시트</b>에 저장되고 참가자 모두가 <b>같은 데이터</b>를 봅니다. 상단 <b>↻ 새로고침</b> 또는 1분 자동 동기화로 다른 사람의 입력이 반영됩니다.<br>
@@ -647,6 +687,7 @@
         · <b>달성 ₩0</b>: 주간 합계 25km 이상 (초록)<br>
         · <b>미달 벌금</b>: 기본 ₩10,000에서 그 주 <b>달리기 인증(0km 초과 기록) 1회당 ₩2,000</b> 차감 → 1회 ₩8,000 · 2회 ₩6,000 · 3회 ₩4,000 · 4회 ₩2,000 · 5회 이상 ₩0<br>
         · <b>예상 ₩8,000</b>: 진행 중인 주의 현재 기록 기준 — 남은 날짜에 더 달리면 줄어듭니다 (노랑)<br>
+        · <b>기타운동 30분 이상 = 5km</b>: 계단오르기 · 천국의계단 · 실내자전거를 30분 이상 인증하면 5km 로 환산되어 주간 합계·달리기 인증 횟수에 그대로 반영됩니다 (30분 미만 미인정)<br>
         · <b>확정 ₩8,000</b>: 그 주 일요일 23:59가 지난 뒤 남은 금액 (빨강)<br>
         · <b>–</b>: 아직 시작하지 않은 주 (회색)
       </p>'
@@ -761,6 +802,32 @@
   /* 로컬 미리보기 모드의 PIN 해시 — { 이름키: 해시 } */
   var PIN_LOCAL_KEY = "osaka-pin-local-v1";
 
+  /* ── 운동 종류 · 기타운동 환산 규칙 ──
+     달리기 = km 직접 입력 / 기타운동 = 분 입력 → 30분 이상이면 5km 로 환산해 저장(서버에는 km 숫자 5 만 저장) */
+  var SPORTS = {
+    run:    { name: "달리기",     emoji: "🏃", unit: "km", cross: false },
+    stairs: { name: "계단오르기", emoji: "🪜", unit: "분", cross: true },
+    heaven: { name: "천국의계단", emoji: "🏢", unit: "분", cross: true },
+    bike:   { name: "실내자전거", emoji: "🚴", unit: "분", cross: true }
+  };
+  var SPORT_ORDER = ["run", "stairs", "heaven", "bike"];
+  var SPORT_MIN_MINUTES = 30;   /* 기타운동 인정 최소 시간(분) */
+  var SPORT_KM_CREDIT = 5;      /* 기타운동 30분 이상 인정 거리(km) */
+  var SPORT_MAX_MINUTES = 1440; /* 하루(24시간) 넘는 입력은 무시 */
+  var SPORT_SEL_KEY = "osaka_sport_v1";
+  var SPORT_LOG_KEY = "osaka_sport_log_v1";
+
+  var sport = "run";
+  try{ if (SPORTS[localStorage.getItem(SPORT_SEL_KEY)]) sport = localStorage.getItem(SPORT_SEL_KEY); }catch(err){}
+  /* 분 입력 초안 — "w:p:d" → 입력 중인 문자열 (화면을 다시 그려도 유지) */
+  var sportDraft = {};
+  /* 어느 기타운동으로 몇 분 인증했는지 — "w:p:d" → {sport, min, km} (서버 진실 소스는 km 뿐) */
+  var sportLog = {};
+  try{
+    var slRaw = localStorage.getItem(SPORT_LOG_KEY);
+    if (slRaw){ var slObj = JSON.parse(slRaw); if (slObj && typeof slObj === "object") sportLog = slObj; }
+  }catch(err2){ sportLog = {}; }
+
   /* ═══════════════════════ 연동 설정 ═══════════════════════ */
   /* 배포한 Apps Script 웹앱의 /exec 주소를 넣으면 구글 시트와 연결된다.
      예) const GAS_API_URL = "https://script.google.com/macros/s/AKfy…/exec";
@@ -866,7 +933,127 @@
       + parts.join(' · ') + ' · 5회 이상 ' + fmtWon(0) + '<br>'
       + '· <b>예상 ' + fmtWon(base - step) + '</b>: 진행 중인 주의 현재 기록 기준 — 남은 날짜에 더 달리면 줄어듭니다 (노랑)<br>'
       + '· <b>확정</b>: 그 주 일요일 23:59가 지난 뒤 남은 금액 (빨강)<br>'
-      + '· <b>–</b>: 아직 시작하지 않은 주 (회색)';
+      + '· <b>기타운동 30분 이상 = 5km</b>: 계단오르기 · 천국의계단 · 실내자전거를 <b>' + SPORT_MIN_MINUTES + '분 이상</b> 인증하면 <b>' + SPORT_KM_CREDIT + 'km</b> 로 환산해 주간 합계·달리기 인증 횟수에 반영합니다 (30분 미만 미인정)'
+      + '<br>· <b>–</b>: 아직 시작하지 않은 주 (회색)';
+  }
+
+  /* ═══════════════════════ 운동 종류 · 기타운동 환산 ═══════════════════════ */
+  function sportDef(k){ return SPORTS[k] || SPORTS.run; }
+  function isCrossSport(k){ return !!(SPORTS[k] && SPORTS[k].cross); }
+  function sportKeyOf(w, p, d){ return w + ":" + p + ":" + d; }
+  /* 분 입력 초안은 운동 종류마다 따로 둔다 (계단오르기에서 친 분이 자전거 칸에 남지 않도록) */
+  function draftKeyOf(w, p, d){ return sportKeyOf(w, p, d) + ":" + sport; }
+  /* 입력 문자열 → 분(정수). 빈 값 = null, 숫자가 아니면 NaN */
+  function parseMinutes(raw){
+    var s = String(raw === null || raw === undefined ? "" : raw).replace(/\s/g, "").replace(",", ".");
+    if (s === "") return null;
+    var n = parseFloat(s);
+    if (!isFinite(n) || n < 0) return NaN;
+    return Math.floor(n);
+  }
+  /* 기타운동 분 → 인정 km (30분 이상 = 5km, 그 외 0) */
+  function minToKm(min){
+    var n = Number(min);
+    if (!isFinite(n)) return 0;
+    return n >= SPORT_MIN_MINUTES ? SPORT_KM_CREDIT : 0;
+  }
+  function sportEntry(w, p, d){ return sportLog[sportKeyOf(w, p, d)] || null; }
+  function writeSportLog(){
+    try{ localStorage.setItem(SPORT_LOG_KEY, JSON.stringify(sportLog)); }catch(err){}
+  }
+  function setSportEntry(w, p, d, entry){
+    var key = sportKeyOf(w, p, d);
+    if (!entry){
+      if (sportLog[key]){ delete sportLog[key]; writeSportLog(); }
+      return;
+    }
+    sportLog[key] = { sport: entry.sport, min: entry.min, km: entry.km };
+    writeSportLog();
+  }
+  /* 운동 종류 버튼 4종을 그리고 선택 표시를 맞춘다 */
+  function renderSportOptions(){
+    var box = document.getElementById("sportOpts");
+    if (!box) return;
+    var html = "", i;
+    for (i = 0; i < SPORT_ORDER.length; i++){
+      var k = SPORT_ORDER[i], sp = SPORTS[k], on = (k === sport);
+      html += '<button class="sopt' + (on ? " on" : "") + '" type="button" data-sport="' + k + '" aria-pressed="' + (on ? "true" : "false") + '">'
+        + '<b>' + sp.emoji + ' ' + sp.name + '</b><em>' + sp.unit + '</em></button>';
+    }
+    if (box.innerHTML !== html) box.innerHTML = html;
+    var note = document.getElementById("sportNote");
+    if (note){
+      note.textContent = isCrossSport(sport)
+        ? (sportDef(sport).name + " = 분 입력 · " + SPORT_MIN_MINUTES + "분 이상 인증 시 " + SPORT_KM_CREDIT + "km 인정")
+        : ("달리기 = km 입력 · 기타운동 = 분 입력 (" + SPORT_MIN_MINUTES + "분 이상 → " + SPORT_KM_CREDIT + "km 인정)");
+    }
+  }
+  /* 한 날짜 칸의 오른쪽 상태 칩 (마감 / PIN / 환산 / 저장됨) */
+  function dayStatHtml(w, p, d){
+    var dt = dateOf(w, d);
+    var locked = isLocked(w, d);
+    var isToday = sameDay(dt, today());
+    var pinLocked = pinLockedFor(p);
+    var lb;
+    if (pinLocked && !locked) lb = '<span class="lb lock">🔒 PIN 잠금</span>';
+    else if (locked) lb = '<span class="lb lock">🔒 마감</span>';
+    else if (isToday) lb = '<span class="lb live">23:59 마감<span class="cd" data-lock="' + lockAt(dt).getTime() + '"></span></span>';
+    else lb = '<span class="lb open">23:59 마감</span>';
+    var extra = "";
+    if (isCrossSport(sport)){
+      var mins = parseMinutes(sportDraft[draftKeyOf(w, p, d)]);
+      if (mins !== null && isFinite(mins)){
+        extra += '<span class="lb cv ' + (mins >= SPORT_MIN_MINUTES ? "cv-ok" : "cv-no") + '">'
+          + (mins >= SPORT_MIN_MINUTES ? "✓ " + SPORT_KM_CREDIT + "km 인정" : SPORT_MIN_MINUTES + "분 미만 · 미인정") + '</span>';
+      }
+    }
+    var v = state.daily[w][p][d];
+    if (v !== null && v !== undefined) extra += '<span class="lb saved">저장됨: ' + fmtKm(v) + 'km</span>';
+    return (extra ? '<div class="dline">' + extra + '</div>' : '') + '<div class="dline">' + lb + '</div>';
+  }
+  /* 날짜 칸 하나만 다시 그린다 (입력 중 포커스를 잃지 않도록) */
+  function refreshDayStat(d){
+    var el = dayList.querySelector('[data-stat="' + d + '"]');
+    if (el) el.innerHTML = dayStatHtml(cur, sel, d);
+    updateCountdowns();
+  }
+  /* 기타운동 환산 안내 박스 — 입력하는 즉시 결과를 보여준다 */
+  function renderSportConv(){
+    var box = document.getElementById("sportConv");
+    if (!box) return;
+    var w = cur, p = sel, d, lines = [], okDays = 0, entry, ed;
+    if (isCrossSport(sport)){
+      for (d = 0; d < DAYS; d++){
+        var mins = parseMinutes(sportDraft[draftKeyOf(w, p, d)]);
+        if (mins === null || !isFinite(mins)) continue;
+        if (mins >= SPORT_MIN_MINUTES){
+          okDays++;
+          lines.push('<span class="cvday">' + DOW[d] + " " + mins + "분 → ✓ " + SPORT_KM_CREDIT + "km 인정</span>");
+        } else {
+          lines.push('<span class="cvday warn">' + DOW[d] + " " + mins + "분 → " + SPORT_MIN_MINUTES + "분 미만 · 0km (미인정)</span>");
+        }
+      }
+      box.className = "convbox" + (okDays ? "" : " warn");
+      box.innerHTML = '<div class="cv-h">'
+        + (okDays ? "✓ " + sportDef(sport).name + " " + okDays + "일 → " + SPORT_KM_CREDIT + "km × " + okDays + " = " + (SPORT_KM_CREDIT * okDays) + "km 환산 인정"
+                  : sportDef(sport).emoji + " " + sportDef(sport).name + " · " + SPORT_MIN_MINUTES + "분 이상 입력하면 " + SPORT_KM_CREDIT + "km 로 인정됩니다")
+        + '</div><div class="cv-l">'
+        + (lines.length ? lines.join("<br>") : "분(예: 35)을 입력하면 " + SPORT_MIN_MINUTES + "분 기준 환산 결과가 여기에 바로 표시됩니다.")
+        + '</div>';
+      return;
+    }
+    /* 달리기 모드 — 이번 주에 기타운동으로 저장한 기록을 부가 표시 */
+    for (d = 0; d < DAYS; d++){
+      entry = sportEntry(w, p, d);
+      if (!entry) continue;
+      var v = state.daily[w][p][d];
+      if (v === null || v === undefined) continue;   /* 서버 기록이 지워졌으면 표시하지 않는다 */
+      ed = sportDef(entry.sport);
+      lines.push('<span class="cvday">' + DOW[d] + " " + ed.emoji + " " + ed.name + " " + entry.min + "분 → " + fmtKm(v) + "km</span>");
+    }
+    if (!lines.length){ box.className = "convbox hidden"; box.innerHTML = ""; return; }
+    box.className = "convbox";
+    box.innerHTML = '<div class="cv-h">이번 주 기타운동 환산 기록</div><div class="cv-l">' + lines.join("<br>") + '</div>';
   }
 
   /* ═══════════════════════ 상태 모델 ═══════════════════════ */
@@ -1618,6 +1805,8 @@
     renderPinGate(p);
 
     var html = "";
+    var cross = isCrossSport(sport);
+    var sd = sportDef(sport);
     for (var d = 0; d < DAYS; d++){
       var dt = dateOf(w, d);
       var locked = isLocked(w, d);
@@ -1626,23 +1815,31 @@
       var cls = "drow";
       if (locked) cls += " locked";
       if (isToday && !locked) cls += " today";
-      var lb;
-      if (pinLocked && !locked) lb = '<span class="lb lock">🔒 PIN 잠금</span>';
-      else if (locked) lb = '<span class="lb lock">🔒 마감</span>';
-      else if (isToday) lb = '<span class="lb live">23:59 마감<span class="cd" data-lock="' + lockAt(dt).getTime() + '"></span></span>';
-      else lb = '<span class="lb open">23:59 마감</span>';
+      var dis = (locked || pinLocked) ? ' disabled aria-disabled="true"' : "";
+      var inp;
+      if (cross){
+        var draft = sportDraft[draftKeyOf(w, p, d)];
+        draft = (draft === null || draft === undefined) ? "" : String(draft).replace(/"/g, "&quot;");
+        inp = '<div class="dinput"><input class="min" type="number" inputmode="numeric" min="0" step="1" data-d="' + d + '"'
+          + ' data-unit="min" value="' + draft + '" placeholder="예: 35"' + dis
+          + ' aria-label="' + PEOPLE[p] + ' ' + (w + 1) + '주차 ' + DOW[d] + '요일 ' + sd.name + ' 시간(분)">'
+          + '<span class="unit">분</span></div>';
+      } else {
+        inp = '<div class="dinput"><input type="number" inputmode="decimal" min="0" step="0.01" data-d="' + d + '"'
+          + ' data-unit="km" value="' + (v === null ? "" : v) + '" placeholder="0.00"' + dis
+          + ' aria-label="' + PEOPLE[p] + ' ' + (w + 1) + '주차 ' + DOW[d] + '요일 거리(km)">'
+          + '<span class="unit">km</span></div>';
+      }
 
       html += '<div class="' + cls + '">'
         + '<div class="dname"><b>' + DOW[d] + '</b><span>' + md(dt) + (isToday && !locked ? ' <em class="tday">오늘</em>' : '') + '</span></div>'
-        + '<div class="dinput"><input type="number" inputmode="decimal" min="0" step="0.01" data-d="' + d + '"'
-        + ' value="' + (v === null ? "" : v) + '" placeholder="0.00"'
-        + ((locked || pinLocked) ? ' disabled aria-disabled="true"' : "")
-        + ' aria-label="' + PEOPLE[p] + ' ' + (w + 1) + '주차 ' + DOW[d] + '요일 거리(km)">'
-        + '<span class="unit">km</span></div>'
-        + '<div class="dstat">' + lb + '</div>'
+        + inp
+        + '<div class="dstat" data-stat="' + d + '">' + dayStatHtml(w, p, d) + '</div>'
         + '</div>';
     }
     dayList.innerHTML = html;
+    renderSportOptions();
+    renderSportConv();
 
     /* 요약 */
     inSum.innerHTML = fmtKm(rec.sum) + '<small>km</small>';
@@ -1832,18 +2029,18 @@
       return;
     }
     if (pinLockedFor(sel)){
-      var pv = state.daily[cur][sel][d];
-      inp.value = (pv === null || pv === undefined) ? "" : pv;
+      restoreDayInput(inp, d);
       toast(pinSetFor(sel)
         ? "🔒 " + PEOPLE[sel] + " 님의 PIN을 입력해야 수정할 수 있습니다"
         : "🔒 먼저 본인 4자리 PIN을 설정하세요", "err");
       return;
     }
     if (isLocked(cur, d)){
-      inp.value = state.daily[cur][sel][d] === null ? "" : state.daily[cur][sel][d];
+      restoreDayInput(inp, d);
       toast("🔒 23:59 마감된 날짜는 수정할 수 없습니다", "err");
       return;
     }
+    if (isCrossSport(sport)){ handleSportInput(inp, d); return; }
     var raw = inp.value.trim();
     var v = null;
     if (raw !== ""){
@@ -1863,9 +2060,75 @@
     if (!inp || inp.tagName !== "INPUT" || !inp.hasAttribute("data-d")) return;
     var d = parseInt(inp.getAttribute("data-d"), 10);
     if (isFinite(d)) flushSave(cur, sel, d);
+    if (isCrossSport(sport)) return;   /* 분 입력은 지우지 않고 그대로 둔다 */
     var v = state.daily[cur][sel][d];
     inp.value = (v === null || v === undefined) ? "" : v;
   }, true);
+
+  /* 입력칸을 현재 모드에 맞는 값으로 되돌린다 (PIN 잠금·마감) */
+  function restoreDayInput(inp, d){
+    if (isCrossSport(sport)){
+      var kd = sportDraft[draftKeyOf(cur, sel, d)];
+      inp.value = (kd === null || kd === undefined) ? "" : kd;
+      return;
+    }
+    var pv = state.daily[cur][sel][d];
+    inp.value = (pv === null || pv === undefined) ? "" : pv;
+  }
+
+  /* 기타운동 입력 — 분을 받아 30분 이상이면 5km 로 환산해 저장한다.
+     30분 미만은 저장하지 않는다(기존 기록 보호). 비우면 빈 값(null) 저장. */
+  function handleSportInput(inp, d){
+    var w = cur, p = sel, key = draftKeyOf(w, p, d);
+    var raw = String(inp.value === null || inp.value === undefined ? "" : inp.value);
+    sportDraft[key] = raw;
+    var mins = parseMinutes(raw);
+    refreshDayStat(d);
+    renderSportConv();
+    if (mins === null){
+      /* 빈 값 = 기존처럼 빈 칸 저장 (저장된 기록이 있을 때만) */
+      setSportEntry(w, p, d, null);
+      if (state.daily[w][p][d] !== null){
+        state.daily[w][p][d] = null;
+        queueSave(w, p, d, null);
+        renderNavs(); renderHero(); updateInputSummary(); renderChips();
+        refreshDayStat(d);
+      }
+      return;
+    }
+    if (!isFinite(mins) || mins > SPORT_MAX_MINUTES) return;   /* 숫자가 아니면 저장하지 않는다 */
+    if (mins < SPORT_MIN_MINUTES){
+      /* 30분 미만 = 5km 인정 없음 → 저장하지 않고 기존 기록을 지키다 */
+      return;
+    }
+    var km = minToKm(mins);
+    setSportEntry(w, p, d, { sport: sport, min: mins, km: km });
+    if (sameValue(km, state.daily[w][p][d])){
+      renderNavs(); renderHero(); updateInputSummary(); renderChips();
+      refreshDayStat(d);
+      return;
+    }
+    state.daily[w][p][d] = km;
+    queueSave(w, p, d, km);
+    renderNavs(); renderHero(); updateInputSummary(); renderChips();
+    refreshDayStat(d);
+    toast("✓ " + sportDef(sport).name + " " + mins + "분 → " + km + "km 인정으로 저장합니다", "ok");
+  }
+
+  /* 운동 종류 선택 */
+  var sportOptsEl = document.getElementById("sportOpts");
+  if (sportOptsEl){
+    sportOptsEl.addEventListener("click", function(e){
+      var node = e.target;
+      while (node && node.tagName && !(node.getAttribute && node.getAttribute("data-sport"))) node = node.parentNode;
+      if (!node || !node.tagName) return;
+      var k = node.getAttribute("data-sport");
+      if (!SPORTS[k] || k === sport) return;
+      sport = k;
+      try{ localStorage.setItem(SPORT_SEL_KEY, sport); }catch(err){}
+      renderInput(false);
+    });
+  }
 
   /* 입력 중에는 요약만 갱신 (포커스 유지) */
   function updateInputSummary(){
@@ -2437,7 +2700,7 @@
 
     function restore(back){
       state.daily[w][p][d] = back;
-      if (cur === w && sel === p){
+      if (cur === w && sel === p && !isCrossSport(sport)){
         var el = dayList.querySelector('[data-d="' + d + '"]');
         if (el) el.value = (back === null ? "" : back);
       }
