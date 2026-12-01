@@ -102,8 +102,8 @@
   .wchip[aria-current="true"] .dot{background:#fff}
 
   /* ── person chips ─────────────────────── */
-  .pchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
-  @media (max-width:560px){.pchips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .pchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin-top:12px}
+  @media (max-width:560px){.pchips{grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}}
   .pchip{
     appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:9px 6px 8px;
     cursor:pointer;font:inherit;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -187,7 +187,7 @@
   .badge{font-size:11px;font-weight:800;text-align:center;border-radius:999px;padding:5px 8px;white-space:nowrap;display:inline-block}
   .badge.hit{background:var(--green-soft);color:#047857;border:1px solid #A7F3D0}
   .badge.miss{background:var(--red-soft);color:#B91C1C;border:1px solid #FECACA}
-  .badge.prog{background:var(--amber-soft);color:#B45309;border:1px solid #FDE68A}
+  .badge.prog{background:var(--amber-soft);color:#B45309;border:1px solid #FDE68A;height:auto;overflow:visible;margin-top:0}
   .badge.fut{background:#F1F5F9;color:#64748B;border:1px solid #E2E8F0}
 
   /* ── week team rows ───────────────────── */
@@ -413,6 +413,23 @@
   #toast.ing{background:#1E3A8A}
 
   .hidden{display:none !important}
+
+  /* ── 인원 추가 버튼 · 모달 ─────────────── */
+  .addbtn{appearance:none;border:1px dashed #93C5FD;background:var(--blue-soft);color:#1D4ED8;font:inherit;
+    font-size:11.5px;font-weight:800;padding:8px 11px;border-radius:11px;cursor:pointer;white-space:nowrap;transition:.15s;flex:0 0 auto}
+  .addbtn:hover{background:#DBEAFE;border-color:#60A5FA}
+  .addbtn:active{transform:scale(.97)}
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.52);display:flex;align-items:center;justify-content:center;
+    padding:18px;z-index:120}
+  .modal-card{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:min(420px,100%);
+    box-shadow:0 20px 50px rgba(15,23,42,.32)}
+  .modal-card h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em}
+  .modal-sub{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.5;margin:6px 0 12px}
+  .modal-card input{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;font:inherit;
+    font-size:15px;font-weight:700;outline:none}
+  .modal-card input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .modal-err{font-size:11.5px;font-weight:700;color:#B91C1C;min-height:16px;margin-top:7px;line-height:1.4}
+  .modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
   @media print{
     body{background:#fff}
     .tabs,.actions,.weeknav,#toast,.wbtns,.pdet summary{display:none !important}
@@ -430,7 +447,7 @@
       <span class="pill">미달 주 10,000원</span>
     </div>
     <div class="modebadge" id="modeBadge" role="status" style="display:none"></div>
-    <p>2026.11.30(월) ~ 2027.02.28(일) · 5명 · 김연아 · 박금숙 · 안주형 · 임나은 · 한승철</p>
+    <p id="heroSub">2026.11.30(월) ~ 2027.02.28(일) · 5명 · 김연아 · 박금숙 · 안주형 · 임나은 · 한승철</p>
     <div class="clockline">
       <span class="clock" id="liveClock">--</span>
       <span>· 매일 23:59:59 지나면 그 날짜는 자동 잠금</span>
@@ -438,7 +455,7 @@
     <div class="hero-stats">
       <div class="hs"><div class="k">팀 누적 거리</div><div class="v" id="hsKm">0<small>km</small></div><div class="s" id="hsPace">–</div></div>
       <div class="hs"><div class="k">확정 벌금</div><div class="v" id="hsPen">₩0</div><div class="s" id="hsPenSub">예상 ₩0</div></div>
-      <div class="hs"><div class="k">오늘 입력</div><div class="v" id="hsToday">0<small>/5</small></div><div class="s" id="hsTodaySub">–</div></div>
+      <div class="hs"><div class="k">오늘 입력</div><div class="v" id="hsToday">0<small>/–</small></div><div class="s" id="hsTodaySub">–</div></div>
     </div>
     <div class="syncbar">
       <button class="syncbtn" id="btnSync" type="button" aria-label="서버에서 최신 데이터 새로고침">↻ 새로고침</button>
@@ -464,6 +481,7 @@
           <h2>내 기록 입력</h2>
           <div class="sub">이름을 고른 뒤 요일별 거리를 입력하세요</div>
         </div>
+        <button class="addbtn" id="btnAddPerson" type="button" aria-haspopup="dialog" aria-controls="addPersonModal">＋ 인원 추가</button>
       </div>
       <div class="pchips" id="personChips"></div>
       <div class="inmeta" id="inMeta"></div>
@@ -514,7 +532,7 @@
         · 각 날짜 칸은 <b>그 날짜 23:59:59</b>(한국 시간)가 지나면 자동으로 <b>🔒 마감</b> 처리되고 수정할 수 없습니다.<br>
         · 아직 마감 전인 날짜는 <b>23:59 마감</b> 표시와 남은 시간이 1초 단위로 갱신됩니다.<br>
         · <b>마감된 날짜의 빈 칸은 0km</b>로 계산됩니다(기록을 안 넣은 날 = 안 뛴 날).<br>
-        <span id="ruleServer">· 거리는 <b>Google 스프레드시트</b>에 저장되고 5명이 <b>같은 데이터</b>를 봅니다. 상단 <b>↻ 새로고침</b> 또는 1분 자동 동기화로 다른 사람의 입력이 반영됩니다.<br>
+        <span id="ruleServer">· 거리는 <b>Google 스프레드시트</b>에 저장되고 참가자 모두가 <b>같은 데이터</b>를 봅니다. 상단 <b>↻ 새로고침</b> 또는 1분 자동 동기화로 다른 사람의 입력이 반영됩니다.<br>
         · 잠금은 <b>서버(Apps Script) 시간</b>으로 한 번 더 검증합니다. 브라우저 시간을 바꾸거나 요청을 조작해도 마감된 날짜는 저장되지 않습니다.</span>
         <span id="ruleLocal" class="hidden">· 지금은 <b>로컬 미리보기</b> 모드입니다 — 기록은 <b>이 브라우저에만</b> 저장되고 다른 사람과 공유되지 않습니다.<br>
         · 상단 <b>GAS_API_URL</b> 을 채우면 자동으로 서버(구글 시트) 모드로 바뀌고, 마감도 서버 시간으로 다시 검증합니다.</span>
@@ -537,7 +555,7 @@
       <div id="weekRows"></div>
       <div class="sumgrid">
         <div class="sg"><div class="k">주간 합계</div><div class="v" id="wkSum">0<small>km</small></div></div>
-        <div class="sg"><div class="k">달성 인원</div><div class="v" id="wkHit">0<small>/5명</small></div></div>
+        <div class="sg"><div class="k">달성 인원</div><div class="v" id="wkHit">0<small>/–</small></div></div>
         <div class="sg"><div class="k">이번 주 벌금</div><div class="v won" id="wkPen">₩0</div></div>
       </div>
       <p class="hint">이름 행을 누르면 그 사람의 <b>개인 입력</b> 화면으로 이동합니다. <b>확정</b>은 마감된 주차, <b>예상</b>은 진행 중인 주차의 벌금입니다.</p>
@@ -547,7 +565,7 @@
       <div class="chead">
         <div>
           <h3>이 주차 달성률 (%)</h3>
-          <div class="sub" id="weekPctSub">1주차 · 5명 · 점선 = 목표 100%</div>
+          <div class="sub" id="weekPctSub">1주차 · 점선 = 목표 100%</div>
         </div>
       </div>
       <div id="weekPctChart" style="margin-top:13px"></div>
@@ -561,8 +579,8 @@
     <div class="statgrid">
       <div class="stat"><div class="k">팀 확정 벌금</div><div class="v" id="pConf">₩0</div><div class="s">마감된 주차 기준</div></div>
       <div class="stat"><div class="k">팀 예상 벌금</div><div class="v" id="pExp">₩0</div><div class="s">진행 중인 주차 기준</div></div>
-      <div class="stat"><div class="k">확정 달성 주</div><div class="v" id="pHit">0<small>주</small></div><div class="s">5명 합계</div></div>
-      <div class="stat"><div class="k">확정 미달 주</div><div class="v" id="pMiss">0<small>주</small></div><div class="s">5명 합계</div></div>
+      <div class="stat"><div class="k">확정 달성 주</div><div class="v" id="pHit">0<small>주</small></div><div class="s">전원 합계</div></div>
+      <div class="stat"><div class="k">확정 미달 주</div><div class="v" id="pMiss">0<small>주</small></div><div class="s">전원 합계</div></div>
     </div>
 
     <div class="card">
@@ -588,7 +606,7 @@
       <div class="stat"><div class="k">팀 누적 거리</div><div class="v" id="dKm">0<small>km</small></div><div class="s" id="dKmSub">–</div></div>
       <div class="stat"><div class="k">확정 벌금</div><div class="v" id="dPen">₩0</div><div class="s" id="dPenSub">예상 ₩0</div></div>
       <div class="stat"><div class="k">경과 주차 달성률</div><div class="v" id="dRate">0<small>%</small></div><div class="s">진행·마감 주차 기준</div></div>
-      <div class="stat"><div class="k">확정 달성 / 미달</div><div class="v" id="dHit">0<small>/ 0주</small></div><div class="s">5명 합계</div></div>
+      <div class="stat"><div class="k">확정 달성 / 미달</div><div class="v" id="dHit">0<small>/ 0주</small></div><div class="s">전원 합계</div></div>
     </div>
 
     <div class="card">
@@ -607,7 +625,7 @@
       <div class="chead">
         <div>
           <h3>달성률(%) 비교</h3>
-          <div class="sub">5명 · 주간(선택 주차)과 누적(경과 페이스) · 점선 = 목표 100%</div>
+          <div class="sub" id="dashPctSub">주간(선택 주차)과 누적(경과 페이스) · 점선 = 목표 100%</div>
         </div>
       </div>
       <div class="mchips" id="dashWeekChips" role="group" aria-label="주차 선택" style="margin-top:12px"></div>
@@ -641,7 +659,7 @@
 
   <div class="card">
     <h3>저장 · 내보내기</h3>
-    <div class="sub" id="saveSub">입력값은 Google 스프레드시트에 저장되고 5명이 함께 봅니다</div>
+    <div class="sub" id="saveSub">입력값은 Google 스프레드시트에 저장되고 참가자 모두가 함께 봅니다</div>
     <div class="actions" style="margin-top:12px">
       <button class="btn primary" id="btnCopyCsv">📋 CSV 복사</button>
       <button class="btn" id="btnDlCsv">⬇️ CSV 다운로드</button>
@@ -659,14 +677,31 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<div class="modal hidden" id="addPersonModal" role="dialog" aria-modal="true" aria-labelledby="addPersonTitle">
+  <div class="modal-card">
+    <h3 id="addPersonTitle">인원 추가</h3>
+    <p class="modal-sub">이름을 넣으면 13주 표와 대시보드에 새 줄이 생깁니다. 추가한 사람부터 바로 기록할 수 있습니다.</p>
+    <input id="addPersonName" type="text" maxlength="20" placeholder="이름 (최대 20자)" autocomplete="off" aria-label="새 참가자 이름">
+    <div class="modal-err" id="addPersonErr" role="alert"></div>
+    <div class="modal-btns">
+      <button class="btn" id="btnAddPersonCancel" type="button">취소</button>
+      <button class="btn primary" id="btnAddPersonSubmit" type="button">추가</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
 
   /* ═══════════════════════ 상수 ═══════════════════════ */
-  var PEOPLE = ["김연아","박금숙","안주형","임나은","한승철"];
+  /* 기본 참가자 — 서버(웹앱_일별데이터 시트)가 people 을 주면 그 목록으로 바뀐다.
+     인원은 고정이 아니므로 PEOPLE 은 화면 상태로 다룬다(추가 시 늘어난다). */
+  var DEFAULT_PEOPLE = ["김연아","박금숙","안주형","임나은","한승철"];
+  var PEOPLE = DEFAULT_PEOPLE.slice();
   var WEEK_COUNT = 13;
   var DAYS = 7;
+  var MAX_NAME_LEN = 20;
   var START = new Date(2026, 10, 30);              /* 2026-11-30 (월) 로컬 자정 */
   var SEED_WEEK1 = [2.22, 8.64, 5.11, 8.43, 5.1];  /* 11/30(월) 시드 */
   var DOW = ["월","화","수","목","금","토","일"];
@@ -763,11 +798,11 @@
   function fmtPct(r){ return (Math.round(r * 1000) / 10).toFixed(1); }
 
   /* ═══════════════════════ 상태 모델 ═══════════════════════ */
-  function emptyDaily(){
+  function emptyDailyN(n){
     var out = [];
     for (var w = 0; w < WEEK_COUNT; w++){
       var pw = [];
-      for (var p = 0; p < PEOPLE.length; p++){
+      for (var p = 0; p < n; p++){
         var dd = [];
         for (var d = 0; d < DAYS; d++) dd.push(null);
         pw.push(dd);
@@ -776,8 +811,22 @@
     }
     return out;
   }
+  function emptyDaily(){ return emptyDailyN(PEOPLE.length); }
+  /* 인원이 늘거나 줄 때 기존 값은 유지하고 배열 크기만 맞춘다 */
+  function resizeDaily(src, n){
+    var out = emptyDailyN(n);
+    if (!src) return out;
+    for (var w = 0; w < WEEK_COUNT; w++){
+      var sw = src[w];
+      if (!sw) continue;
+      for (var p = 0; p < n && p < sw.length; p++){
+        for (var d = 0; d < DAYS; d++) out[w][p][d] = numOrNull(sw[p] ? sw[p][d] : null);
+      }
+    }
+    return out;
+  }
   function emptyState(){
-    return { version: 2, target: 25, penalty: 10000, daily: emptyDaily(), loaded: false };
+    return { version: 2, target: 25, penalty: 10000, people: PEOPLE.slice(), daily: emptyDaily(), loaded: false };
   }
   function numOrNull(v){
     if (typeof v === "number" && isFinite(v) && v >= 0) return Math.round(v * 100) / 100;
@@ -837,6 +886,7 @@
       else if (fn === "importDaily") req = apiPost({ action: "import", daily: args[0] });
       else if (fn === "resetAll") req = apiPost({ action: "reset" });
       else if (fn === "syncDashboardAll") req = apiPost({ action: "syncDash" });
+      else if (fn === "addPerson") req = apiPost({ action: "addPerson", name: args[0] });
       else throw new Error("알 수 없는 서버 함수: " + fn);
       if (!req || !req.then) throw new Error("fetch 를 사용할 수 없습니다");
     }catch(err){
@@ -914,6 +964,19 @@
     if (fn === "syncDashboardAll"){
       return { ok: true, cells: WEEK_COUNT * PEOPLE.length, serverTime: nowMs() };
     }
+    if (fn === "addPerson"){
+      var problem = nameProblem(args[0]);
+      if (problem) return { ok: false, error: problem };
+      var nm = cleanName(args[0]);
+      var list = PEOPLE.slice();
+      list.push(nm);
+      applyPeople(list);
+      saveLocal();
+      return {
+        ok: true, name: nm, personIdx: PEOPLE.length - 1, people: PEOPLE.slice(),
+        target: state.target, penalty: state.penalty, serverTime: nowMs(), state: localState()
+      };
+    }
     return { ok: false, error: "알 수 없는 서버 함수: " + fn };
   }
   function localState(){
@@ -926,7 +989,7 @@
   function saveLocal(){
     try{
       localStorage.setItem(LOCAL_KEY, JSON.stringify({
-        version: 2, target: state.target, penalty: state.penalty, daily: state.daily, savedAt: new Date().getTime()
+        version: 2, target: state.target, penalty: state.penalty, people: PEOPLE, daily: state.daily, savedAt: new Date().getTime()
       }));
     }catch(err){ /* 저장 공간이 없으면 조용히 넘어간다 */ }
   }
@@ -936,15 +999,32 @@
     var o = null;
     if (raw){ try{ o = JSON.parse(raw); }catch(err2){ o = null; } }
     if (!o || !o.daily){ seedLocal(); return; }
+    if (o.people && o.people.length) applyPeople(o.people);
     state.target = (typeof o.target === "number" && o.target > 0) ? o.target : 25;
     state.penalty = (typeof o.penalty === "number" && o.penalty >= 0) ? o.penalty : 10000;
     state.daily = normalizeDaily(o.daily);
   }
   function seedLocal(){
     state.daily = emptyDaily();
-    for (var p = 0; p < PEOPLE.length; p++) state.daily[0][p][0] = SEED_WEEK1[p];
+    for (var p = 0; p < PEOPLE.length; p++){
+      var i = DEFAULT_PEOPLE.indexOf(PEOPLE[p]);
+      if (i >= 0 && i < SEED_WEEK1.length) state.daily[0][p][0] = SEED_WEEK1[i];
+    }
     state.target = 25;
     state.penalty = 10000;
+  }
+  /* 이름 검사 — 서버(Code.gs)와 같은 규칙 */
+  function personKey(name){ return String(name === null || name === undefined ? "" : name).replace(/\s/g, ""); }
+  function cleanName(v){ return String(v === null || v === undefined ? "" : v).replace(/\s+/g, " ").trim(); }
+  function nameProblem(v){
+    var raw = cleanName(v);
+    if (!personKey(raw)) return "이름을 입력하세요.";
+    if (raw.length > MAX_NAME_LEN) return "이름은 " + MAX_NAME_LEN + "자 이내로 입력하세요.";
+    if (raw.indexOf("·") >= 0) return "이름에 '·' 는 쓸 수 없습니다.";
+    for (var i = 0; i < PEOPLE.length; i++){
+      if (personKey(PEOPLE[i]) === personKey(raw)) return "이미 있는 이름입니다: " + raw;
+    }
+    return "";
   }
   function localNum(v){
     if (typeof v === "number") return isFinite(v) ? v : null;
@@ -978,7 +1058,7 @@
     if (badge){
       badge.style.display = "";
       badge.innerHTML = '<b>⚠️ Apps Script API URL 미연결(로컬 미리보기)</b>'
-        + '<span>index.html 상단 <b>GAS_API_URL</b> 에 배포한 Apps Script /exec 주소를 넣으면 5명이 같은 구글 시트를 봅니다. 지금은 이 브라우저에만 저장됩니다.</span>';
+        + '<span>index.html 상단 <b>GAS_API_URL</b> 에 배포한 Apps Script /exec 주소를 넣으면 참가자 모두가 같은 구글 시트를 봅니다. 지금은 이 브라우저에만 저장됩니다.</span>';
     }
     if (srv) srv.className = "hidden";
     if (loc) loc.className = "";
@@ -986,11 +1066,27 @@
   }
 
   function applyServerData(res){
+    if (res && res.people && res.people.length) applyPeople(res.people);
     state.target = (typeof res.target === "number" && res.target > 0) ? res.target : 25;
     state.penalty = (typeof res.penalty === "number" && res.penalty >= 0) ? res.penalty : 10000;
     state.daily = normalizeDaily(res.daily);
     state.loaded = true;
     serverDaily = copyDaily(state.daily);
+  }
+
+  /* 서버·로컬이 준 인원 목록으로 PEOPLE 을 교체한다 (기존 입력값은 유지) */
+  function applyPeople(list){
+    var next = [], i, nm;
+    for (i = 0; i < list.length; i++){
+      nm = String(list[i] === null || list[i] === undefined ? "" : list[i]).replace(/\s+/g, " ").trim();
+      if (nm) next.push(nm);
+    }
+    if (!next.length) return;
+    if (next.join("\u0000") === PEOPLE.join("\u0000")) return;
+    PEOPLE = next;
+    state.daily = resizeDaily(state.daily, PEOPLE.length);
+    serverDaily = resizeDaily(serverDaily, PEOPLE.length);
+    if (!(sel >= 0 && sel < PEOPLE.length)) sel = 0;
   }
 
   function isTyping(){
@@ -1500,7 +1596,7 @@
 
     var tw = teamWeek(w);
     wkSum.innerHTML = fmtKm(tw.sum) + '<small>km</small>';
-    wkHit.innerHTML = tw.hits + '<small>/5명</small>';
+    wkHit.innerHTML = tw.hits + '<small>/' + PEOPLE.length + '명</small>';
     var total = tw.confirmed + tw.expected;
     wkPen.innerHTML = fmtWon(total) + (tw.expected > 0 ? '<small>' + (tw.confirmed > 0 ? "확정 " + fmtWon(tw.confirmed) + " · " : "") + "예상 포함</small>" : "");
     wkPen.className = "v won" + (total > 0 ? " red" : "");
@@ -1682,7 +1778,7 @@
       });
       rates.push(rec.rate);
     }
-    weekPctSub.textContent = (cur + 1) + "주차 " + periodText(cur) + " · 5명 · 점선 = 목표 100%";
+    weekPctSub.textContent = (cur + 1) + "주차 " + periodText(cur) + " · " + PEOPLE.length + "명 · 점선 = 목표 100%";
     weekPctChart.innerHTML = hChartHtml(rows, pctScale(rates));
     weekPctLegend.innerHTML = pctLegendHtml();
   }
@@ -1721,6 +1817,8 @@
       r2.push(cumPhase === "future" ? 0 : s.rate);
     }
     dashPctWeekTitle.textContent = (cur + 1) + "주차";
+    var dsub = document.getElementById("dashPctSub");
+    if (dsub) dsub.textContent = PEOPLE.length + "명 · 주간(선택 주차)과 누적(경과 페이스) · 점선 = 목표 100%";
     dashPctWeekMeta.textContent = periodText(cur) + " · 목표 " + fmtKm(t) + "km";
     dashPctWeek.innerHTML = hChartHtml(wk, pctScale(r1));
     dashPctCumTitle.textContent = "경과 " + ew + "주";
@@ -1869,6 +1967,8 @@
   /* ═══════════════════════ 상단 요약(hero) ═══════════════════════ */
   function renderHero(){
     var t = teamPen();
+    var sub = document.getElementById("heroSub");
+    if (sub) sub.textContent = "2026.11.30(월) ~ 2027.02.28(일) · " + PEOPLE.length + "명 · " + PEOPLE.join(" · ");
     document.getElementById("hsKm").innerHTML = fmtKm(t.km) + '<small>km</small>';
     document.getElementById("hsPace").textContent = "경과 " + elapsedWeeks() + "주 · " + fmtPct(t.rate) + "%";
     document.getElementById("hsPen").textContent = fmtWon(t.confirmed);
@@ -2112,7 +2212,7 @@
 
   document.getElementById("btnDlCsv").addEventListener("click", function(){
     download("osaka-challenge-" + stamp() + ".csv", "\ufeff" + csvText(","), "text/csv");
-    toast("CSV 파일을 내려받았습니다 (일별 65행)");
+    toast("CSV 파일을 내려받았습니다 (일별 " + (WEEK_COUNT * PEOPLE.length) + "행)");
   });
   document.getElementById("btnCopyCsv").addEventListener("click", function(){
     var tsv = csvText("\t");
@@ -2183,8 +2283,8 @@
   btnResetEl.addEventListener("click", function(){
     if (!resetArmed){
       resetArmed = true;
-      btnResetEl.textContent = "⚠️ 4초 안에 한 번 더 누르면 5명 기록 삭제";
-      toast("한 번 더 누르면 참가자 5명 기록이 모두 지워집니다", "err");
+      btnResetEl.textContent = "⚠️ 4초 안에 한 번 더 누르면 전체 기록 삭제";
+      toast("한 번 더 누르면 참가자 " + PEOPLE.length + "명의 기록이 모두 지워집니다", "err");
       resetArmTimer = setTimeout(function(){
         resetArmed = false;
         btnResetEl.textContent = "↺ 초기화";
@@ -2199,11 +2299,88 @@
         toast("초기화 실패 · " + ((res && res.error) || "서버 오류"), "err");
         return;
       }
-      toast("초기화했습니다 · 5명 기록을 지우고 시드값만 남겼습니다", "ok");
+      toast("초기화했습니다 · 기록을 지우고 시드값만 남겼습니다", "ok");
       fetchAll(false);
     }, function(){
       toast("초기화 실패 · 네트워크 오류", "err");
     });
+  });
+
+  /* ═══════════════════════ 인원 추가 ═══════════════════════ */
+  var addModal = document.getElementById("addPersonModal");
+  var addNameEl = document.getElementById("addPersonName");
+  var addErrEl = document.getElementById("addPersonErr");
+  var btnAddPersonEl = document.getElementById("btnAddPerson");
+  var btnAddSubmitEl = document.getElementById("btnAddPersonSubmit");
+  var btnAddCancelEl = document.getElementById("btnAddPersonCancel");
+  var addingPerson = false;
+
+  function openAddPerson(){
+    if (addErrEl) addErrEl.textContent = "";
+    if (addNameEl) addNameEl.value = "";
+    if (addModal) addModal.classList.remove("hidden");
+    if (addNameEl && addNameEl.focus) addNameEl.focus();
+  }
+  function closeAddPerson(){
+    if (addModal) addModal.classList.add("hidden");
+  }
+  function showAddError(msg){
+    if (addErrEl) addErrEl.textContent = msg;
+    toast(msg, "err");
+  }
+  function applyAddedState(res){
+    var st = (res && res.state) ? res.state : res;
+    if (st && st.daily) applyServerData(st);
+    else if (res && res.people && res.people.length) applyPeople(res.people);
+    var idx = (typeof res.personIdx === "number") ? res.personIdx : PEOPLE.length - 1;
+    sel = (idx >= 0 && idx < PEOPLE.length) ? idx : 0;
+    try{ localStorage.setItem(SEL_KEY, String(sel)); }catch(errSel){}
+    closeAddPerson();
+    renderChips();
+    renderNavs();
+    renderHero();
+    renderView();
+    touchSynced(res && res.serverTimeText);
+  }
+  function submitAddPerson(){
+    if (addingPerson) return;
+    var name = cleanName(addNameEl && addNameEl.value ? addNameEl.value : "");
+    var problem = nameProblem(name);
+    if (problem){ showAddError(problem); return; }
+
+    addingPerson = true;
+    if (btnAddSubmitEl) btnAddSubmitEl.disabled = true;
+    if (addErrEl) addErrEl.textContent = "추가하는 중 …";
+    setSyncState("ing", "인원 추가 중 …");
+
+    callServer("addPerson", [name], function(res){
+      addingPerson = false;
+      if (btnAddSubmitEl) btnAddSubmitEl.disabled = false;
+      if (!res || !res.ok){
+        var msg = (res && res.error) ? String(res.error) : "서버 오류";
+        if (/알 수 없는 action/.test(msg) || /unknown action/i.test(msg)){
+          msg = "Apps Script에서 새 Code.gs로 재배포가 필요합니다 (지금 서버는 인원 추가를 지원하지 않습니다).";
+        }
+        showAddError(msg);
+        setSyncState("err", "인원 추가 실패");
+        return;
+      }
+      applyAddedState(res);
+      toast("추가했습니다 · " + (res.name || name), "ok");
+    }, function(){
+      addingPerson = false;
+      if (btnAddSubmitEl) btnAddSubmitEl.disabled = false;
+      showAddError("네트워크 오류 · 잠시 후 다시 시도하세요");
+      setSyncState("err", "인원 추가 실패");
+    });
+  }
+  if (btnAddPersonEl) btnAddPersonEl.addEventListener("click", openAddPerson);
+  if (btnAddSubmitEl) btnAddSubmitEl.addEventListener("click", submitAddPerson);
+  if (btnAddCancelEl) btnAddCancelEl.addEventListener("click", closeAddPerson);
+  if (addModal) addModal.addEventListener("click", function(e){ if (e.target === addModal) closeAddPerson(); });
+  if (addNameEl) addNameEl.addEventListener("keydown", function(e){
+    if (e && e.key === "Enter"){ e.preventDefault(); submitAddPerson(); }
+    else if (e && e.key === "Escape"){ closeAddPerson(); }
   });
 
   /* ═══════════════════════ 시작 ═══════════════════════ */
