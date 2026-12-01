@@ -1879,9 +1879,10 @@
         note = "목표까지 <b>" + fmtKm(remainKm) + "km</b> 남음 · 입력 가능 <b>" + openDays + "일</b> 남아 하루 <b>"
              + fmtKm(Math.round((remainKm / openDays) * 100) / 100) + "km</b>씩 필요. 이번 주 달리기 인증 <b>" + rec.runDays + "회</b>로 기본 " + fmtWon(state.penalty)
              + "에서 <b>" + fmtWon(rec.deducted) + "</b> 차감, 지금 이대로면 <b>예상 벌금 " + fmtWon(rec.penalty) + "</b>."
-             + (rec.runDays < 5 ? " 한 번 더 인증하면 " + fmtWon(fineStep()) + " 줄어듭니다." : " 5회를 채워 차감 한도입니다.");
+             + (rec.runDays < 5 ? " 한 번 더 인증하면 " + fmtWon(fineStep()) + " 줄어듭니다." : " 5회를 채워 차감 한도입니다.")
+             + " 마감(일요일 23:59)되면 인증 횟수와 무관하게 <b>확정 벌금 " + fmtWon(state.penalty) + "</b>입니다.";
       } else {
-        note = "오늘 기록까지 모두 마감되었습니다. 주간 합계 <b>" + fmtKm(rec.sum) + "km</b> · 달리기 인증 <b>" + rec.runDays + "회</b> 기준으로 자정에 확정됩니다. 지금이면 <b>예상 벌금 " + fmtWon(rec.penalty) + "</b>.";
+        note = "오늘 기록까지 모두 마감되었습니다. 주간 합계 <b>" + fmtKm(rec.sum) + "km</b> · 달리기 인증 <b>" + rec.runDays + "회</b> · 지금이면 <b>예상 벌금 " + fmtWon(rec.penalty) + "</b>. 일요일 23:59가 지나면 인증 횟수와 무관하게 <b>확정 벌금 " + fmtWon(state.penalty) + "</b>입니다.";
       }
     } else {
       note = "아직 시작하지 않은 주차입니다(시작 " + md(weekStart(w)) + "). 필요하면 미리 입력해 둘 수 있고, 입력한 날짜는 23:59 이후 잠깁니다.";
@@ -2161,8 +2162,9 @@
       if (rec.sum >= t) inNote.innerHTML = "목표 <b>" + fmtKm(t) + "km</b>를 이미 넘었습니다. 이번 주 벌금은 없습니다.";
       else if (openDays > 0) inNote.innerHTML = "목표까지 <b>" + fmtKm(remainKm) + "km</b> 남음 · 이번 주 달리기 인증 <b>" + rec.runDays + "회</b>로 기본 " + fmtWon(state.penalty)
         + "에서 <b>" + fmtWon(rec.deducted) + "</b> 차감, 지금 이대로면 <b>예상 벌금 " + fmtWon(rec.penalty) + "</b>."
-        + (rec.runDays < 5 ? " 한 번 더 인증하면 " + fmtWon(fineStep()) + " 줄어듭니다." : " 5회를 채워 차감 한도입니다.");
-      else inNote.innerHTML = "오늘 기록까지 모두 마감되었습니다. 달리기 인증 <b>" + rec.runDays + "회</b> 기준으로 자정에 확정됩니다. 지금이면 <b>예상 벌금 " + fmtWon(rec.penalty) + "</b>.";
+        + (rec.runDays < 5 ? " 한 번 더 인증하면 " + fmtWon(fineStep()) + " 줄어듭니다." : " 5회를 채워 차감 한도입니다.")
+        + " 마감되면 인증 횟수와 무관하게 <b>확정 벌금 " + fmtWon(state.penalty) + "</b>입니다.";
+      else inNote.innerHTML = "오늘 기록까지 모두 마감되었습니다. 달리기 인증 <b>" + rec.runDays + "회</b> · 지금이면 <b>예상 벌금 " + fmtWon(rec.penalty) + "</b>. 일요일 23:59가 지나면 인증 횟수와 무관하게 <b>확정 벌금 " + fmtWon(state.penalty) + "</b>입니다.";
     }
     renderInChart();
   }
