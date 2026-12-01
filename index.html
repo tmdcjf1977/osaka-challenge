@@ -1369,7 +1369,8 @@
     var html = "";
     for (var p = 0; p < PEOPLE.length; p++){
       var s = personPen(p);
-      var penTxt = s.confirmed > 0 ? fmtWon(s.confirmed) : (s.expected > 0 ? "예상 " + fmtWon(s.expected) : "₩0");
+      var penTxt = "확정 " + fmtWon(s.confirmed)
+                 + (s.expected > 0 ? '<br><small style="font-weight:500;opacity:.75">예상 ' + fmtWon(s.expected) + '</small>' : "");
       html += '<button class="pchip' + (p === sel ? " on" : "") + '" data-p="' + p + '"'
             + ' aria-pressed="' + (p === sel) + '" aria-label="' + PEOPLE[p] + ' 기록 입력">'
             + '<span class="av">' + PEOPLE[p].charAt(0) + '</span>'
