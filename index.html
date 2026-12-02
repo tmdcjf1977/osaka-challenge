@@ -224,12 +224,10 @@
   .convbox .cvday.warn{color:#B45309}
   .dinput input.min{border-color:#BFDBFE;background:#F8FBFF}
 
-  /* ── 오운완 도장 (5km 이상 · 기타운동 30분 이상 = 1회) ── */
+  /* ── 오운완 도장 (0km 초과 · 기타운동 30분 이상 = 1회) ── */
   .ow-stamp{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.04em;color:#B91C1C;
     border:2px solid #DC2626;border-radius:6px;padding:1px 6px;background:#FEF2F2;transform:rotate(-8deg);
     box-shadow:inset 0 0 0 1px rgba(220,38,38,.16);white-space:nowrap;margin-right:4px}
-  .dstat .ow-note{font-size:10px;font-weight:700;color:#B45309;background:var(--amber-soft);border:1px solid #FDE68A;
-    border-radius:8px;padding:4px 7px;margin-top:3px;line-height:1.45;text-align:left}
   .dc .ow-mini{display:block;font-size:8px;font-weight:900;color:#B91C1C;letter-spacing:-.06em;line-height:1.15;margin-top:1px}
   .sg .owdots{display:flex;gap:3px;margin-top:5px}
   .sg .owdots i{width:8px;height:8px;border-radius:50%;background:#E2E8F0;display:block}
@@ -544,7 +542,7 @@
       <span class="pill">13주 · 주 25km</span>
       <span class="pill" id="pillPen">주 25km + 오운완 5회 달성 → ₩0</span>
       <span class="pill" id="pillDeduct">미달 시 오운완 1회당 ₩2,000 차감</span>
-      <span class="pill" id="pillSport">오운완: 달리기 5km↑ · 기타 30분↑</span>
+      <span class="pill" id="pillSport">오운완: 달리기 거리 무관(0km 초과) · 기타 30분↑</span>
     </div>
     <div class="modebadge" id="modeBadge" role="status" style="display:none"></div>
     <p id="heroSub">2026.11.30(월) ~ 2027.02.28(일) · 5명 · 김연아 · 박금숙 · 안주형 · 임나은 · 한승철</p>
@@ -630,7 +628,7 @@
 
       <div class="sumgrid">
         <div class="sg"><div class="k">주 합계</div><div class="v" id="inSum">0<small>km</small></div></div>
-        <div class="sg"><div class="k">오운완 (5km↑·30분↑)</div><div class="v" id="inOw">0<small>/5회</small></div><div class="owdots" id="inOwDots"></div></div>
+        <div class="sg"><div class="k">오운완 (0km 초과·30분↑)</div><div class="v" id="inOw">0<small>/5회</small></div><div class="owdots" id="inOwDots"></div></div>
         <div class="sg"><div class="k">달성률 (목표 25km)</div><div class="v" id="inRate">0<small>%</small></div></div>
         <div class="sg"><div class="k" id="inPenK">벌금</div><div class="v won" id="inPen">–</div></div>
       </div>
@@ -663,7 +661,7 @@
         · 아직 마감 전인 날짜는 <b>23:59 마감</b> 표시와 남은 시간이 1초 단위로 갱신됩니다.<br>
         · <b>운동 종류</b>: <b>달리기</b>는 거리(km), <b>기타운동(계단오르기 · 천국의계단 · 실내자전거)</b>은 시간(분)을 입력합니다. 기타운동은 <b>30분 이상 인증 시 5km 인정</b>(30분 미만은 미인정)으로 저장되고, 입력하는 즉시 환산 결과가 표시됩니다.<br>
         · <b>마감된 날짜의 빈 칸은 0km</b>로 계산됩니다(기록을 안 넣은 날 = 안 뛴 날).<br>
-        · <b>오운완 1회</b>: 달리기 <b>5km 이상</b> 또는 기타운동 <b>30분 이상</b>. 그 날짜에 <b>오운완 도장</b>이 찍힙니다. <b>5km 미만 달리기는 거리에만 합산</b>되고 도장은 찍히지 않습니다.<br>
+        · <b>오운완 1회</b>: 그날 <b>0km 초과</b> 기록이 있으면 1회 — 달리기 <b>거리는 무관</b>하고(5km 미만도 인정), 기타운동 <b>30분 이상</b>(5km 환산)도 인정됩니다. 그 날짜에 <b>오운완 도장</b>이 찍힙니다.<br>
         · <b>주간 달성(벌금 ₩0)</b>: 주간 누적 <b>25km 이상</b>과 <b>오운완 5회 이상</b>을 <b>둘 다</b> 채워야 합니다. 둘 다 채우면 그 주차 <b>운동 완료 축하</b> 배너가 뜨고 다음 주를 응원합니다.<br>
         · <b>확정 벌금</b>: 주 마감(일요일 23:59) 때 둘 중 하나라도 미달이면 <b>₩10,000 전액</b> 부과 — 25km를 채웠어도 오운완이 5회 미만이면 전액입니다.<br>
         · <b>예상 벌금</b>: 진행 중인 주에만 적용 — 둘 다 채우면 ₩0, 아니면 기본 벌금에서 그 주 <b>오운완 1회당</b> 일정액을 차감한 금액입니다 — <span id="rulePen">확정 ₩10,000 (주 25km + 오운완 5회 둘 다 미달 시 전액) · 예상 기본 ₩10,000 − 오운완 1회당 ₩2,000 → 1회 ₩8,000 · 3회 ₩4,000 · 5회 이상 ₩0</span><br>
@@ -730,7 +728,7 @@
         · <b>달성(벌금 ₩0)</b>: 주간 누적 <b>25km 이상</b>과 <b>오운완 5회 이상</b>을 모두 채워야 합니다<br>
         · <b>확정 벌금 ₩10,000</b>: 주 마감(일요일 23:59) 때 둘 중 하나라도 미달이면 <b>₩10,000 전액</b> — 25km를 채웠어도 오운완이 5회 미만이면 전액입니다 (빨강)<br>
         · <b>예상 벌금</b>: <b>진행 중인 주에만</b> 적용 — 둘 다 채우면 ₩0, 아니면 기본 ₩10,000에서 그 주 <b>오운완 1회당 ₩2,000</b> 차감 → 1회 ₩8,000 · 2회 ₩6,000 · 3회 ₩4,000 · 4회 ₩2,000 · 5회 이상 ₩0 (노랑)<br>
-        · <b>오운완 1회</b>: 달리기 <b>5km 이상</b> 또는 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>30분 이상</b> — 5km 미만 달리기는 거리에만 합산되고 도장은 찍히지 않습니다<br>
+        · <b>오운완 1회</b>: 달리기 <b>거리 무관(0km 초과)</b> 또는 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>30분 이상</b> — 5km 미만 달리기도 오운완으로 인정됩니다<br>
         · <b>–</b>: 아직 시작하지 않은 주 (회색)
       </p>
     </div>
@@ -870,10 +868,9 @@
   var SPORT_LOG_KEY = "osaka_sport_log_v1";
 
   /* ── 오운완(오늘운동완료) 기준 ──
-     그 날 기록이 5km 이상이면 오운완 1회 · 그 날짜에 도장.
+     그 날 0km 초과 기록이 있으면 오운완 1회 · 그 날짜에 도장. 달리기 거리는 무관(5km 미만도 인정).
      (기타운동 30분 이상은 이미 5km 로 환산 저장되므로 같이 인정된다)
-     5km 미만 달리기는 주간 거리 합계에만 더해지고 오운완 횟수·도장에는 들어가지 않는다. */
-  var OWUNWAN_MIN_KM = 5;       /* 오운완 1회 인정 최소 거리(km) */
+     0km · 빈칸은 오운완 횟수·도장에 들어가지 않는다. */
   var OWUNWAN_GOAL = 5;         /* 주간 오운완 목표 횟수 */
 
   var sport = "run";
@@ -993,7 +990,7 @@
       + '· <b>예상 벌금</b>: <b>진행 중인 주에만</b> 적용 — 둘 다 채우면 ' + fmtWon(0) + ', 아니면 기본 ' + fmtWon(base) + '에서 그 주 <b>오운완 1회당 ' + fmtWon(step) + '</b> 차감 → '
       + parts.join(' · ') + ' · 5회 이상 ' + fmtWon(0) + ' (노랑)<br>'
       + '· 예상은 남은 날짜에 오운완을 더 채우면 줄어들고, <b>마감 뒤에는 둘 다 채우지 못한 경우 ' + fmtWon(base) + '</b>입니다<br>'
-      + '· <b>오운완 1회</b>: 달리기 <b>' + OWUNWAN_MIN_KM + 'km 이상</b> 또는 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>' + SPORT_MIN_MINUTES + '분 이상</b> — 그 날짜에 <b>오운완 도장</b>이 찍힙니다. <b>' + OWUNWAN_MIN_KM + 'km 미만 달리기는 거리에만 합산</b>되고 도장은 찍히지 않습니다'
+      + '· <b>오운완 1회</b>: 그날 <b>0km 초과</b> 기록이 있으면 1회 — 달리기 <b>거리 무관</b>(5km 미만도 인정) 또는 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>' + SPORT_MIN_MINUTES + '분 이상</b>(5km 환산) — 그 날짜에 <b>오운완 도장</b>이 찍힙니다'
       + '<br>· <b>–</b>: 아직 시작하지 않은 주 (회색)';
   }
 
@@ -1070,17 +1067,15 @@
     var v = state.daily[w][p][d];
     if (typeof v === "number"){
       if (isOwunwanDay(v)){
-        extra += '<span class="ow-stamp" title="오운완 1회 · ' + OWUNWAN_MIN_KM + 'km 이상">오운완</span>';
-      } else if (v > 0 && !isCrossSport(sport)){
-        extra += '<div class="ow-note">' + OWUNWAN_MIN_KM + 'km 미만은 거리에 합산되지만 오운완 도장(' + OWUNWAN_MIN_KM + 'km 이상)은 찍히지 않습니다</div>';
+        extra += '<span class="ow-stamp" title="오운완 1회 · 0km 초과 기록">오운완</span>';
       }
       extra += '<span class="lb saved">저장됨: ' + fmtKm(v) + 'km</span>';
     }
     return (extra ? '<div class="dline">' + extra + '</div>' : '') + '<div class="dline">' + lb + '</div>';
   }
-  /* 오운완 1회 인정 여부 — 그 날 기록이 5km 이상 */
-  function isOwunwanDay(v){ return typeof v === "number" && v >= OWUNWAN_MIN_KM; }
-  /* 주간 오운완 횟수 — 5km 이상 기록한 날 수 (5km 미만은 거리에만 합산) */
+  /* 오운완 1회 인정 여부 — 그 날 기록이 0km 초과 (달리기 거리 무관) */
+  function isOwunwanDay(v){ return typeof v === "number" && v > 0; }
+  /* 주간 오운완 횟수 — 0km 초과 기록한 날 수 (빈칸· 0km 제외) */
   function weekOwunwan(w, p){
     var c = 0;
     for (var d = 0; d < DAYS; d++) if (isOwunwanDay(state.daily[w][p][d])) c++;
@@ -1578,7 +1573,7 @@
     for (var d = 0; d < DAYS; d++) if (typeof state.daily[w][p][d] === "number") c++;
     return c;
   }
-  /* 오운완 횟수 — 그 주에서 5km 이상 기록된 날 수 (5km 미만 달리기는 거리에만 합산) */
+  /* 오운완 횟수 — 그 주에서 0km 초과 기록된 날 수 (달리기 거리 무관) */
   /* 진행 중인 주의 예상 벌금 — 둘 다(목표 km · 오운완 5회) 채우지 못했으면 기본 벌금 − (오운완 횟수, 최대 5회) × (기본 벌금/5) */
   function weekFine(sum, ow){
     if (weekAchieved(sum, ow)) return 0;
