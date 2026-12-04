@@ -224,7 +224,7 @@
   .convbox .cvday.warn{color:#B45309}
   .dinput input.min{border-color:#BFDBFE;background:#F8FBFF}
 
-  /* ── 오운완 도장 (달리기 5km 이상 · 기타운동 30분 이상 = 1회) ── */
+  /* ── 오운완 도장 (0km 초과 · 기타운동 30분 이상 = 1회) ── */
   .ow-stamp{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.04em;color:#B91C1C;
     border:2px solid #DC2626;border-radius:6px;padding:1px 6px;background:#FEF2F2;transform:rotate(-8deg);
     box-shadow:inset 0 0 0 1px rgba(220,38,38,.16);white-space:nowrap;margin-right:4px}
@@ -542,7 +542,7 @@
       <span class="pill">13주 · 주 25km</span>
       <span class="pill" id="pillPen">주 25km + 오운완 5회 달성 → ₩0</span>
       <span class="pill" id="pillDeduct">미달 시 오운완 1회당 ₩2,000 차감</span>
-      <span class="pill" id="pillSport">오운완: 달리기 5km↑ · 기타 30분↑(0km)</span>
+      <span class="pill" id="pillSport">오운완: 달리기 거리 무관(0km 초과) · 기타 30분↑(0km)</span>
     </div>
     <div class="modebadge" id="modeBadge" role="status" style="display:none"></div>
     <p id="heroSub">2026.11.30(월) ~ 2027.02.28(일) · 5명 · 김연아 · 박금숙 · 안주형 · 임나은 · 한승철</p>
@@ -618,7 +618,7 @@
       <div class="sportsel" id="sportSel" role="group" aria-label="운동 종류 선택">
         <div class="ss-h">
           <span class="ss-t">운동 종류</span>
-          <span class="ss-note" id="sportNote">달리기 = km 입력 (5km 이상 오운완) · 기타운동 = 분 입력 (30분 이상 → 거리 0km · 오운완 1회)</span>
+          <span class="ss-note" id="sportNote">달리기 = km 입력 (0km 초과면 오운완 1회 · 거리 무관) · 기타운동 = 분 입력 (30분 이상 → 거리 0km · 오운완 1회)</span>
         </div>
         <div class="sportopts" id="sportOpts"></div>
       </div>
@@ -628,7 +628,7 @@
 
       <div class="sumgrid">
         <div class="sg"><div class="k">주 합계</div><div class="v" id="inSum">0<small>km</small></div></div>
-        <div class="sg"><div class="k">오운완 (달리기 5km↑·30분↑)</div><div class="v" id="inOw">0<small>/5회</small></div><div class="owdots" id="inOwDots"></div></div>
+        <div class="sg"><div class="k">오운완 (0km 초과·30분↑)</div><div class="v" id="inOw">0<small>/5회</small></div><div class="owdots" id="inOwDots"></div></div>
         <div class="sg"><div class="k">달성률 (목표 25km)</div><div class="v" id="inRate">0<small>%</small></div></div>
         <div class="sg"><div class="k" id="inPenK">벌금</div><div class="v won" id="inPen">–</div></div>
       </div>
@@ -659,9 +659,9 @@
         · 각 날짜 칸은 <b>그 날짜 23:59:59</b>(한국 시간)가 지나면 자동으로 <b>🔒 마감</b> 처리되고 수정할 수 없습니다.<br>
         · <b>입력·수정은 본인만</b>: 이름을 누른 뒤 그 사람의 <b>4자리 PIN</b>을 처음 한 번 설정하면, 그 다음부터는 그 기기에서 바로 입력됩니다. 조회(누적·차트·벌금)는 누구나 볼 수 있습니다. 공용 기기라면 <b>🔒 잠금</b>을 눌러 이 기기에 기억된 PIN을 지우세요.<br>
         · 아직 마감 전인 날짜는 <b>23:59 마감</b> 표시와 남은 시간이 1초 단위로 갱신됩니다.<br>
-        · <b>운동 종류</b>: <b>달리기</b>는 거리(km)를 입력하고 <b>5km 이상</b>일 때 오운완 1회로 인정됩니다(5km 미만은 거리만 누적 · 오운완 미인정). <b>기타운동(계단오르기 · 천국의계단 · 실내자전거)</b>은 시간(분)을 입력하며 <b>30분 이상 인증 시 거리 0km + 오운완 1회</b>(30분 미만은 미인정, 주간 25km 누적에는 0km로 반영)로 저장되고, 입력하는 즉시 결과가 표시됩니다.<br>
+        · <b>운동 종류</b>: <b>달리기</b>는 거리(km), <b>기타운동(계단오르기 · 천국의계단 · 실내자전거)</b>은 시간(분)을 입력합니다. 기타운동은 <b>30분 이상 인증 시 거리 0km + 오운완 1회</b>(30분 미만은 미인정, 주간 25km 누적에는 0km로 반영)로 저장되고, 입력하는 즉시 결과가 표시됩니다.<br>
         · <b>마감된 날짜의 빈 칸은 0km</b>로 계산됩니다(기록을 안 넣은 날 = 안 뛴 날).<br>
-        · <b>오운완 1회</b>: 그날 <b>달리기 5km 이상</b> 기록이면 1회 — <b>5km 미만 달리기는 거리만 누적되고 오운완은 인정되지 않습니다</b>. 기타운동 <b>30분 이상</b>도 1회로 인정됩니다(거리는 <b>0km</b>). 그 날짜에 <b>오운완 도장</b>이 찍힙니다.<br>
+        · <b>오운완 1회</b>: 그날 <b>0km 초과</b> 달리기 기록이 있으면 1회 — 달리기 <b>거리는 무관</b>하고(5km 미만도 인정), 기타운동 <b>30분 이상</b>도 1회로 인정됩니다(거리는 <b>0km</b>). 그 날짜에 <b>오운완 도장</b>이 찍힙니다.<br>
         · <b>주간 달성(벌금 ₩0)</b>: 주간 누적 <b>25km 이상</b>과 <b>오운완 5회 이상</b>을 <b>둘 다</b> 채워야 합니다. 둘 다 채우면 그 주차 <b>운동 완료 축하</b> 배너가 뜨고 다음 주를 응원합니다.<br>
         · <b>확정 벌금</b>: 주 마감(일요일 23:59) 때 둘 중 하나라도 미달이면 <b>₩10,000 전액</b> 부과 — 25km를 채웠어도 오운완이 5회 미만이면 전액입니다.<br>
         · <b>예상 벌금</b>: 진행 중인 주에만 적용 — 둘 다 채우면 ₩0, 아니면 기본 벌금에서 그 주 <b>오운완 1회당</b> 일정액을 차감한 금액입니다 — <span id="rulePen">확정 ₩10,000 (주 25km + 오운완 5회 둘 다 미달 시 전액) · 예상 기본 ₩10,000 − 오운완 1회당 ₩2,000 → 1회 ₩8,000 · 3회 ₩4,000 · 5회 이상 ₩0</span><br>
@@ -728,7 +728,7 @@
         · <b>달성(벌금 ₩0)</b>: 주간 누적 <b>25km 이상</b>과 <b>오운완 5회 이상</b>을 모두 채워야 합니다<br>
         · <b>확정 벌금 ₩10,000</b>: 주 마감(일요일 23:59) 때 둘 중 하나라도 미달이면 <b>₩10,000 전액</b> — 25km를 채웠어도 오운완이 5회 미만이면 전액입니다 (빨강)<br>
         · <b>예상 벌금</b>: <b>진행 중인 주에만</b> 적용 — 둘 다 채우면 ₩0, 아니면 기본 ₩10,000에서 그 주 <b>오운완 1회당 ₩2,000</b> 차감 → 1회 ₩8,000 · 2회 ₩6,000 · 3회 ₩4,000 · 4회 ₩2,000 · 5회 이상 ₩0 (노랑)<br>
-        · <b>오운완 1회</b>: 달리기 <b>5km 이상</b> 또는 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>30분 이상</b>(거리 <b>0km</b> · 주간 25km 누적 제외) — <b>5km 미만 달리기는 거리만 누적</b>되고 오운완은 인정되지 않습니다<br>
+        · <b>오운완 1회</b>: 달리기 <b>거리 무관(0km 초과)</b> 또는 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>30분 이상</b>(거리 <b>0km</b> · 주간 25km 누적 제외) — 5km 미만 달리기도 오운완으로 인정됩니다<br>
         · <b>–</b>: 아직 시작하지 않은 주 (회색)
       </p>
     </div>
@@ -871,10 +871,9 @@
   var SPORT_LOG_KEY = "osaka_sport_log_v1";
 
   /* ── 오운완(오늘운동완료) 기준 ──
-     그 날 달리기 5km 이상 기록이 있으면 오운완 1회 · 그 날짜에 도장. 5km 미만 달리기는 거리만 누적된다.
+     그 날 0km 초과 달리기 기록이 있으면 오운완 1회 · 그 날짜에 도장. 달리기 거리는 무관(5km 미만도 인정).
      기타운동(계단오르기·천국의계단·실내자전거) 30분 이상은 거리 0km + 오운완 1회로 인정한다(주간 km 미포함).
      0km · 빈칸은 오운완 횟수·도장에 들어가지 않는다. */
-  var RUN_OW_MIN_KM = 5;        /* 달리기 오운완 최소 거리(km) — 이 미만은 거리만 누적되고 오운완 미인정 */
   var OWUNWAN_GOAL = 5;         /* 주간 오운완 목표 횟수 */
 
   var sport = "run";
@@ -994,7 +993,7 @@
       + '· <b>예상 벌금</b>: <b>진행 중인 주에만</b> 적용 — 둘 다 채우면 ' + fmtWon(0) + ', 아니면 기본 ' + fmtWon(base) + '에서 그 주 <b>오운완 1회당 ' + fmtWon(step) + '</b> 차감 → '
       + parts.join(' · ') + ' · 5회 이상 ' + fmtWon(0) + ' (노랑)<br>'
       + '· 예상은 남은 날짜에 오운완을 더 채우면 줄어들고, <b>마감 뒤에는 둘 다 채우지 못한 경우 ' + fmtWon(base) + '</b>입니다<br>'
-      + '· <b>오운완 1회</b>: 그날 <b>달리기 ' + RUN_OW_MIN_KM + 'km 이상</b>이면 1회(<b>' + RUN_OW_MIN_KM + 'km 미만은 거리만 누적 · 오운완 미인정</b>), 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>' + SPORT_MIN_MINUTES + '분 이상</b>도 1회 — 그 날짜에 <b>오운완 도장</b>이 찍힙니다'
+      + '· <b>오운완 1회</b>: 그날 <b>0km 초과</b> 달리기 기록이 있으면 1회(<b>거리 무관</b> · 5km 미만도 인정), 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>' + SPORT_MIN_MINUTES + '분 이상</b>도 1회 — 그 날짜에 <b>오운완 도장</b>이 찍힙니다'
       + '<br>· <b>기타운동 거리</b>: 30분 이상 인증해도 거리는 <b>0km</b> — <b>주간 25km 누적에 더하지 않고</b> 오운완 1회와 예상 벌금 차감(' + fmtWon(fineStep()) + ')에만 들어갑니다'
       + (owFlagSupported() ? '' : '<br>· ⚠️ <b>서버(Code.gs) 재배포 전</b>이라 지금 기타운동은 예전처럼 <b>5km</b>로 저장됩니다 — 재배포하면 이 화면부터 0km + 오운완 1회로 동작합니다')
       + '<br>· <b>–</b>: 아직 시작하지 않은 주 (회색)';
@@ -1057,7 +1056,7 @@
       var legacyNote = owFlagSupported() ? "" : " · 서버(Code.gs) 재배포 전이라 30분 이상은 예전처럼 5km로 저장";
       note.textContent = (isCrossSport(sport)
         ? (sportDef(sport).name + " = 분 입력 · " + SPORT_MIN_MINUTES + "분 이상 인증 시 거리 0km · 오운완 1회")
-        : ("달리기 = km 입력 (" + RUN_OW_MIN_KM + "km 이상 → 오운완 1회) · 기타운동 = 분 입력 (" + SPORT_MIN_MINUTES + "분 이상 → 거리 0km · 오운완 1회)")) + legacyNote;
+        : ("달리기 = km 입력 (0km 초과면 오운완 1회 · 거리 무관) · 기타운동 = 분 입력 (" + SPORT_MIN_MINUTES + "분 이상 → 거리 0km · 오운완 1회)")) + legacyNote;
     }
   }
   /* 한 날짜 칸의 오른쪽 상태 칩 (마감 / PIN / 환산 / 저장됨) */
@@ -1081,29 +1080,22 @@
     }
     var v = state.daily[w][p][d];
     if (typeof v === "number"){
-      var owDay = isOwunwanDay(w, p, d);
-      if (owDay){
-        extra += '<span class="ow-stamp" title="' + (v >= RUN_OW_MIN_KM ? "오운완 1회 · 달리기 " + RUN_OW_MIN_KM + "km 이상" : "오운완 1회 · 기타운동 30분 이상") + '">오운완</span>';
+      if (isOwunwanDay(w, p, d)){
+        extra += '<span class="ow-stamp" title="' + (v > 0 ? "오운완 1회 · 0km 초과 기록" : "오운완 1회 · 기타운동 30분 이상") + '">오운완</span>';
       }
       extra += '<span class="lb saved">' + (v > 0 ? '저장됨: ' + fmtKm(v) + 'km'
-        : (owDay ? '기타운동 인증 · 0km' : '저장됨: 0km')) + '</span>';
-      /* 5km 미만 달리기 — 거리는 누적되지만 오운완 1회는 인정되지 않는다 */
-      if (v > 0 && v < RUN_OW_MIN_KM){
-        extra += '<span class="lb cv cv-no">' + fmtKm(v) + 'km · ' + RUN_OW_MIN_KM + 'km 미만 → 오운완 미인정 (거리 누적)</span>';
-      }
+        : (isOwunwanDay(w, p, d) ? '기타운동 인증 · 0km' : '저장됨: 0km')) + '</span>';
     }
     return (extra ? '<div class="dline">' + extra + '</div>' : '') + '<div class="dline">' + lb + '</div>';
   }
-  /* 오운완 1회 인정 여부 — 그 날 달리기 5km 이상 또는 기타운동 30분 이상(0km) */
+  /* 오운완 1회 인정 여부 — 그 날 0km 초과 달리기 기록 또는 기타운동 30분 이상(0km) */
   function isOwunwanDay(w, p, d){
     var v = state.daily[w][p][d];
-    if (typeof v === "number" && v >= RUN_OW_MIN_KM) return true;   /* 달리기 5km 이상 */
-    /* 5km 미만 달리기 — 옛 서버가 남긴 오운완 표시가 있어도 인정하지 않는다 */
-    if (typeof v === "number" && v > 0) return false;
+    if (typeof v === "number" && v > 0) return true;            /* 0km 초과 달리기 */
     if (state.ow && state.ow[w] && state.ow[w][p]) return !!state.ow[w][p][d];   /* 기타운동 30분 이상 */
     return false;
   }
-  /* 주간 오운완 횟수 — 달리기 5km 이상 또는 기타운동 30분 이상 인증한 날 수 */
+  /* 주간 오운완 횟수 — 0km 초과 달리기 또는 기타운동 30분 이상 인증한 날 수 */
   function weekOwunwan(w, p){
     var c = 0;
     for (var d = 0; d < DAYS; d++) if (isOwunwanDay(w, p, d)) c++;
@@ -1143,23 +1135,18 @@
         + '</div>';
       return;
     }
-    /* 달리기 모드 — 이번 주 기타운동 인증 기록 + 5km 미만 달리기 안내 */
-    var lowDays = [];
+    /* 달리기 모드 — 이번 주에 기타운동으로 저장한 기록을 부가 표시 */
     for (d = 0; d < DAYS; d++){
       entry = sportEntry(w, p, d);
-      var v = state.daily[w][p][d];
-      if (typeof v === "number" && v > 0 && v < RUN_OW_MIN_KM) lowDays.push(DOW[d] + " " + fmtKm(v) + "km");
       if (!entry) continue;
+      var v = state.daily[w][p][d];
       if (v === null || v === undefined) continue;   /* 서버 기록이 지워졌으면 표시하지 않는다 */
       ed = sportDef(entry.sport);
       lines.push('<span class="cvday">' + DOW[d] + " " + ed.emoji + " " + ed.name + " " + entry.min + "분 → 오운완 1회 · " + fmtKm(v) + "km</span>");
     }
-    if (lowDays.length){
-      lines.push('<span class="cvday warn">' + lowDays.join(" · ") + ' → ' + RUN_OW_MIN_KM + 'km 미만이라 오운완 미인정 (거리는 누적)</span>');
-    }
     if (!lines.length){ box.className = "convbox hidden"; box.innerHTML = ""; return; }
     box.className = "convbox";
-    box.innerHTML = '<div class="cv-h">이번 주 기록 확인' + (lowDays.length ? " · " + RUN_OW_MIN_KM + "km 미만 " + lowDays.length + "일" : "") + '</div><div class="cv-l">' + lines.join("<br>") + '</div>';
+    box.innerHTML = '<div class="cv-h">이번 주 기타운동 인증 기록</div><div class="cv-l">' + lines.join("<br>") + '</div>';
   }
 
   /* ═══════════════════════ 상태 모델 ═══════════════════════ */
@@ -1195,7 +1182,7 @@
     for (i = 0; i < n; i++) out.push(false);
     return out;
   }
-  /* 오운완 표시(13×N×7) — 달리기 5km 이상 또는 기타운동 30분 이상 인증한 날 */
+  /* 오운완 표시(13×N×7) — 0km 초과 달리기 또는 기타운동 30분 이상 인증한 날 */
   function emptyOw(n){
     var out = [], w, p, d, pw, dd;
     for (w = 0; w < WEEK_COUNT; w++){
@@ -1205,7 +1192,7 @@
     }
     return out;
   }
-  /* 서버 ow 가 없으면(구버전 서버) 달리기 5km 이상 기록만으로 판정한다 */
+  /* 서버 ow 가 없으면(구버전 서버) 0km 초과 기록만으로 판정한다 */
   function normalizeOw(src, daily){
     var out = emptyOw(PEOPLE.length);
     for (var w = 0; w < WEEK_COUNT; w++)
@@ -1213,9 +1200,7 @@
         for (var d = 0; d < DAYS; d++){
           var flag = !!(src && src[w] && src[w][p] ? src[w][p][d] : false);
           var v = (daily && daily[w] && daily[w][p]) ? daily[w][p][d] : null;
-          /* 5km 미만 달리기 날은 옛 서버·옛 기기 저장의 표시가 남아 있어도 오운완이 아니다 */
-          var lowRun = (typeof v === "number" && v > 0 && v < RUN_OW_MIN_KM);
-          out[w][p][d] = !lowRun && !!(flag || (typeof v === "number" && v >= RUN_OW_MIN_KM));
+          out[w][p][d] = !!(flag || (typeof v === "number" && v > 0));
         }
     return out;
   }
@@ -1373,7 +1358,7 @@
       if (isLocked(w, d)) return { ok: false, error: "마감된 날짜입니다." };
       if (ow && v === null) v = 0;
       state.daily[w][p][d] = v;
-      state.ow[w][p][d] = !!ow;   /* 오운완 표시는 기타운동 인증만 — 달리기는 거리(5km 이상)로 판정 */
+      state.ow[w][p][d] = !!ow || (typeof v === "number" && v > 0);
       saveLocal();
       return {
         ok: true, value: v, owunwan: ow, sum: weekSum(w, p), ow: weekOwunwan(w, p), entered: weekEntered(w, p),
@@ -1503,7 +1488,7 @@
     state.target = (typeof res.target === "number" && res.target > 0) ? res.target : 25;
     state.penalty = (typeof res.penalty === "number" && res.penalty >= 0) ? res.penalty : 10000;
     state.daily = normalizeDaily(res.daily);
-    /* ow(오운완 표시)는 새 Code.gs 만 내려준다. 없으면 달리기 5km 이상 기록만으로 판정하고
+    /* ow(오운완 표시)는 새 Code.gs 만 내려준다. 없으면 0km 초과 기록만으로 판정하고
        기타운동은 예전처럼 5km 로 저장한다(서버 재배포 전 과도기). */
     state.owSupported = !!(res.ow || res.owSupported === true);
     state.ow = normalizeOw(res.ow, state.daily);
@@ -1661,7 +1646,7 @@
     for (var d = 0; d < DAYS; d++) if (typeof state.daily[w][p][d] === "number") c++;
     return c;
   }
-  /* 오운완 횟수 — 그 주에서 오운완 1회로 인정된 날 수 (달리기 5km 이상 · 기타운동 30분 이상) */
+  /* 오운완 횟수 — 그 주에서 0km 초과 기록된 날 수 (달리기 거리 무관) */
   /* 진행 중인 주의 예상 벌금 — 둘 다(목표 km · 오운완 5회) 채우지 못했으면 기본 벌금 − (오운완 횟수, 최대 5회) × (기본 벌금/5) */
   function weekFine(sum, ow){
     if (weekAchieved(sum, ow)) return 0;
@@ -2318,8 +2303,8 @@
     if (sameValue(v, state.daily[cur][sel][d])) return;
     var wasComplete = weekComplete(cur, sel);
     state.daily[cur][sel][d] = v;
-    /* 달리기 입력은 기타운동 인증을 지운다 — 달리기 오운완은 거리(5km 이상)로 판정한다 */
-    state.ow[cur][sel][d] = false;
+    /* 달리기 입력은 오운완 표시를 0km 초과 여부로 다시 정한다(기타운동 인증은 지워진다) */
+    state.ow[cur][sel][d] = (typeof v === "number" && v > 0);
     queueSave(cur, sel, d, v, false);
     if (!wasComplete && weekComplete(cur, sel)) pendingCelebrate[cur + ":" + sel] = true;
     renderNavs();
@@ -2336,10 +2321,6 @@
     if (isCrossSport(sport)) return;   /* 분 입력은 지우지 않고 그대로 둔다 */
     var v = state.daily[cur][sel][d];
     inp.value = (v === null || v === undefined) ? "" : v;
-    /* 5km 미만 달리기 — 거리는 누적되지만 오운완 1회는 인정되지 않는다 */
-    if (typeof v === "number" && v > 0 && v < RUN_OW_MIN_KM){
-      toast("🏃 " + fmtKm(v) + "km 저장 — 거리는 누적되지만 " + RUN_OW_MIN_KM + "km 미만이라 오운완 1회는 인정되지 않습니다");
-    }
   }, true);
 
   /* 입력칸을 현재 모드에 맞는 값으로 되돌린다 (PIN 잠금·마감) */
@@ -3044,10 +3025,7 @@
       if (savingCount === 0){
         touchSynced();
         toast("저장 완료 · " + (res.value === null || res.value === undefined ? "칸을 비웠습니다"
-          : (res.value === 0 ? (res.owunwan ? "기타운동 인증 · 0km · 오운완 1회" : "0km")
-             : fmtKm(res.value) + "km" + (res.value < RUN_OW_MIN_KM
-                 ? " · " + RUN_OW_MIN_KM + "km 미만이라 오운완 미인정(거리 누적)"
-                 : " · 오운완 1회"))), "ok");
+          : (res.value === 0 ? "기타운동 인증 · 0km · 오운완 1회" : fmtKm(res.value) + "km")), "ok");
       }
       if (popCelebrate) celebrateWeek(w, p);
     }, function(err){
