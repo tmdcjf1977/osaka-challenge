@@ -3,38 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>제82회 한국사 심화 대비</title>
+<title>제82회 한국사 퀘스트</title>
 <style>
   :root {
-    --bg: #f3f6fb;
+    --bg: #f7f9fc;
     --surface: #ffffff;
-    --surface-2: #e8eef7;
-    --ink: #172030;
-    --ink-muted: #5a677d;
-    --border: #d4deec;
-    --accent: #2457c5;
-    --accent-soft: #e3ecff;
-    --jade: #127a5c;
-    --jade-soft: #dcf3ec;
-    --gold: #a36809;
-    --gold-soft: #fdf0d5;
-    --shadow: 0 2px 10px rgba(23, 32, 48, 0.06);
+    --surface-2: #edf2f7;
+    --ink: #2b303a;
+    --ink-muted: #717c8e;
+    --border: #dce3ec;
+    --green: #58cc02;
+    --green-dark: #46a302;
+    --green-soft: #e9f9d8;
+    --blue: #1cb0f6;
+    --blue-dark: #1488c2;
+    --blue-soft: #dff4ff;
+    --gold: #ffc800;
+    --gold-dark: #d4a100;
+    --gold-soft: #fff6d6;
+    --red: #ff4b4b;
+    --red-dark: #cc3333;
+    --red-soft: #ffe4e4;
+    --purple: #ce82ff;
+    --purple-dark: #a252d6;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #10151f;
-      --surface: #182030;
-      --surface-2: #222d42;
-      --ink: #edf2fb;
-      --ink-muted: #9aa8c0;
-      --border: #2e3b54;
-      --accent: #6da0ff;
-      --accent-soft: #1d2e4f;
-      --jade: #4fd1a5;
-      --jade-soft: #16372e;
-      --gold: #f0b955;
-      --gold-soft: #3b2d12;
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      --bg: #131f24;
+      --surface: #1b2a31;
+      --surface-2: #24363f;
+      --ink: #f1f5f9;
+      --ink-muted: #98a9b8;
+      --border: #2e434e;
+      --green-soft: #1d3b14;
+      --blue-soft: #15364a;
+      --gold-soft: #3d310f;
+      --red-soft: #421d1d;
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -44,516 +48,844 @@
     background: var(--bg);
     color: var(--ink);
     font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-    line-height: 1.5;
+    line-height: 1.45;
   }
   body {
-    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
-    max-width: 960px;
-    margin: 0 auto;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
   .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
 
-  .hero {
+  /* Top Stat Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-top: 4px solid var(--accent);
-    border-radius: 14px;
-    padding: 16px;
-    box-shadow: var(--shadow);
-    margin-bottom: 14px;
+    border-bottom: 2px solid var(--border);
+    padding: 10px 16px;
   }
-  .hero-top {
+  .topbar-inner {
+    max-width: 760px;
+    margin: 0 auto;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
+  }
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 5px 10px;
+    border-radius: 12px;
+    background: var(--surface-2);
+  }
+  .stat-streak { color: #ff9600; }
+  .stat-xp { color: var(--blue); }
+  .stat-hearts { color: var(--red); }
+  .stat-dday { color: var(--green-dark); background: var(--green-soft); }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Rank Banner */
+  .rank-card {
+    background: linear-gradient(135deg, #1cb0f6, #1488c2);
+    color: #fff;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 0 #0f6b99;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
     flex-wrap: wrap;
   }
-  .hero-badge {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: var(--jade-soft);
-    color: var(--jade);
-    margin-bottom: 6px;
-  }
-  .hero-title {
-    margin: 0;
-    font-size: 20px;
+  .rank-title { margin: 0; font-size: 18px; font-weight: 800; }
+  .rank-sub { margin: 3px 0 0; font-size: 13px; opacity: 0.92; }
+  .rank-badge {
+    background: rgba(255,255,255,0.22);
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-size: 13px;
     font-weight: 800;
-    letter-spacing: -0.02em;
   }
-  .hero-sub {
-    margin: 3px 0 0;
-    font-size: 13px;
-    color: var(--ink-muted);
-  }
-  .dday-box {
-    background: var(--accent-soft);
-    color: var(--accent);
-    border-radius: 11px;
-    padding: 8px 14px;
-    text-align: center;
-    min-width: 86px;
-  }
-  .dday-num { font-size: 21px; font-weight: 800; line-height: 1.1; }
-  .dday-sub { font-size: 11px; font-weight: 600; margin-top: 2px; }
 
-  .info-strip {
-    margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px dashed var(--border);
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 8px;
-    font-size: 12px;
-  }
-  .info-pill {
-    background: var(--surface-2);
-    padding: 8px 10px;
-    border-radius: 9px;
-  }
-  .info-pill b { display: block; color: var(--ink-muted); font-size: 11px; margin-bottom: 2px; }
-
-  .progress-wrap { margin-top: 12px; }
-  .progress-row {
+  /* Duolingo Zigzag Path */
+  .path-wrap {
     display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--ink-muted);
-    margin-bottom: 5px;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 10px 0 24px;
   }
-  .progress-track {
-    height: 8px;
-    background: var(--surface-2);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent), var(--jade));
-    border-radius: 999px;
-    transition: width 0.25s ease;
-  }
-
-  .tabs {
+  .node-wrap {
+    position: relative;
     display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    margin-bottom: 14px;
-    scrollbar-width: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 340px;
   }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab-btn {
-    flex: 1 0 auto;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--ink-muted);
-    font-size: 13px;
-    font-weight: 700;
-    padding: 9px 12px;
-    border-radius: 10px;
+  .node-btn {
+    width: 78px;
+    height: 74px;
+    border-radius: 50%;
+    border: 0;
     cursor: pointer;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    color: #fff;
+  }
+  .node-btn:active {
+    transform: translateY(4px);
+  }
+  .node-done {
+    background: var(--gold);
+    box-shadow: 0 6px 0 var(--gold-dark);
+  }
+  .node-done:active { box-shadow: 0 2px 0 var(--gold-dark); }
+  .node-current {
+    background: var(--green);
+    box-shadow: 0 6px 0 var(--green-dark);
+  }
+  .node-current:active { box-shadow: 0 2px 0 var(--green-dark); }
+  .node-open {
+    background: var(--blue);
+    box-shadow: 0 6px 0 var(--blue-dark);
+  }
+  .node-open:active { box-shadow: 0 2px 0 var(--blue-dark); }
+
+  .start-tag {
+    position: absolute;
+    top: -32px;
+    background: var(--surface);
+    color: var(--green-dark);
+    border: 2px solid var(--border);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    animation: bounce 1.6s infinite;
     white-space: nowrap;
   }
-  .tab-btn.active {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
   }
+  .node-label {
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .node-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+  .wrong-box {
+    width: 100%;
+    background: var(--red-soft);
+    border: 2px solid var(--red);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .btn-3d {
+    border: 0;
+    border-radius: 14px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #fff;
+    background: var(--green);
+    box-shadow: 0 4px 0 var(--green-dark);
+  }
+  .btn-3d:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--green-dark); }
+  .btn-3d.red { background: var(--red); box-shadow: 0 4px 0 var(--red-dark); }
+  .btn-3d.blue { background: var(--blue); box-shadow: 0 4px 0 var(--blue-dark); }
+  .btn-3d.gray { background: var(--surface-2); color: var(--ink); box-shadow: 0 4px 0 var(--border); }
+
+  /* Cards & Panels */
   .panel { display: none; }
   .panel.active { display: block; }
-
-  .card-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  @media (min-width: 720px) {
-    .card-grid.two-col { grid-template-columns: 1fr 1fr; }
-  }
   .card {
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 14px;
-    box-shadow: var(--shadow);
-  }
-  .week-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
-  }
-  .week-tag {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  .week-title {
-    margin: 0 0 6px;
-    font-size: 15px;
-    font-weight: 700;
-  }
-  .week-tip {
-    margin: 0 0 10px;
-    font-size: 13px;
-    color: var(--ink-muted);
-  }
-  .check-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    padding-top: 8px;
-    border-top: 1px solid var(--border);
-    cursor: pointer;
-  }
-  .check-row input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--jade);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
   }
 
-  /* Blind quiz */
-  .memo-toolbar {
+  /* Timer */
+  .timer-display {
+    font-size: 42px;
+    font-weight: 800;
+    text-align: center;
+    margin: 8px 0 14px;
+    letter-spacing: 0.04em;
+  }
+  .timer-btns {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
+    justify-content: center;
+    gap: 10px;
     flex-wrap: wrap;
   }
-  .toggle-btn {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--ink);
-    font-size: 13px;
-    font-weight: 700;
-    padding: 8px 12px;
-    border-radius: 9px;
-    cursor: pointer;
-  }
-  .toggle-btn.active {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
-  .tl-item {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 10px;
-    align-items: start;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .tl-item:last-child { border-bottom: 0; }
-  .tl-check {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--jade);
-    margin-top: 2px;
-    cursor: pointer;
-  }
-  .tl-era { font-size: 11px; font-weight: 700; color: var(--jade); }
-  .tl-title { font-size: 14px; font-weight: 700; margin: 2px 0; }
-  .tl-detail {
-    font-size: 13px;
-    color: var(--ink-muted);
-    cursor: pointer;
-    transition: filter 0.15s ease;
-  }
-  .blind-on .tl-detail.masked {
-    filter: blur(5px);
-    user-select: none;
-  }
-  .tl-year {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 7px;
-    border-radius: 6px;
-    background: var(--surface-2);
-    white-space: nowrap;
-  }
-
-  /* Mock */
   .mock-row {
     display: grid;
-    grid-template-columns: 72px 84px 1fr auto;
+    grid-template-columns: 68px 82px 1fr auto;
     gap: 8px;
     align-items: center;
     padding: 10px 0;
     border-bottom: 1px solid var(--border);
   }
   .mock-row:last-child { border-bottom: 0; }
-  .score-input, .note-input {
+  .score-in, .note-in {
     width: 100%;
-    padding: 7px 9px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
     background: var(--bg);
     color: var(--ink);
     font-size: 13px;
     font-family: inherit;
   }
-  .score-input { text-align: center; font-weight: 700; }
+  .score-in { text-align: center; font-weight: 800; }
   .grade-pill {
     font-size: 12px;
-    font-weight: 700;
-    padding: 4px 8px;
-    border-radius: 7px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 8px;
     white-space: nowrap;
   }
-  .g1 { background: var(--jade-soft); color: var(--jade); }
-  .g2 { background: var(--gold-soft); color: var(--gold); }
-  .g3 { background: var(--surface-2); color: var(--ink); }
-  .g0 { background: #fde8e8; color: #c53030; }
+  .g1 { background: var(--green-soft); color: var(--green-dark); }
+  .g2 { background: var(--gold-soft); color: var(--gold-dark); }
+  .g3 { background: var(--blue-soft); color: var(--blue-dark); }
+  .g0 { background: var(--red-soft); color: var(--red-dark); }
   .g-none { background: var(--surface-2); color: var(--ink-muted); }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 25;
+    background: var(--surface);
+    border-top: 2px solid var(--border);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .nav-btn {
+    border: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 9px 6px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .nav-btn.active {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    color: var(--blue-dark);
+  }
+
+  /* Quiz Modal */
+  .quiz-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  }
+  .quiz-modal.open { display: flex; }
+  .quiz-wrap {
+    max-width: 640px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .quiz-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .close-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 24px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  .q-bar-track {
+    flex: 1;
+    height: 14px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .q-bar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .q-body {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 16px;
+  }
+  .q-era-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--purple-dark);
+    background: var(--surface-2);
+    padding: 4px 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0 0 18px;
+    line-height: 1.45;
+  }
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--border);
+    transition: transform 0.08s ease;
+  }
+  .choice-btn:active { transform: translateY(2px); }
+  .choice-btn.selected {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+    box-shadow: 0 3px 0 var(--blue);
+  }
+  .choice-btn.correct {
+    border-color: var(--green-dark);
+    background: var(--green-soft);
+    color: var(--green-dark);
+    box-shadow: 0 3px 0 var(--green-dark);
+  }
+  .choice-btn.wrong {
+    border-color: var(--red-dark);
+    background: var(--red-soft);
+    color: var(--red-dark);
+    box-shadow: 0 3px 0 var(--red-dark);
+  }
+
+  .feedback-sheet {
+    margin-top: auto;
+    border-radius: 16px;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+  }
+  .feedback-sheet.ok {
+    background: var(--green-soft);
+    border-color: var(--green);
+  }
+  .feedback-sheet.no {
+    background: var(--red-soft);
+    border-color: var(--red);
+  }
+  .fb-title { font-size: 16px; font-weight: 800; margin: 0 0 4px; }
+  .fb-exp { font-size: 13px; margin: 0 0 12px; color: var(--ink); }
 
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid var(--border); }
-  th { font-size: 12px; color: var(--ink-muted); }
+  th { color: var(--ink-muted); font-size: 12px; }
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="hero-top">
-    <div>
-      <span class="hero-badge">4급 합격자 → 제82회 심화 1·2급 도전</span>
-      <h1 class="hero-title">🎯 제82회 한국사 심화 8주 로드맵</h1>
-      <p class="hero-sub">2027년 2월 13일(토) 10:30~11:50 (80분) · 1급 80점+ / 2급 70점+</p>
-    </div>
-    <div class="dday-box">
-      <div class="dday-num mono" id="ddayText">D-00</div>
-      <div class="dday-sub">제82회 시험일</div>
-    </div>
-  </div>
-
-  <div class="info-strip">
-    <div class="info-pill"><b>정기 원서접수</b>2027.01.12(화) 10:00 ~ 01.19(화) 17:00</div>
-    <div class="info-pill"><b>취소좌석 접수</b>2027.01.26(화) 10:00 ~ 01.29(금) 17:00</div>
-    <div class="info-pill"><b>응시료 · 문항</b>심화 27,000원 · 50문항 (5지 택1)</div>
-  </div>
-
-  <div class="progress-wrap">
-    <div class="progress-row">
-      <span>8주 완성 학습 진도</span>
-      <span class="mono" id="progressLabel">0 / 8주 완료</span>
-    </div>
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill" style="width:0%"></div>
-    </div>
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="stat-pill stat-streak">🔥 <span id="streakVal">0</span>일</span>
+    <span class="stat-pill stat-xp">⚡ <span id="xpVal">0</span> XP</span>
+    <span class="stat-pill stat-hearts">❤️ <span id="heartsVal">5</span></span>
+    <span class="stat-pill stat-dday mono" id="ddayVal">D-00</span>
   </div>
 </header>
 
-<nav class="tabs" role="tablist">
-  <button class="tab-btn active" data-tab="plan">8주 스케줄</button>
-  <button class="tab-btn" data-tab="quiz">심화 킬러 암기</button>
-  <button class="tab-btn" data-tab="mock">기출 점수 기록</button>
-  <button class="tab-btn" data-tab="guide">시험 안내</button>
-</nav>
+<main class="container">
+  <section id="panel-path" class="panel active">
+    <div class="rank-card">
+      <div>
+        <h1 class="rank-title" id="rankTitle">4급 도전자 → 제82회 심화 1·2급</h1>
+        <p class="rank-sub" id="rankSub">하루 1스테이지씩 깨면서 2027.02.13(토) 1급 가자!</p>
+      </div>
+      <div class="rank-badge mono" id="stageCount">0 / 8 클리어</div>
+    </div>
 
-<section id="panel-plan" class="panel active">
-  <div class="card-grid two-col" id="weekGrid"></div>
-</section>
+    <div id="wrongBanner" class="wrong-box" style="display:none;">
+      <div>
+        <strong style="font-size:14px;color:var(--red-dark);">🔁 오답 복습함</strong>
+        <div style="font-size:12px;color:var(--ink-muted);" id="wrongCountText">틀린 문제 0개</div>
+      </div>
+      <button id="startWrongBtn" class="btn-3d red">복습하기</button>
+    </div>
 
-<section id="panel-quiz" class="panel">
-  <div class="memo-toolbar">
-    <span style="font-size:13px;color:var(--ink-muted);">4급과 다른 심화 빈출 포인트 · 탭해서 확인</span>
-    <button id="blindToggle" class="toggle-btn">🙈 암기 가리기 켜기</button>
-  </div>
-  <div class="card" id="quizList"></div>
-</section>
+    <div class="path-wrap" id="pathWrap"></div>
+  </section>
 
-<section id="panel-mock" class="panel">
-  <div class="card" style="margin-bottom:12px;">
-    <strong style="font-size:14px;">최근 기출 실전 연습 (80분 타이머 기준)</strong>
-    <p style="margin:4px 0 0;font-size:12px;color:var(--ink-muted);" id="mockSummary">목표: 70점 이상(2급) · 80점 이상(1급)</p>
-  </div>
-  <div class="card" id="mockList"></div>
-</section>
-
-<section id="panel-guide" class="panel">
-  <div class="card-grid two-col">
+  <section id="panel-mock" class="panel">
     <div class="card">
-      <h2 style="margin:0 0 8px;font-size:16px;">📅 제82회 핵심 일정</h2>
+      <h2 style="margin:0 0 4px;font-size:16px;">⏱️ 실전 80분 타이머</h2>
+      <p style="margin:0;font-size:12px;color:var(--ink-muted);">한능검 심화 실제 풀이 시간 (10:30~11:50)</p>
+      <div class="timer-display mono" id="timerDisplay">80:00</div>
+      <div class="timer-btns">
+        <button id="timerToggle" class="btn-3d blue">시작</button>
+        <button id="timerReset" class="btn-3d gray">80분 초기화</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:16px;">📝 기출 점수 기록 (1급 80+ / 2급 70+)</h2>
+      <div id="mockList"></div>
+    </div>
+  </section>
+
+  <section id="panel-info" class="panel">
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:16px;">📅 제82회 한능검 심화 일정</h2>
       <table>
         <tbody>
-          <tr><th>정기 원서접수</th><td>2027.01.12(화) 10:00 ~ 01.19(화) 17:00</td></tr>
-          <tr><th>취소좌석 접수</th><td>2027.01.26(화) 10:00 ~ 01.29(금) 17:00</td></tr>
-          <tr><th>시험 일시</th><td>2027.02.13(토) 10:00 입실 / 10:30~11:50</td></tr>
-          <tr><th>준비물</th><td>규정 신분증, 수험표, 컴싸, 수정테이프, 아날로그 시계</td></tr>
+          <tr><th>시험일</th><td>2027.02.13(토) 10:00 입실 / 10:30~11:50</td></tr>
+          <tr><th>정기접수</th><td>2027.01.12(화) 10:00 ~ 01.19(화) 17:00</td></tr>
+          <tr><th>취소좌석</th><td>2027.01.26(화) 10:00 ~ 01.29(금) 17:00</td></tr>
+          <tr><th>응시료 · 문항</th><td>27,000원 · 50문항 (5지 택1)</td></tr>
+          <tr><th>합격 기준</th><td>1급 80점↑ · 2급 70점↑ · 3급 60점↑</td></tr>
         </tbody>
       </table>
     </div>
     <div class="card">
-      <h2 style="margin:0 0 8px;font-size:16px;">💡 4급 → 심화 1·2급 핵심 전략</h2>
-      <p style="margin:0;font-size:13px;color:var(--ink-muted);line-height:1.65;">
-        이미 기본(4급) 개념은 잡혀 있으므로, 처음부터 다 외우기보다 <b>① 사료·금석문 키워드 읽기 ② 사건 순서(연표) ③ 근현대사(개항기~현대) 16문항 집중</b>에 시간을 쓰면 단기간에 70~80점대에 도달할 수 있습니다.
+      <h2 style="margin:0 0 6px;font-size:16px;">💡 4급 → 심화 1·2급 공략 팁</h2>
+      <p style="margin:0;font-size:13px;color:var(--ink-muted);line-height:1.6;">
+        이미 4급으로 큰 흐름은 알고 있으니, <b>스테이지 1~8 퀴즈</b>를 매일 1개씩 깨면서 <b>금석문·수취제도·개항기 연표·근현대사</b> 킬러 포인트를 익히고, 시험 2주 전부터는 <b>80분 타이머</b>로 기출 5회분을 풀어보면 충분합니다.
       </p>
     </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="nav-btn active" data-tab="path">🗺️ 퀘스트</button>
+    <button class="nav-btn" data-tab="mock">⏱️ 기출·타이머</button>
+    <button class="nav-btn" data-tab="info">📅 일정·팁</button>
   </div>
-</section>
+</nav>
+
+<div id="quizModal" class="quiz-modal">
+  <div class="quiz-wrap">
+    <div class="quiz-head">
+      <button id="closeQuizBtn" class="close-btn" aria-label="닫기">✕</button>
+      <div class="q-bar-track"><div id="qBarFill" class="q-bar-fill" style="width:0%"></div></div>
+      <span class="stat-pill stat-hearts" style="padding:4px 8px;">❤️ <span id="modalHearts">5</span></span>
+    </div>
+    <div class="q-body">
+      <span id="qEra" class="q-era-tag"></span>
+      <h2 id="qText" class="q-text"></h2>
+      <div id="choiceList" class="choice-list"></div>
+    </div>
+    <div id="feedbackSheet" class="feedback-sheet">
+      <p id="fbTitle" class="fb-title">정답을 골라 주세요</p>
+      <p id="fbExp" class="fb-exp"></p>
+      <button id="actionBtn" class="btn-3d" style="width:100%;" disabled>정답 확인</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function() {
-  const WEEKS = [
-    { id: 1, tag: "1주차 (12.14~12.20)", title: "선사·고조선 & 삼국 시대", tip: "비파형·세형동검 구분, 고구려 5C(광개토·장수왕)·백제 4C(근초고왕)·신라 6C(진흥왕) 영토 비교 및 금석문 정리" },
-    { id: 2, tag: "2주차 (12.21~12.27)", title: "남북국(통일신라·발해) & 문화재", tip: "신라 중대(전제왕권)·하대(호족·선종), 발해 무왕·문왕·선왕 연호·제도(3성6부), 원효·의상·장보고 구분" },
-    { id: 3, tag: "3주차 (12.28~01.03)", title: "고려 정치·대외항쟁·사회", tip: "태조·광종·성종 업적, 거란(서희·강감찬)·여진(윤관)·몽골(삼별초), 전시과 변천과 고려 불교(지눌·의천)" },
-    { id: 4, tag: "4주차 (01.04~01.10)", title: "조선 전기 제도·사화·양란", tip: "태종·세종·세조·성종(경국대전), 사림 성장과 4대 사화, 임진왜란(의병·주요 해전)과 정묘·병자호란" },
-    { id: 5, tag: "5주차 (01.11~01.17)", title: "조선 후기 변동·실학·문화", tip: "원서접수 주간! 붕당 변질·영조/정조 탕평, 대동법·균역법, 실학자(중농·중상) 저서 매칭, 세도정치 농민봉기" },
-    { id: 6, tag: "6주차 (01.18~01.24)", title: "개항기 조약·개화·대한제국", tip: "흥선대원군, 강화도~을사늑약 조약 내용, 임오군란·갑신정변·동학·갑오개혁·독립협회·대한제국 연표 암기" },
-    { id: 7, tag: "7주차 (01.25~01.31)", title: "일제강점기 & 현대사 정복", tip: "1910·20·30년대 식민통치, 임시정부·무장독립(봉오동·청산리·광복군), 4·19/5·18/6월 항쟁 및 남북합의서" },
-    { id: 8, tag: "8주차 (02.01~02.13)", title: "최신 기출 실전 & 최종 점검", tip: "최근 기출 5회분 80분 시간 재고 풀기, 자주 틀리는 시대 집중 복습, 시험장 준비물 최종 체크" }
-  ];
-
-  const QUIZZES = [
-    { id: "q1", era: "삼국", year: "금석문", title: "광개토대왕릉비 vs 중원 고구려비 vs 단양 적성비", detail: "광개토(신묘년·왜 격퇴·신라 구원), 중원(장수왕·충주·신라 매금), 단양 적성비·4대 순수비(진흥왕)" },
-    { id: "q2", era: "남북국", year: "발해 왕", title: "발해 무왕 · 문왕 · 선왕 구분", detail: "무왕(인안·장문휴 산둥 공격), 문왕(대흥·주자감·신라도·상경 천도), 선왕(해동성국·5경 15부 62주)" },
-    { id: "q3", era: "고려", year: "문벌·무신", title: "고려 지배층 변천 순서", detail: "호족(건국) → 문벌귀족(이자겸·묘청) → 무신(정중부·최충헌) → 권문세족(원 간섭기) → 신진사대부" },
-    { id: "q4", era: "조선", year: "수취제도", title: "영정법 · 대동법 · 균역법 비교", detail: "영정법(전세 1결 4~6두 고정), 대동법(공납→쌀·베·동전, 공인 등장), 균역법(군포 2필→1필, 결작·선무군관포)" },
-    { id: "q5", era: "조선후기", year: "실학자", title: "중농학파 vs 중상학파 저서", detail: "유형원(반계수록)·이익(성호사설)·정약용(목민심서) / 유수원(우서)·홍대용(의산문답)·박지원(열하일기)·박제가(북학의)" },
-    { id: "q6", era: "개항기", year: "1876~1882", title: "강화도 조약 vs 조미수호통상조약", detail: "강화도(최초 근대·불평등·해안측량권·영사재판권) / 조미(거중조정·관세 부과·최혜국 대우)" },
-    { id: "q7", era: "일제", year: "1920~30년대", title: "만주 무장독립 부대 이동", detail: "봉오동·청산리(1920) → 간도·자유시 참변 → 3부 성립·통합 → 한중연합작전(양세봉 조선혁명군·지청천 한국독립군)" },
-    { id: "q8", era: "현대", year: "남북관계", title: "남북 주요 합의 4가지 순서", detail: "7·4 남북공동성명(1972, 자주·평화·민족대단결) → 남북기본합의서(1991) → 6·15 공동선언(2000) → 10·4 선언(2007)" }
+  const STAGES = [
+    {
+      id: 1, icon: "🪨", title: "선사 · 고조선", sub: "유물 · 8조법 · 초기국가",
+      questions: [
+        { id: "1-1", era: "선사시대", q: "한반도 청동기 시대를 대표하는 유물 조합으로 옳은 것은?", choices: ["주먹도끼 · 뗀석기", "빗살무늬 토기 · 갈돌", "비파형 동검 · 미송리식 토기", "세형 동검 · 거푸집"], ans: 2, exp: "청동기 시대는 비파형 동검, 미송리식 토기, 반달 돌칼, 고인돌이 대표적입니다. 세형 동검은 철기 시대!" },
+        { id: "1-2", era: "고조선", q: "위만 조선 시기에 대한 설명으로 옳은 것은?", choices: ["중국 한과 진 사이에서 중계 무역으로 번영했다.", "제정일치 사회인 단군왕검이 처음 건국했다.", "서옥제라는 혼인 풍습이 있었다.", "상·대부·장군 관직이 없었다."], ans: 0, exp: "위만 조선은 철기 문화를 본격 수용하고 한반도 남부의 진(辰)과 한(漢) 사이에서 중계 무역을 독점했습니다." },
+        { id: "1-3", era: "여러 나라", q: "10월에 '무천'이라는 제천 행사를 열고, 읍락 간 경계를 중시하는 '책화' 풍습이 있던 나라는?", choices: ["부여", "고구려", "옥저", "동예"], ans: 3, exp: "동예는 10월 무천, 책화, 족외혼, 단궁·과하마·반어피가 특산물입니다." },
+        { id: "1-4", era: "여러 나라", q: "부여의 제천 행사와 풍습을 바르게 짝지은 것은?", choices: ["영고(12월) · 순장 · 1책 12법", "동맹(10월) · 서옥제", "계절제(5·10월) · 소도", "무천(10월) · 민며느리제"], ans: 0, exp: "부여는 12월 영고, 순장, 1책 12법, 마가·우가·저가·구가(사출도)가 핵심 키워드입니다." }
+      ]
+    },
+    {
+      id: 2, icon: "🏰", title: "삼국 · 남북국", sub: "금석문 · 전성기 · 발해",
+      questions: [
+        { id: "2-1", era: "삼국 금석문", q: "충주에 세워진 비석으로, 장수왕의 남진 정책과 신라 왕을 '동이 매금'이라 부른 내용이 담긴 것은?", choices: ["광개토대왕릉비", "중원 고구려비", "단양 신라 적성비", "북한산 신라 진흥왕 순수비"], ans: 1, exp: "중원 고구려비(충주)는 장수왕 때 한강 이남 진출을 보여주며, 고구려와 신라의 상하 관계를 보여줍니다." },
+        { id: "2-2", era: "백제", q: "사비(부여)로 천도하고 국호를 '남부여'로 바꾸며, 나제 동맹 결렬 후 관산성 전투에서 전사한 왕은?", choices: ["근초고왕", "무령왕", "성왕", "무왕"], ans: 2, exp: "백제 성왕(6세기)은 웅진에서 사비로 천도하고 국호를 남부여로 개칭했으며 관산성 전투(554)에서 전사했습니다." },
+        { id: "2-3", era: "발해", q: "당과 신라와 친선 관계를 맺고, 상경으로 천도했으며 '대흥'이라는 연호를 사용한 발해의 왕은?", choices: ["고왕(대조영)", "무왕", "문왕", "선왕"], ans: 2, exp: "발해 문왕은 '대흥' 연호, 상경 천도, 당·신라와의 교류(신라도), 3성 6부 정비 등이 핵심입니다." },
+        { id: "2-4", era: "통일신라 불교", q: "일심(一心)과 화쟁 사상을 주장하며 아미타 신앙을 통해 불교 대중화에 힘쓴 승려는?", choices: ["원효", "의상", "혜초", "도선"], ans: 0, exp: "원효는 '아미타불'만 외워도 극락에 갈 수 있다는 정토(아미타) 신앙으로 불교 대중화를 이끌었습니다." }
+      ]
+    },
+    {
+      id: 3, icon: "🐉", title: "고려 시대", sub: "정치 · 대외항쟁 · 불교",
+      questions: [
+        { id: "3-1", era: "고려 초기", q: "노비안검법과 과거제를 실시하여 호족 세력을 약화시키고 왕권을 강화한 고려의 왕은?", choices: ["태조 왕건", "광종", "성종", "현종"], ans: 1, exp: "광종은 노비안검법(양인 확보·호족 약화), 과거제(쌍기 건의), 칭제건원(광덕·준풍)을 실시했습니다." },
+        { id: "3-2", era: "고려 대외항쟁", q: "여진을 정벌하고 동북 9성을 축조하기 위해 윤관이 편성한 특수 부대는?", choices: ["광군", "별무반", "삼별초", "도방"], ans: 1, exp: "윤관의 건의로 신기군·신보군·항마군으로 구성된 별무반이 편성되어 동북 9성을 쌓았습니다." },
+        { id: "3-3", era: "고려 무신", q: "최씨 무신정권의 최고 집정 기구였던 '교정도감'을 설치한 인물은?", choices: ["정중부", "경대승", "이의민", "최충헌"], ans: 3, exp: "최충헌은 봉사 10조를 올리고 교정도감을 설치해 최씨 정권 4대 60여 년의 기틀을 세웠습니다." },
+        { id: "3-4", era: "고려 불교", q: "수선사 결사를 주도하며 '돈오점수'와 '정혜쌍수'를 주장한 승려는?", choices: ["의천", "지눌", "요세", "일연"], ans: 1, exp: "지눌은 조계종을 창시하고 수선사 결사, 돈오점수, 정혜쌍수로 선종 중심으로 교종을 통합하려 했습니다." }
+      ]
+    },
+    {
+      id: 4, icon: "👑", title: "조선 전기", sub: "제도 · 4대 사화 · 양란",
+      questions: [
+        { id: "4-1", era: "조선 통치체제", q: "세조 때 편찬을 시작해 성종 때 반포·완성된 조선의 기본 법전은?", choices: ["조선경국전", "경국대전", "속대전", "대전회통"], ans: 1, exp: "경국대전은 세조 때 시작해 성종(1485) 때 완성된 조선 통치의 기본 법전입니다." },
+        { id: "4-2", era: "조선 사화", q: "조광조 등 신진 사림이 훈구파의 위훈 삭제를 주장하다가 기묘년에 화를 입은 사건은?", choices: ["무오사화", "갑자사화", "기묘사화", "을사사화"], ans: 2, exp: "기묘사화(1519)는 중종 때 조광조의 급진적 개혁(현량과, 소격서 폐지, 위훈 삭제)에 반발한 훈구파가 일으켰습니다." },
+        { id: "4-3", era: "임진왜란", q: "임진왜란 당시 육지 전투에서 큰 승리를 거둔 조합으로 옳은 것은?", choices: ["진주 대첩(김시민) · 행주 대첩(권율)", "한산도 대첩(권율) · 명량 해전(원균)", "귀주 대첩(강감찬) · 처인성 전투(이순신)", "남한산성 항전(곽재우)"], ans: 0, exp: "임진왜란 3대 대첩은 한산도 대첩(이순신), 진주 대첩(김시민), 행주 대첩(권율)입니다." },
+        { id: "4-4", era: "병자호란", q: "정묘호란(1627) 이후 청이 군신 관계를 요구하자 남한산성으로 피신해 항전한 사건은?", choices: ["인조반정", "이괄의 난", "병자호란(1636)", "북벌 운동"], ans: 2, exp: "병자호란(1636) 때 인조는 남한산성에서 항전하다 삼전도에서 항복했습니다." }
+      ]
+    },
+    {
+      id: 5, icon: "📜", title: "조선 후기", sub: "탕평 · 수취개편 · 실학",
+      questions: [
+        { id: "5-1", era: "수취 제도", q: "특산물을 바치던 공납을 토지 결수에 따라 쌀·베·동전으로 내게 하여 '공인'이 등장한 제도는?", choices: ["영정법", "대동법", "균역법", "과전법"], ans: 1, exp: "대동법(광해군 경기도 시범 → 전국 확대 100년)으로 관청에 물품을 조달하는 어용 상인 '공인'이 성장했습니다." },
+        { id: "5-2", era: "정조", q: "정조가 시전 상인의 금난전권을 폐지(육의전 제외)하여 자유 상업 활동을 보장한 조치는?", choices: ["신해통공(1791)", "초계문신제", "수원 화성 축조", "속대전 편찬"], ans: 0, exp: "신해통공(1791)으로 사상의 상업 활동이 활발해졌습니다. 속대전은 영조 업적!" },
+        { id: "5-3", era: "실학", q: "청에 다녀온 뒤 '북학의'를 저술하여 수레·선박 이용과 소비의 중요성을 강조한 실학자는?", choices: ["유형원", "이익", "정약용", "박제가"], ans: 3, exp: "박제가는 중상학파(북학파) 실학자로 '북학의'에서 우물물 비유를 들며 소비 촉진을 주장했습니다." },
+        { id: "5-4", era: "세도정치", q: "순조 때 평안도 지역 차별과 세도 정권의 수탈에 맞서 홍경래가 일으킨 농민 봉기(1811) 이후, 진주에서 시작된 1862년 봉기는?", choices: ["임술 농민 봉기", "동학 농민 운동", "홍경래의 난", "갑신정변"], ans: 0, exp: "1862년 진주 농민 봉기를 시작으로 전국으로 확산된 것이 임술 농민 봉기이며, 삼정이정청이 설치되었습니다." }
+      ]
+    },
+    {
+      id: 6, icon: "⚓", title: "근대 · 개항기", sub: "조약 · 개화 · 대한제국",
+      questions: [
+        { id: "6-1", era: "개항기 조약", q: "서양 국가와 맺은 최초의 조약으로 '거중 조정'과 '관세 부과' 조항이 포함된 것은?", choices: ["강화도 조약(1876)", "조미 수호 통상 조약(1882)", "제물포 조약(1882)", "한성 조약(1884)"], ans: 1, exp: "조미 수호 통상 조약(1882)은 관세 부과와 거중 조정이 포함되었으나 최혜국 대우가 들어간 불평등 조약이기도 합니다." },
+        { id: "6-2", era: "갑신정변", q: "급진 개화파가 우정총국 개국 축하연을 이용해 정변을 일으키며 발표한 정강은?", choices: ["홍범 14조", "헌의 6조", "개혁 정강 14개조", "폐정 개혁안 12개조"], ans: 2, exp: "갑신정변(1884)은 14개조 개혁 정강, 2차 갑오개혁은 홍범 14조, 독립협회 만민공동회는 헌의 6조입니다!" },
+        { id: "6-3", era: "동학농민운동", q: "동학 농민군이 정부와 '전주 화약'을 맺고 전라도 각지에 설치한 자치 기구는?", choices: ["교정청", "집강소", "군국기무처", "독립협회"], ans: 1, exp: "전주 화약 후 농민군은 집강소를 통해 폐정 개혁을 실천했고, 정부는 교정청을 설치했습니다." },
+        { id: "6-4", era: "국권 피탈", q: "1905년 을사늑약으로 박탈된 대한제국의 권리는?", choices: ["사법권", "경찰권", "외교권", "군사권"], ans: 2, exp: "을사늑약(1905)으로 외교권이 박탈되고 통감부가 설치되었습니다. 1907년 정미7조약 때는 군대 해산!" }
+      ]
+    },
+    {
+      id: 7, icon: "🕊️", title: "일제강점기", sub: "통치 변화 · 독립운동",
+      questions: [
+        { id: "7-1", era: "일제 통치", q: "1920년대 문화 통치 시기에 일제가 한국인의 쌀을 빼앗기 위해 실시한 정책은?", choices: ["토지 조사 사업", "산미 증식 계획", "병참 기지화 정책", "국가 총동원법"], ans: 1, exp: "토지 조사 사업은 1910년대, 산미 증식 계획은 1920년대, 국가 총동원법은 1938년(민족 말살기)입니다." },
+        { id: "7-2", era: "무장 독립", q: "1920년 김좌진의 북로군정서와 홍범도의 대한독립군이 연합해 일본군을 크게 격파한 전투는?", choices: ["봉오동 전투", "청산리 대첩", "쌍성보 전투", "대전자령 전투"], ans: 1, exp: "봉오동 전투(1920.6, 홍범도) 이후 같은 해 10월 청산리 대첩(김좌진+홍범도)이 일어났습니다." },
+        { id: "7-3", era: "한인애국단", q: "1932년 상하이 훙커우 공원에서 일본군 수뇌부를 향해 폭탄을 던져 임시정부에 활력을 불어넣은 인물은?", choices: ["이봉창", "윤봉길", "안중근", "김상옥"], ans: 1, exp: "윤봉길 의거(1932.4)로 중국 국민당 정부가 대한민국 임시정부를 적극 지원하게 되었습니다." },
+        { id: "7-4", era: "건국 준비", q: "1944년 여운형이 중심이 되어 국내에서 조직한 비밀 결사 건국 준비 단체는?", choices: ["신간회", "조선 건국 동맹", "한국 광복군", "조선 의용대"], ans: 1, exp: "조선 건국 동맹(1944, 여운형)은 광복 직후 조선 건국 준비 위원회(건준)로 이어졌습니다." }
+      ]
+    },
+    {
+      id: 8, icon: "🇰🇷", title: "현대사 · 통일", sub: "민주화 · 경제 · 남북합의",
+      questions: [
+        { id: "8-1", era: "민주화", q: "1960년 3·15 부정 선거에 항거해 일어나 이승만 대통령 하야와 내각책임제 개헌을 이끈 사건은?", choices: ["4·19 혁명", "5·16 군사 정변", "부마 민주 항쟁", "6월 민주 항쟁"], ans: 0, exp: "4·19 혁명(1960) 결과 내각책임제·양원제 개헌이 이루어져 장면 내각이 출범했습니다." },
+        { id: "8-2", era: "민주화", q: "1987년 6월 민주 항쟁의 결과로 발표된 6·29 민주화 선언을 통해 확정된 대통령 선출 방식은?", choices: ["통일주체국민회의 간선제", "5년 단임 직선제", "7년 단임 간선제", "4년 중임 직선제"], ans: 1, exp: "6월 민주 항쟁(1987)으로 5년 단임 대통령 직선제(9차 개헌, 현행 헌법)가 쟁취되었습니다." },
+        { id: "8-3", era: "남북 관계", q: "1972년 박정희 정부 시기 남북이 최초로 '자주·평화·민족적 대단결' 3대 통일 원칙에 합의한 문서는?", choices: ["7·4 남북 공동 성명", "남북 기본 합의서", "6·15 남북 공동 선언", "10·4 남북 정상 선언"], ans: 0, exp: "7·4 남북 공동 성명(1972)이 자주·평화·민족 대단결 3대 원칙입니다. 남북 기본 합의서는 1991년!" },
+        { id: "8-4", era: "현대 경제", q: "1997년 말 외환 위기를 극복하기 위해 국민들이 자발적으로 참여한 운동은?", choices: ["새마을 운동", "금 모으기 운동", "물산 장려 운동", "국채 보상 운동"], ans: 1, exp: "1997년 IMF 외환 위기 때 금 모으기 운동을 전개하여 조기 상환에 기여했습니다." }
+      ]
+    }
   ];
 
   const MOCKS = ["제81회", "제80회", "제79회", "제78회", "제77회"];
 
-  function getLS(k, def = "") {
-    try { const v = localStorage.getItem(k); return v === null ? def : v; } catch { return def; }
-  }
-  function setLS(k, v) {
-    try { localStorage.setItem(k, String(v)); } catch {}
+  function getLS(k, def = "") { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch { return def; } }
+  function setLS(k, v) { try { localStorage.setItem(k, String(v)); } catch {} }
+
+  function playTone(ok) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(ok ? 587.33 : 220, ctx.currentTime);
+      if (ok) osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.23);
+    } catch {}
   }
 
-  // D-day for 82nd (2027-02-13)
-  (function() {
+  function allQuestions() {
+    return STAGES.flatMap(s => s.questions);
+  }
+
+  function updateTopStats() {
+    const xp = parseInt(getLS("khq_xp", "0"), 10) || 0;
+    const streak = parseInt(getLS("khq_streak", "0"), 10) || 0;
+    const hearts = parseInt(getLS("khq_hearts", "5"), 10);
+    document.getElementById("xpVal").textContent = xp;
+    document.getElementById("streakVal").textContent = streak;
+    document.getElementById("heartsVal").textContent = isNaN(hearts) ? 5 : hearts;
+
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const exam = new Date("2027-02-13T00:00:00");
     const diff = Math.ceil((exam - today) / 86400000);
-    document.getElementById("ddayText").textContent = diff > 0 ? `D-${diff}` : (diff === 0 ? "D-DAY" : `D+${Math.abs(diff)}`);
-  })();
+    document.getElementById("ddayVal").textContent = diff > 0 ? `D-${diff}` : (diff === 0 ? "D-DAY" : `D+${Math.abs(diff)}`);
 
-  // Tabs
-  const savedTab = sessionStorage.getItem("kh82_tab") || "plan";
-  function activateTab(name) {
-    sessionStorage.setItem("kh82_tab", name);
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${name}`));
+    let cleared = 0;
+    STAGES.forEach(s => { if (getLS(`khq_done_${s.id}`, "0") === "1") cleared++; });
+    document.getElementById("stageCount").textContent = `${cleared} / ${STAGES.length} 클리어`;
+
+    let rank = "4급 도전자 → 제82회 심화 1·2급";
+    if (cleared >= 7) rank = "🏆 1급 장원급제 임박!";
+    else if (cleared >= 5) rank = "🥇 2급 합격권 돌파!";
+    else if (cleared >= 2) rank = "⚔️ 3급 수련생 성장 중";
+    document.getElementById("rankTitle").textContent = rank;
+
+    // Wrong pool
+    const wrongIds = allQuestions().filter(q => getLS(`khq_wrong_${q.id}`, "0") === "1");
+    const wb = document.getElementById("wrongBanner");
+    if (wrongIds.length > 0) {
+      wb.style.display = "flex";
+      document.getElementById("wrongCountText").textContent = `틀린 문제 ${wrongIds.length}개 다시 풀면 +15 XP`;
+    } else {
+      wb.style.display = "none";
+    }
   }
-  document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => activateTab(b.dataset.tab)));
-  activateTab(savedTab);
 
-  // Weeks
-  function updateProgress() {
-    let done = 0;
-    WEEKS.forEach(w => { if (getLS(`kh82_w_${w.id}`, "0") === "1") done++; });
-    document.getElementById("progressLabel").textContent = `${done} / ${WEEKS.length}주 완료`;
-    document.getElementById("progressFill").style.width = `${Math.round((done / WEEKS.length) * 100)}%`;
-  }
+  function renderPath() {
+    const wrap = document.getElementById("pathWrap");
+    wrap.innerHTML = "";
+    let firstUndoneFound = false;
+    const offsets = [0, 38, 60, 38, 0, -38, -60, -38];
 
-  function renderWeeks() {
-    const grid = document.getElementById("weekGrid");
-    grid.innerHTML = "";
-    WEEKS.forEach(w => {
-      const checked = getLS(`kh82_w_${w.id}`, "0") === "1";
-      const card = document.createElement("div");
-      card.className = "card";
+    STAGES.forEach((s, idx) => {
+      const done = getLS(`khq_done_${s.id}`, "0") === "1";
+      let isCurrent = false;
+      if (!done && !firstUndoneFound) {
+        isCurrent = true;
+        firstUndoneFound = true;
+      }
 
-      const head = document.createElement("div");
-      head.className = "week-head";
-      const tag = document.createElement("span");
-      tag.className = "week-tag";
-      tag.textContent = w.tag;
-      head.appendChild(tag);
+      const nw = document.createElement("div");
+      nw.className = "node-wrap";
+      nw.style.transform = `translateX(${offsets[idx % offsets.length]}px)`;
 
-      const h3 = document.createElement("h3");
-      h3.className = "week-title";
-      h3.textContent = w.title;
+      if (isCurrent) {
+        const tag = document.createElement("div");
+        tag.className = "start-tag";
+        tag.textContent = "START!";
+        nw.appendChild(tag);
+      }
 
-      const p = document.createElement("p");
-      p.className = "week-tip";
-      p.textContent = w.tip;
+      const btn = document.createElement("button");
+      btn.className = `node-btn ${done ? "node-done" : (isCurrent ? "node-current" : "node-open")}`;
+      btn.textContent = done ? "👑" : s.icon;
+      btn.addEventListener("click", () => startLesson(s.questions, s.id, false));
 
-      const label = document.createElement("label");
-      label.className = "check-row";
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = checked;
-      cb.addEventListener("change", (e) => {
-        setLS(`kh82_w_${w.id}`, e.target.checked ? "1" : "0");
-        updateProgress();
-      });
-      const span = document.createElement("span");
-      span.textContent = "이번 주 학습 완료";
-      label.append(cb, span);
+      const lbl = document.createElement("div");
+      lbl.className = "node-label";
+      lbl.textContent = `${s.id}. ${s.title}`;
 
-      card.append(head, h3, p, label);
-      grid.appendChild(card);
+      const sub = document.createElement("div");
+      sub.className = "node-sub";
+      sub.textContent = `${s.sub} · 4문제`;
+
+      nw.append(btn, lbl, sub);
+      wrap.appendChild(nw);
     });
-    updateProgress();
   }
 
-  // Quizzes
-  let blindMode = false;
-  const blindBtn = document.getElementById("blindToggle");
-  blindBtn.addEventListener("click", () => {
-    blindMode = !blindMode;
-    blindBtn.classList.toggle("active", blindMode);
-    blindBtn.textContent = blindMode ? "👀 암기 가리기 끄기" : "🙈 암기 가리기 켜기";
-    document.getElementById("quizList").classList.toggle("blind-on", blindMode);
-    document.querySelectorAll(".tl-detail").forEach(el => el.classList.toggle("masked", blindMode));
+  // Lesson runner
+  let activeQs = [];
+  let activeStageId = null;
+  let isWrongMode = false;
+  let qIdx = 0;
+  let selectedChoice = null;
+  let checked = false;
+
+  const modal = document.getElementById("quizModal");
+  const actionBtn = document.getElementById("actionBtn");
+  const fbSheet = document.getElementById("feedbackSheet");
+
+  function startLesson(questions, stageId, wrongMode) {
+    activeQs = [...questions];
+    activeStageId = stageId;
+    isWrongMode = wrongMode;
+    qIdx = 0;
+    modal.classList.add("open");
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    selectedChoice = null;
+    checked = false;
+    const q = activeQs[qIdx];
+    const pct = Math.round((qIdx / activeQs.length) * 100);
+    document.getElementById("qBarFill").style.width = `${pct}%`;
+    document.getElementById("modalHearts").textContent = getLS("khq_hearts", "5");
+    document.getElementById("qEra").textContent = q.era;
+    document.getElementById("qText").textContent = q.q;
+
+    const list = document.getElementById("choiceList");
+    list.innerHTML = "";
+    q.choices.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.className = "choice-btn";
+      b.textContent = `${i + 1}. ${c}`;
+      b.addEventListener("click", () => {
+        if (checked) return;
+        selectedChoice = i;
+        list.querySelectorAll(".choice-btn").forEach((el, idx) => el.classList.toggle("selected", idx === i));
+        actionBtn.disabled = false;
+      });
+      list.appendChild(b);
+    });
+
+    fbSheet.className = "feedback-sheet";
+    document.getElementById("fbTitle").textContent = "정답을 골라 주세요";
+    document.getElementById("fbExp").textContent = "";
+    actionBtn.textContent = "정답 확인";
+    actionBtn.className = "btn-3d";
+    actionBtn.disabled = true;
+  }
+
+  actionBtn.addEventListener("click", () => {
+    const q = activeQs[qIdx];
+    if (!checked) {
+      checked = true;
+      const ok = selectedChoice === q.ans;
+      playTone(ok);
+      const btns = document.getElementById("choiceList").querySelectorAll(".choice-btn");
+      btns.forEach((b, i) => {
+        b.classList.remove("selected");
+        if (i === q.ans) b.classList.add("correct");
+        else if (i === selectedChoice && !ok) b.classList.add("wrong");
+      });
+
+      if (ok) {
+        const curXp = parseInt(getLS("khq_xp", "0"), 10) || 0;
+        setLS("khq_xp", curXp + (isWrongMode ? 15 : 10));
+        setLS(`khq_wrong_${q.id}`, "0");
+        fbSheet.className = "feedback-sheet ok";
+        document.getElementById("fbTitle").textContent = isWrongMode ? "🎉 복습 성공! (+15 XP)" : "🎉 정답! (+10 XP)";
+      } else {
+        const curH = Math.max(0, (parseInt(getLS("khq_hearts", "5"), 10) || 0) - 1);
+        setLS("khq_hearts", curH);
+        setLS(`khq_wrong_${q.id}`, "1");
+        document.getElementById("modalHearts").textContent = curH;
+        fbSheet.className = "feedback-sheet no";
+        document.getElementById("fbTitle").textContent = "아쉬워요! 오답 복습함에 저장했어요";
+      }
+      document.getElementById("fbExp").textContent = q.exp;
+      actionBtn.textContent = qIdx < activeQs.length - 1 ? "다음 문제" : "스테이지 완료!";
+      actionBtn.className = ok ? "btn-3d" : "btn-3d red";
+    } else {
+      qIdx++;
+      if (qIdx < activeQs.length) {
+        renderQuestion();
+      } else {
+        // Stage complete
+        if (activeStageId) {
+          setLS(`khq_done_${activeStageId}`, "1");
+          const curXp = parseInt(getLS("khq_xp", "0"), 10) || 0;
+          setLS("khq_xp", curXp + 30);
+        }
+        // Streak update once per day
+        const todayStr = new Date().toISOString().slice(0, 10);
+        if (getLS("khq_last_day", "") !== todayStr) {
+          const st = parseInt(getLS("khq_streak", "0"), 10) || 0;
+          setLS("khq_streak", st + 1);
+          setLS("khq_last_day", todayStr);
+        }
+        setLS("khq_hearts", "5");
+        modal.classList.remove("open");
+        updateTopStats();
+        renderPath();
+      }
+    }
   });
 
-  function renderQuizzes() {
-    const list = document.getElementById("quizList");
-    list.innerHTML = "";
-    QUIZZES.forEach(q => {
-      const checked = getLS(`kh82_q_${q.id}`, "0") === "1";
-      const row = document.createElement("div");
-      row.className = "tl-item";
+  document.getElementById("closeQuizBtn").addEventListener("click", () => {
+    modal.classList.remove("open");
+    updateTopStats();
+    renderPath();
+  });
 
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.className = "tl-check";
-      cb.checked = checked;
-      cb.addEventListener("change", (e) => setLS(`kh82_q_${q.id}`, e.target.checked ? "1" : "0"));
+  document.getElementById("startWrongBtn").addEventListener("click", () => {
+    const wrongs = allQuestions().filter(q => getLS(`khq_wrong_${q.id}`, "0") === "1");
+    if (wrongs.length) startLesson(wrongs, null, true);
+  });
 
-      const mid = document.createElement("div");
-      const era = document.createElement("div");
-      era.className = "tl-era";
-      era.textContent = q.era;
-      const title = document.createElement("div");
-      title.className = "tl-title";
-      title.textContent = q.title;
-      const detail = document.createElement("div");
-      detail.className = `tl-detail ${blindMode ? "masked" : ""}`;
-      detail.textContent = q.detail;
-      detail.addEventListener("click", () => { if (blindMode) detail.classList.toggle("masked"); });
-      mid.append(era, title, detail);
-
-      const yr = document.createElement("span");
-      yr.className = "tl-year mono";
-      yr.textContent = q.year;
-
-      row.append(cb, mid, yr);
-      list.appendChild(row);
-    });
+  // Tabs
+  const savedTab = sessionStorage.getItem("khq_tab") || "path";
+  function setTab(t) {
+    sessionStorage.setItem("khq_tab", t);
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `panel-${t}`));
   }
+  document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+  setTab(savedTab);
 
-  // Mocks (use textContent for notes!)
+  // 80-min Timer
+  let timerSec = 80 * 60;
+  let timerId = null;
+  function drawTimer() {
+    const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+    const s = String(timerSec % 60).padStart(2, "0");
+    document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+  }
+  document.getElementById("timerToggle").addEventListener("click", (e) => {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+      e.currentTarget.textContent = "계속";
+    } else {
+      e.currentTarget.textContent = "일시정지";
+      timerId = setInterval(() => {
+        if (timerSec > 0) { timerSec--; drawTimer(); }
+        else { clearInterval(timerId); timerId = null; playTone(true); }
+      }, 1000);
+    }
+  });
+  document.getElementById("timerReset").addEventListener("click", () => {
+    clearInterval(timerId);
+    timerId = null;
+    timerSec = 80 * 60;
+    document.getElementById("timerToggle").textContent = "시작";
+    drawTimer();
+  });
+
+  // Mocks
   function gradeInfo(score) {
     if (score === "" || isNaN(score)) return { label: "미입력", cls: "g-none" };
     const n = Number(score);
@@ -562,44 +894,33 @@
     if (n >= 60) return { label: "3급", cls: "g3" };
     return { label: "미달", cls: "g0" };
   }
-
   function renderMocks() {
     const list = document.getElementById("mockList");
     list.innerHTML = "";
-    const vals = [];
     MOCKS.forEach(r => {
-      const score = getLS(`kh82_m_${r}_score`, "");
-      const note = getLS(`kh82_m_${r}_note`, "");
+      const score = getLS(`khq_m_${r}_s`, "");
+      const note = getLS(`khq_m_${r}_n`, "");
       const g = gradeInfo(score);
-      if (score !== "" && !isNaN(Number(score))) vals.push(Number(score));
-
       const row = document.createElement("div");
       row.className = "mock-row";
 
       const st = document.createElement("strong");
       st.className = "mono";
-      st.style.fontSize = "13px";
       st.textContent = r;
 
       const sIn = document.createElement("input");
-      sIn.type = "number";
-      sIn.min = "0";
-      sIn.max = "100";
-      sIn.placeholder = "점수";
-      sIn.className = "score-input mono";
-      sIn.value = score;
+      sIn.type = "number"; sIn.min = "0"; sIn.max = "100"; sIn.placeholder = "점수";
+      sIn.className = "score-in mono"; sIn.value = score;
       sIn.addEventListener("change", (e) => {
         const v = e.target.value.trim();
-        setLS(`kh82_m_${r}_score`, v === "" ? "" : Math.min(100, Math.max(0, parseInt(v, 10) || 0)));
+        setLS(`khq_m_${r}_s`, v === "" ? "" : Math.min(100, Math.max(0, parseInt(v, 10) || 0)));
         renderMocks();
       });
 
       const nIn = document.createElement("input");
-      nIn.type = "text";
-      nIn.placeholder = "오답 시대 메모";
-      nIn.className = "note-input";
-      nIn.value = note;
-      nIn.addEventListener("change", (e) => setLS(`kh82_m_${r}_note`, e.target.value));
+      nIn.type = "text"; nIn.placeholder = "틀린 단원 메모";
+      nIn.className = "note-in"; nIn.value = note;
+      nIn.addEventListener("change", (e) => setLS(`khq_m_${r}_n`, e.target.value));
 
       const pill = document.createElement("span");
       pill.className = `grade-pill ${g.cls}`;
@@ -608,19 +929,12 @@
       row.append(st, sIn, nIn, pill);
       list.appendChild(row);
     });
-
-    const sum = document.getElementById("mockSummary");
-    if (vals.length) {
-      const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
-      sum.textContent = `풀이 ${vals.length}회 · 평균 ${avg}점 (목표: 1급 80+ / 2급 70+)`;
-    } else {
-      sum.textContent = "목표: 70점 이상(2급) · 80점 이상(1급)";
-    }
   }
 
-  renderWeeks();
-  renderQuizzes();
+  updateTopStats();
+  renderPath();
   renderMocks();
+  drawTimer();
 })();
 </script>
 </body>
