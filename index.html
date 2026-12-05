@@ -289,16 +289,20 @@
   .trow{
     display:grid;grid-template-columns:74px minmax(0,1fr) 92px;gap:10px;align-items:center;
     grid-template-areas:"name days sum" "meta meta meta";
-    padding:11px 0;border-bottom:1px solid #F1F5F9;cursor:pointer;
+    padding:26px 0 11px;border-bottom:1px solid #F1F5F9;cursor:pointer;
   }
-  .tname{grid-area:name}
+  .tname{grid-area:name;min-width:0;position:relative}
   .tdays{grid-area:days}
   .tsum{grid-area:sum}
   .tmeta{grid-area:meta}
   .trow:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
   .trow:last-child{border-bottom:0}
   .trow:active{background:#F8FAFC}
-  .tname{font-size:13.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 1위 왕관: 이름 바로 위(겹쳐 띄움) — 이름·km 정렬은 그대로 두고, 줄 위 여백에만 그린다. */
+  .tname .crown{position:absolute;left:0;bottom:100%;margin-bottom:1px;height:15px;line-height:15px;
+    font-size:12px;letter-spacing:0;white-space:nowrap;visibility:hidden;pointer-events:none;-webkit-text-size-adjust:100%}
+  .tname .crown.on{visibility:visible}
+  .tname .nm{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
   .dc{border-radius:8px;padding:4px 1px;text-align:center;background:#F8FAFC;border:1px solid #F1F5F9;min-width:0}
   .dc b{display:block;font-size:9.5px;font-weight:800;color:#94A3B8;line-height:1.1}
@@ -324,7 +328,8 @@
   .trun{font-size:10.5px;font-weight:700;color:#64748B;font-variant-numeric:tabular-nums}
   @media (max-width:640px){
     .trow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name sum" "days days" "meta meta";row-gap:7px}
-    .tname{grid-area:name;font-size:14px}
+    .tname{grid-area:name}
+    .tname .nm{font-size:14px}
   }
 
   /* ── penalty view ─────────────────────── */
@@ -1646,6 +1651,17 @@
     for (var d = 0; d < DAYS; d++) if (typeof state.daily[w][p][d] === "number") c++;
     return c;
   }
+  /* 그 주차 누적 km 최댓값(> 0)을 가진 참가자 — 동점은 모두 1위, 기록이 전혀 없어 전원 0km 인 주는 빈 배열 */
+  function weekLeaders(w){
+    var max = 0, s, p, out = [];
+    for (p = 0; p < PEOPLE.length; p++){
+      s = weekSum(w, p);
+      if (s > max) max = s;
+    }
+    if (!(max > 0)) return out;
+    for (p = 0; p < PEOPLE.length; p++) if (weekSum(w, p) === max) out.push(p);
+    return out;
+  }
   /* 오운완 횟수 — 그 주에서 0km 초과 기록된 날 수 (달리기 거리 무관) */
   /* 진행 중인 주의 예상 벌금 — 둘 다(목표 km · 오운완 5회) 채우지 못했으면 기본 벌금 − (오운완 횟수, 최대 5회) × (기본 벌금/5) */
   function weekFine(sum, ow){
@@ -2454,8 +2470,10 @@
     phaseBadge(wkPhase, w);
 
     var html = "";
+    var leaders = weekLeaders(w);
     for (var p = 0; p < PEOPLE.length; p++){
       var rec = weekRecord(w, p);
+      var isLeader = leaders.indexOf(p) >= 0;
       var si = statusInfo(rec), pi = penInfo(rec);
       var cells = "";
       for (var d = 0; d < DAYS; d++){
@@ -2471,8 +2489,13 @@
               + '<b>' + DOW[d] + '</b><span>' + (typeof v === "number" ? fmtKm(v) : (locked ? "0" : "–")) + '</span>'
               + (isOwunwanDay(w, p, d) ? '<em class="ow-mini">오운완</em>' : '') + '</div>';
       }
-      html += '<div class="trow" data-p="' + p + '" role="button" tabindex="0" aria-label="' + PEOPLE[p] + ' ' + (w + 1) + '주차 상세 입력으로 이동">'
-        + '<div class="tname">' + PEOPLE[p] + '</div>'
+      html += '<div class="trow" data-p="' + p + '" role="button" tabindex="0" aria-label="' + PEOPLE[p] + ' ' + (w + 1) + '주차'
+        + (isLeader ? ' 1위 ' + fmtKm(rec.sum) + 'km' : '') + ' 상세 입력으로 이동">'
+        + '<div class="tname">'
+        + '<span class="crown' + (isLeader ? ' on' : '') + '" aria-hidden="true"'
+        + (isLeader ? ' title="' + (w + 1) + '주차 1위 · ' + fmtKm(rec.sum) + 'km"' : '') + '>👑</span>'
+        + '<span class="nm">' + PEOPLE[p] + '</span>'
+        + '</div>'
         + '<div class="tsum ' + rec.status + '"><b>' + fmtKm(rec.sum) + '</b><small>km</small><em>' + fmtPct(rec.rate) + '%</em></div>'
         + '<div class="tdays">' + cells + '</div>'
         + '<div class="tmeta"><span class="badge ' + si.cls + '">' + si.text + '</span>'
