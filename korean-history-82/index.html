@@ -1080,7 +1080,7 @@ const DATA = {"stages":[{"id":1,"icon":"🪨","title":"선사 · 고조선","sub
         right.appendChild(el("span", "grade-pill g-none", "미응시"));
       }
       top.append(left, right);
-      const btn = el("button", "btn-3d" + (score !== "" ? " gray" : ""), score !== "" ? "다시 풀기 / 해설 보기" : "실전 풀기 (80분)");
+      const btn = el("button", "btn-3d" + (score !== "" ? " gray" : ""), score !== "" ? "다시 풀기 (80분)" : "실전 풀기 (80분)");
       btn.addEventListener("click", () => openMock(i));
       card.append(top, btn);
       box.appendChild(card);
