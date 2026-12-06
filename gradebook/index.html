@@ -432,11 +432,11 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   @media (max-width:560px){.hero-lock{margin-left:0;width:100%;margin-top:10px;justify-content:flex-start}}
 
   #lockScreen{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:24px 18px;
-    background:linear-gradient(140deg,#0F172A 0%,#152A5E 55%,#1E3A8A 100%);overflow:auto}
+    background:radial-gradient(circle at 100% 0%,rgba(59,130,246,.32),rgba(59,130,246,0) 55%),
+      radial-gradient(circle at 0% 100%,rgba(56,189,248,.16),rgba(56,189,248,0) 55%),
+      linear-gradient(140deg,#0F172A 0%,#152A5E 55%,#1E3A8A 100%);
+    overflow-y:auto;overflow-x:hidden}
   #lockScreen[hidden]{display:none !important}
-  #lockScreen::before,#lockScreen::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
-  #lockScreen::before{right:-110px;top:-140px;width:360px;height:360px;background:radial-gradient(circle,rgba(59,130,246,.36),rgba(59,130,246,0) 66%)}
-  #lockScreen::after{left:-90px;bottom:-170px;width:300px;height:300px;background:radial-gradient(circle,rgba(56,189,248,.16),rgba(56,189,248,0) 68%)}
   .lockcard{position:relative;z-index:1;width:100%;max-width:min(392px,100%);background:rgba(255,255,255,.07);
     border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:28px 22px 22px;color:#fff;text-align:center;
     box-shadow:0 24px 60px rgba(0,0,0,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
