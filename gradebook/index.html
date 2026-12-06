@@ -363,6 +363,16 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   .sh-comment .txt.ph{color:#B6C0CE;font-weight:600}
   .sh-foot{display:flex;justify-content:space-between;gap:10px;margin-top:16px;padding-top:9px;border-top:1px solid #E5EAF2;
     font-size:9px;color:#94A3B8;font-weight:600;letter-spacing:.01em}
+  /* ── 반별 성적표: 한 장에 맞춘 압축 레이아웃 ── */
+  .sheet.compact .sh-band{padding:18px 22px}
+  .sheet.compact .sh-band h1{font-size:25px}
+  .sheet.compact .sh-meta{margin-top:12px;padding:10px 14px}
+  .sheet.compact .sh-kpis{margin-top:12px}
+  .sheet.compact .sh-h{margin:13px 0 6px}
+  .sheet.compact table.sht th,.sheet.compact table.sht td{padding:5px 6px}
+  .sheet.compact .sh-bars{height:96px}
+  .sheet.compact .sh-comment{margin-top:12px;min-height:48px;padding:9px 12px}
+  .sheet.compact .sh-foot{margin-top:10px;padding-top:7px}
   .sh-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 
   /* ───────── stage (PDF capture) ───────── */
@@ -1728,12 +1738,13 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       '<td class="num">' + fmt(classAvgAll(c)) + '</td></tr></tfoot>';
 
     // 간단 막대 (학생별 점수, 이번 회차)
+    const barHC = (v) => Math.max(3, Math.round((v / 100) * 72));
     const bars = list.filter((x) => x.m).map((x) => {
-      return '<div class="bgrp"><div class="bcol me" style="width:26px"><em>' + fmt(x.m.v) + '</em><i style="height:' + barH(x.m.v) + 'px"></i></div></div>';
+      return '<div class="bgrp"><div class="bcol me" style="width:26px"><em>' + fmt(x.m.v) + '</em><i style="height:' + barHC(x.m.v) + 'px"></i></div></div>';
     }).join('');
     const barLabels = list.filter((x) => x.m).map((x) => '<div>' + esc(x.s.name) + '</div>').join('');
 
-    return '<div class="sheet" data-kind="class">' +
+    return '<div class="sheet compact" data-kind="class">' +
       '<div class="sh-band"><div>' +
       '<div class="kick">Class Report · Unit Assessment</div>' +
       '<h1>반별 성적표</h1>' +
@@ -1890,10 +1901,22 @@ td.tv.lo{color:#B91C1C;font-weight:800}
         const img = canvas.toDataURL('image/jpeg', 0.94);
         const h = canvas.height * 210 / canvas.width;
         const pages = Math.max(1, Math.ceil((h - 1.5) / 297));
-        for (let p = 0; p < pages; p++) {
+        if (pages === 1) {
           if (!first) doc.addPage();
           first = false;
-          doc.addImage(img, 'JPEG', 0, -p * 297, 210, h, undefined, 'FAST');
+          doc.addImage(img, 'JPEG', 0, 0, 210, h, undefined, 'FAST');
+        } else if (h <= 297 * 1.16) {
+          // 한 장에 살짝 넘칠 때는 비율을 유지한 채 A4 한 장에 맞춰 축소
+          if (!first) doc.addPage();
+          first = false;
+          const w2 = 210 * (297 / h);
+          doc.addImage(img, 'JPEG', (210 - w2) / 2, 0, w2, 297, undefined, 'FAST');
+        } else {
+          for (let p = 0; p < pages; p++) {
+            if (!first) doc.addPage();
+            first = false;
+            doc.addImage(img, 'JPEG', 0, -p * 297, 210, h, undefined, 'FAST');
+          }
         }
       }
       const blob = doc.output('blob');
