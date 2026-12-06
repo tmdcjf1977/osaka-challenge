@@ -420,8 +420,59 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   .foot{text-align:center;font-size:10.5px;color:#94A3B8;font-weight:700;margin-top:6px;line-height:1.7;letter-spacing:-.01em}
   .foot b{color:#64748B}
 
+  /* ───────── PIN lock ───────── */
+  .hero-lock{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .lockbtn{appearance:none;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.1);color:#E2E8F0;
+    font:inherit;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;
+    letter-spacing:-.01em;transition:.15s;line-height:1.3}
+  .lockbtn:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.44);color:#fff}
+  .lockbtn:active{transform:scale(.97)}
+  .pill.secure{background:rgba(16,185,129,.2);border-color:rgba(110,231,183,.5);color:#A7F3D0}
+  .pill.gate{background:rgba(251,191,36,.16);border-color:rgba(252,211,77,.45);color:#FDE68A}
+  @media (max-width:560px){.hero-lock{margin-left:0;width:100%;margin-top:10px;justify-content:flex-start}}
+
+  #lockScreen{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:24px 18px;
+    background:linear-gradient(140deg,#0F172A 0%,#152A5E 55%,#1E3A8A 100%);overflow:auto}
+  #lockScreen[hidden]{display:none !important}
+  #lockScreen::before,#lockScreen::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+  #lockScreen::before{right:-110px;top:-140px;width:360px;height:360px;background:radial-gradient(circle,rgba(59,130,246,.36),rgba(59,130,246,0) 66%)}
+  #lockScreen::after{left:-90px;bottom:-170px;width:300px;height:300px;background:radial-gradient(circle,rgba(56,189,248,.16),rgba(56,189,248,0) 68%)}
+  .lockcard{position:relative;z-index:1;width:100%;max-width:min(392px,100%);background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:28px 22px 22px;color:#fff;text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .lock-seal{width:64px;height:64px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:28px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 0 22px rgba(96,165,250,.28)}
+  .lock-kick{margin-top:14px;font-size:9.5px;font-weight:800;letter-spacing:.18em;color:#93C5FD;text-transform:uppercase}
+  .lockcard h2{margin:6px 0 0;font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .lockcard p{margin:8px 0 0;font-size:12px;color:#CBD5E1;line-height:1.6;font-weight:600}
+  .lockform{margin-top:16px;text-align:left}
+  .lock-input{width:100%;border:1.5px solid rgba(255,255,255,.22);background:rgba(15,23,42,.42);color:#fff;
+    border-radius:13px;padding:13px 14px;font:inherit;font-size:19px;font-weight:800;letter-spacing:.32em;text-align:center;
+    outline:none;transition:.15s}
+  .lock-input::placeholder{font-size:12px;font-weight:700;letter-spacing:.02em;color:#94A3B8}
+  .lock-input:focus{border-color:#60A5FA;box-shadow:0 0 0 3px rgba(96,165,250,.24);background:rgba(15,23,42,.6)}
+  .lock-input.shake{animation:shake .32s}
+  .lock-err{min-height:16px;margin:9px 0 2px;font-size:11.5px;font-weight:700;color:#FCA5A5;text-align:center;line-height:1.45}
+  .lock-submit{width:100%;margin-top:6px;appearance:none;border:0;border-radius:13px;padding:13px 16px;cursor:pointer;
+    font:inherit;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(135deg,#2563EB,#1D4ED8);
+    box-shadow:0 10px 24px rgba(37,99,235,.36);transition:.15s;letter-spacing:-.01em}
+  .lock-submit:hover{filter:brightness(1.06)}
+  .lock-submit:active{transform:scale(.99)}
+  .lock-submit:disabled{opacity:.6;cursor:progress}
+  .lock-foot{margin-top:14px;font-size:10.5px;color:#94A3B8;font-weight:700;line-height:1.6}
+  html.gb-locked body>header.hero,html.gb-locked body>main,html.gb-locked body>#printArea,html.gb-locked body>#stage{display:none !important}
+  html.gb-locked body{overflow:hidden}
+
   @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 </style>
+<script>
+  /* PIN 잠금 — 잠긴 브라우저에서는 앱 화면을 처음부터 그리지 않도록 즉시 차단합니다. */
+  try {
+    if (localStorage.getItem('gradebook-pin-hash') && sessionStorage.getItem('gradebook-unlocked') !== '1') {
+      document.documentElement.classList.add('gb-locked');
+    }
+  } catch (e) { }
+</script>
 </head>
 <body>
 <header class="hero">
@@ -431,6 +482,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       <span class="pill accent">Gradebook</span>
       <span class="pill">A4 성적표</span>
       <span class="pill" id="pillVoice">🎙️ 음성 입력</span>
+      <div class="hero-lock" id="heroLock"></div>
     </div>
     <p id="heroSub">반·학생·회차를 만들고 맞은 개수만 입력하세요 — 점수·등수·성적표가 자동으로 만들어집니다</p>
     <div class="hero-stats">
@@ -612,6 +664,23 @@ td.tv.lo{color:#B91C1C;font-weight:800}
 <div id="stage"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
+
+<!-- ══ PIN 잠금 해제 화면 (PIN 설정 시 본문 대신 표시) ══ -->
+<div id="lockScreen" hidden>
+  <div class="lockcard">
+    <div class="lock-seal" aria-hidden="true">🔒</div>
+    <div class="lock-kick">Gradebook · Locked</div>
+    <h2>성적 데이터 잠금</h2>
+    <p>이 브라우저에 PIN이 설정되어 있습니다.<br>PIN을 입력해 잠금을 해제하세요.</p>
+    <form class="lockform" id="lockForm" autocomplete="off" novalidate>
+      <input id="lockPin" class="lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8"
+        placeholder="PIN 4~8자리" aria-label="PIN 입력" autocomplete="current-password" enterkeyhint="go">
+      <div class="lock-err" id="lockErr" role="alert" aria-live="assertive"></div>
+      <button class="lock-submit" id="lockBtn" type="submit">잠금 해제</button>
+    </form>
+    <div class="lock-foot">PIN은 이 브라우저에만 저장됩니다 · 분실 시 사이트 데이터 초기화가 필요합니다</div>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -831,6 +900,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     }
     $('#heroSub').textContent = line;
     paintSave();
+    renderLockControl();
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -1241,6 +1311,294 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       }
     }, 6000);
     return false;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     PIN lock
+     - PIN은 코드에 넣지 않고 브라우저에서 직접 설정/변경/해제
+     - SHA-256 해시(localStorage: gradebook-pin-hash), 미지원 환경은 간단 fallback
+     - 해제 상태는 탭 세션(sessionStorage: gradebook-unlocked)에만 기록
+  ══════════════════════════════════════════════════════════ */
+  const PIN_KEY = 'gradebook-pin-hash';
+  const PIN_SESSION_KEY = 'gradebook-unlocked';
+  const PIN_PEPPER = 'gradebook-pin|v1|';
+  const PIN_RE = /^\d{4,8}$/;
+
+  function storeGet(store, k) { try { return store.getItem(k); } catch (e) { return null; } }
+  function storeSet(store, k, v) {
+    try { if (v == null) store.removeItem(k); else store.setItem(k, v); return true; } catch (e) { return false; }
+  }
+  const pinIsSet = () => !!storeGet(localStorage, PIN_KEY);
+  const sessionUnlocked = () => storeGet(sessionStorage, PIN_SESSION_KEY) === '1';
+  const pinIsLocked = () => pinIsSet() && !sessionUnlocked();
+
+  const toHex = (buf) => Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  function fallbackHash(str) {
+    let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+    for (let i = 0; i < str.length; i++) {
+      h1 ^= str.charCodeAt(i); h1 = Math.imul(h1, 0x01000193) >>> 0;
+    }
+    for (let i = str.length - 1; i >= 0; i--) {
+      h2 ^= str.charCodeAt(i); h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+      h2 ^= h2 >>> 13;
+    }
+    return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+  }
+  async function sha256Hex(str) {
+    try {
+      if (window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder) {
+        return toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)));
+      }
+    } catch (e) { }
+    return null;
+  }
+  async function hashPin(pin) {
+    const msg = PIN_PEPPER + String(pin);
+    const sha = await sha256Hex(msg);
+    return sha ? 'sha256:' + sha : 'fallback:' + fallbackHash(msg);
+  }
+  async function verifyPin(pin) {
+    const stored = storeGet(localStorage, PIN_KEY);
+    if (!stored) return false;
+    const v = String(pin == null ? '' : pin).trim();
+    if (!PIN_RE.test(v)) return false;
+    if (stored.indexOf('sha256:') === 0) {
+      const sha = await sha256Hex(PIN_PEPPER + v);
+      return !!sha && 'sha256:' + sha === stored;
+    }
+    return 'fallback:' + fallbackHash(PIN_PEPPER + v) === stored;
+  }
+  async function savePin(pin) {
+    const h = await hashPin(pin);
+    if (!storeSet(localStorage, PIN_KEY, h)) throw new Error('storage');
+    storeSet(sessionStorage, PIN_SESSION_KEY, '1');
+    return h;
+  }
+  function clearPin() {
+    storeSet(localStorage, PIN_KEY, null);
+    storeSet(sessionStorage, PIN_SESSION_KEY, null);
+  }
+
+  /* ── 상단 보안 상태 컨트롤 ── */
+  function renderLockControl() {
+    const host = $('#heroLock'); if (!host) return;
+    if (!pinIsSet()) {
+      host.innerHTML = '<span class="pill gate" id="pinBadge">🔓 잠금 미설정</span>' +
+        '<button class="lockbtn" type="button" data-act="pinSet">🔒 PIN 잠금 설정</button>';
+      return;
+    }
+    host.innerHTML = '<span class="pill secure" id="pinBadge">🔓 잠금 해제됨</span>' +
+      '<button class="lockbtn" type="button" data-act="pinLockNow">🔒 지금 잠그기</button>' +
+      '<button class="lockbtn" type="button" data-act="pinManage">⚙️ PIN 변경/해제</button>';
+  }
+
+  /* ── 잠금 화면 ── */
+  let pinAttempts = 0;
+  let pinCooldownUntil = 0;
+
+  function scrubAppDom() {
+    $$('#classChips,#roundChips,#scoreTable,#stKpis,#stTable,#stTrend,#repPreview,#repCtl,#repMeta,#vbTranscript,#vbResults,#stage,#printArea').forEach((el) => { el.innerHTML = ''; });
+    $$('#stuInput,#quickText,#repComment,#fileRestore').forEach((el) => { try { el.value = ''; } catch (e) { } });
+  }
+
+  function pinError(msg) {
+    const err = $('#lockErr'), inp = $('#lockPin');
+    if (err) err.textContent = msg || '';
+    if (inp) {
+      inp.classList.remove('shake');
+      void inp.offsetWidth;
+      inp.classList.add('shake');
+    }
+  }
+
+  function showLockScreen() {
+    document.documentElement.classList.add('gb-locked');
+    if (rec) stopVoice();
+    scrubAppDom();
+    const root = $('#modalRoot'); if (root) root.innerHTML = '';
+    const screen = $('#lockScreen'); if (screen) screen.hidden = false;
+    const err = $('#lockErr'); if (err) err.textContent = '';
+    const inp = $('#lockPin'); if (inp) { inp.value = ''; setTimeout(() => { try { inp.focus(); } catch (e) { } }, 80); }
+    renderLockControl();
+  }
+  function hideLockScreen() {
+    document.documentElement.classList.remove('gb-locked');
+    const screen = $('#lockScreen'); if (screen) screen.hidden = true;
+    renderLockControl();
+  }
+
+  async function doUnlock(rawPin) {
+    const btn = $('#lockBtn'), inp = $('#lockPin'), err = $('#lockErr');
+    if (Date.now() < pinCooldownUntil) {
+      pinError('너무 많이 틀렸습니다 — 잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    const pin = String(rawPin == null ? '' : rawPin).trim();
+    if (!PIN_RE.test(pin)) {
+      pinError('PIN은 4~8자리 숫자입니다.');
+      if (inp) { inp.value = ''; inp.focus(); }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    if (err) err.textContent = '';
+    let ok = false;
+    try { ok = await verifyPin(pin); } catch (e) { ok = false; }
+    if (btn) { btn.disabled = false; btn.textContent = '잠금 해제'; }
+
+    if (!ok) {
+      pinAttempts++;
+      if (pinAttempts >= 5) {
+        pinAttempts = 0;
+        pinCooldownUntil = Date.now() + 5000;
+        pinError('PIN을 5회 잘못 입력했습니다 — 5초 후 다시 시도해 주세요.');
+      } else {
+        pinError('PIN이 올바르지 않습니다. 다시 확인해 주세요.');
+      }
+      if (inp) { inp.value = ''; inp.focus(); }
+      return;
+    }
+    pinAttempts = 0;
+    storeSet(sessionStorage, PIN_SESSION_KEY, '1');
+    hideLockScreen();
+    if (appStarted) render(); else startApp();
+    toast('잠금을 해제했습니다.', 'ok');
+  }
+
+  function lockNow() {
+    if (!pinIsSet()) { toast('먼저 PIN을 설정하세요.', 'err'); return; }
+    writeState();
+    storeSet(sessionStorage, PIN_SESSION_KEY, null);
+    showLockScreen();
+  }
+
+  function bindLock() {
+    const form = $('#lockForm');
+    if (form) form.addEventListener('submit', (e) => { e.preventDefault(); doUnlock($('#lockPin') ? $('#lockPin').value : ''); });
+    const inp = $('#lockPin');
+    if (inp) inp.addEventListener('input', () => { const err = $('#lockErr'); if (err) err.textContent = ''; });
+  }
+
+  /* ── PIN 설정 / 변경·해제 모달 ── */
+  function mountModal(inner) {
+    const root = $('#modalRoot');
+    root.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><div class="modal-card">' + inner + '</div></div>';
+    const modal = root.querySelector('.modal');
+    const close = () => { root.innerHTML = ''; };
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    modal.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } });
+    return { root, close };
+  }
+
+  function openPinSet() {
+    if (pinIsSet()) { openPinManage(); return; }
+    const { root, close } = mountModal(
+      '<h3>PIN 잠금 설정</h3>' +
+      '<div class="modal-sub">4~8자리 숫자 PIN을 정하면, 이 브라우저에서 잠금을 풀 때마다 PIN을 입력해야 성적 데이터가 보입니다.<br><b>PIN은 이 브라우저에 저장되며 분실 시 초기화가 필요하니 백업 JSON을 받아 두세요.</b></div>' +
+      '<label for="pinNew">새 PIN (4~8자리 숫자)</label>' +
+      '<input id="pinNew" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="••••">' +
+      '<label for="pinNew2">PIN 확인</label>' +
+      '<input id="pinNew2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="••••">' +
+      '<div class="modal-err" id="pinErr"></div>' +
+      '<div class="modal-btns"><button class="btn" data-pact="cancel" type="button">취소</button>' +
+      '<button class="btn primary" data-pact="save" type="button">PIN 설정</button></div>'
+    );
+    const err = root.querySelector('#pinErr');
+    const a = root.querySelector('#pinNew'), b = root.querySelector('#pinNew2');
+    const okBtn = root.querySelector('[data-pact="save"]');
+    root.querySelector('[data-pact="cancel"]').onclick = close;
+    root.querySelector('.modal').addEventListener('click', (e) => {
+      const t = e.target.closest('[data-pact]');
+      if (t && t.dataset.pact === 'cancel') close();
+    });
+    const submit = async () => {
+      const p1 = a.value.trim(), p2 = b.value.trim();
+      err.textContent = '';
+      if (!PIN_RE.test(p1)) { err.textContent = 'PIN은 4~8자리 숫자로 입력하세요.'; a.focus(); return; }
+      if (p1 !== p2) { err.textContent = 'PIN 확인이 일치하지 않습니다.'; b.value = ''; b.focus(); return; }
+      okBtn.disabled = true; okBtn.textContent = '저장 중…';
+      try {
+        await savePin(p1);
+      } catch (e) {
+        okBtn.disabled = false; okBtn.textContent = 'PIN 설정';
+        err.textContent = 'PIN을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.';
+        return;
+      }
+      okBtn.disabled = false; okBtn.textContent = 'PIN 설정';
+      close();
+      renderLockControl();
+      toast('PIN 잠금을 설정했습니다. 다음에 열 때 PIN을 입력해야 합니다.', 'ok');
+    };
+    okBtn.onclick = submit;
+    root.querySelector('.modal').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); submit(); }
+    });
+    a.focus();
+  }
+
+  function openPinManage() {
+    if (!pinIsSet()) { openPinSet(); return; }
+    const { root, close } = mountModal(
+      '<h3>PIN 변경 / 잠금 해제</h3>' +
+      '<div class="modal-sub">현재 PIN을 확인한 뒤 새 PIN으로 바꾸거나 잠금을 끌 수 있습니다.</div>' +
+      '<label for="pinCur">현재 PIN</label>' +
+      '<input id="pinCur" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••">' +
+      '<label for="pinNew">새 PIN (변경할 때만, 4~8자리)</label>' +
+      '<input id="pinNew" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="변경하지 않으면 비워 두세요">' +
+      '<label for="pinNew2">새 PIN 확인</label>' +
+      '<input id="pinNew2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="••••">' +
+      '<div class="modal-err" id="pinErr"></div>' +
+      '<div class="modal-btns three"><button class="btn" data-pact="cancel" type="button">취소</button>' +
+      '<button class="btn primary" data-pact="save" type="button">PIN 변경</button>' +
+      '<button class="btn danger del" data-pact="off" type="button">잠금 끄기</button></div>'
+    );
+    const err = root.querySelector('#pinErr');
+    const cur = root.querySelector('#pinCur'), a = root.querySelector('#pinNew'), b = root.querySelector('#pinNew2');
+    const okBtn = root.querySelector('[data-pact="save"]');
+    const offBtn = root.querySelector('[data-pact="off"]');
+    root.querySelector('[data-pact="cancel"]').onclick = close;
+    root.querySelector('.modal').addEventListener('click', (e) => {
+      const t = e.target.closest('[data-pact]');
+      if (t && t.dataset.pact === 'cancel') close();
+    });
+    const checkCurrent = async () => {
+      const p = cur.value.trim();
+      if (!PIN_RE.test(p)) { err.textContent = '현재 PIN을 4~8자리 숫자로 입력하세요.'; cur.focus(); return false; }
+      const ok = await verifyPin(p);
+      if (!ok) { err.textContent = '현재 PIN이 올바르지 않습니다.'; cur.value = ''; cur.focus(); return false; }
+      return true;
+    };
+    const submit = async () => {
+      err.textContent = '';
+      const p1 = a.value.trim(), p2 = b.value.trim();
+      if (!PIN_RE.test(p1)) { err.textContent = '새 PIN을 4~8자리 숫자로 입력하세요.'; a.focus(); return; }
+      if (p1 !== p2) { err.textContent = '새 PIN 확인이 일치하지 않습니다.'; b.value = ''; b.focus(); return; }
+      okBtn.disabled = true; offBtn.disabled = true; okBtn.textContent = '변경 중…';
+      const okCur = await checkCurrent();
+      if (!okCur) { okBtn.disabled = false; offBtn.disabled = false; okBtn.textContent = 'PIN 변경'; return; }
+      try { await savePin(p1); } catch (e) {
+        okBtn.disabled = false; offBtn.disabled = false; okBtn.textContent = 'PIN 변경';
+        err.textContent = 'PIN을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.';
+        return;
+      }
+      okBtn.disabled = false; offBtn.disabled = false; okBtn.textContent = 'PIN 변경';
+      close();
+      renderLockControl();
+      toast('PIN을 변경했습니다.', 'ok');
+    };
+    const turnOff = async () => {
+      err.textContent = '';
+      offBtn.disabled = true; okBtn.disabled = true; offBtn.textContent = '확인 중…';
+      const okCur = await checkCurrent();
+      offBtn.disabled = false; okBtn.disabled = false; offBtn.textContent = '잠금 끄기';
+      if (!okCur) return;
+      clearPin();
+      close();
+      renderLockControl();
+      toast('PIN 잠금을 해제했습니다. 이제 PIN 없이 바로 열립니다.', 'ok');
+    };
+    okBtn.onclick = submit;
+    offBtn.onclick = turnOff;
+    cur.focus();
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -2037,6 +2395,9 @@ td.tv.lo{color:#B91C1C;font-weight:800}
         return;
       }
       if (act === 'demo') { demoData(); return; }
+      if (act === 'pinSet') { openPinSet(); return; }
+      if (act === 'pinLockNow') { lockNow(); return; }
+      if (act === 'pinManage') { openPinManage(); return; }
     });
 
     // class / round headers
@@ -2147,7 +2508,11 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   /* ══════════════════════════════════════════════════════════
      boot
   ══════════════════════════════════════════════════════════ */
-  function init() {
+  let appStarted = false;
+
+  function startApp() {
+    if (appStarted) return;
+    appStarted = true;
     load();
     ensure();
     paintSave();
@@ -2172,8 +2537,21 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       render,
       exportPDF,
       currentSheets,
-      speechSupported: !!SR
+      speechSupported: !!SR,
+      pin: {
+        get set() { return pinIsSet(); },
+        get unlocked() { return sessionUnlocked(); },
+        get locked() { return pinIsLocked(); }
+      }
     };
+  }
+
+  function init() {
+    bindLock();
+    renderLockControl();
+    if (pinIsLocked()) { showLockScreen(); return; }
+    hideLockScreen();
+    startApp();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
