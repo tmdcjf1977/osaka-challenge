@@ -262,7 +262,7 @@
   .medal.g2{background:linear-gradient(135deg,#F1F5F9,#E2E8F0);color:#475569;border:1px solid #CBD5E1}
   .medal.g3{background:linear-gradient(135deg,#FFEDD5,#FED7AA);color:#9A3412;border:1px solid #FDBA74}
   .medal.gn{color:var(--ink2);background:#F8FAFC;border:1px solid var(--line)}
-  .crown{font-size:13px;line-height:1;margin-left:4px;vertical-align:-2px}
+  .crown{font-size:13px;line-height:1;margin-left:6px;vertical-align:-2px}
   .scorecell{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px;color:var(--navy);white-space:nowrap}
   .scorecell small{font-size:10px;color:var(--muted);font-weight:700;margin-left:3px}
   .diff{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 7px;
@@ -708,7 +708,7 @@
     if (saveState === 'saved') { v.textContent = '저장됨'; v.classList.add('ok'); s.textContent = (lastSaved ? hhmmss(lastSaved) : hhmmss(new Date())) + ' 저장'; }
     else if (saveState === 'error') { v.textContent = '저장 실패'; v.classList.add('warn'); s.textContent = '백업 파일을 받아 주세요'; }
     else if (saveState === 'dirty') { v.textContent = '저장 중…'; v.classList.add('warn'); s.textContent = '자동저장 대기'; }
-    else { v.textContent = '준비됨'; v.classList.add('ok'); s.textContent = '이 브라우저에만 저장'; }
+    else { v.textContent = '켜짐'; v.classList.add('ok'); s.textContent = '이 브라우저에만 저장'; }
   }
 
   /* ══════════════════════════════════════════════════════════
