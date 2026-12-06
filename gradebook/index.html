@@ -132,8 +132,8 @@
   .sel:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
 
   /* ───────── class chips ───────── */
-  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:8px;margin-top:12px}
-  @media (max-width:480px){.chips{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}}
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:8px;margin-top:12px}
+  @media (max-width:480px){.chips{grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:6px}}
   .chip{
     appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:9px 10px;
     cursor:pointer;font:inherit;color:var(--ink2);display:flex;align-items:center;gap:9px;transition:.15s;min-width:0;text-align:left;
@@ -142,7 +142,7 @@
     display:grid;place-items:center;flex:0 0 auto}
   .chip .txt{min-width:0;line-height:1.25}
   .chip .nm{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .chip .cnt{display:block;font-size:10px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .chip .cnt{display:block;font-size:10px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .chip:hover{border-color:#CBD5E1;background:#F8FAFC}
   .chip.on{border-color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 3px rgba(37,99,235,.09)}
   .chip.on .av{background:var(--blue);color:#fff}
@@ -153,9 +153,9 @@
 
   /* ───────── round chips ───────── */
   .roundbar{display:flex;gap:7px;overflow-x:auto;padding:12px 1px 4px;margin-top:2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-  .rchip{appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px 7px;
-    cursor:pointer;font:inherit;color:var(--ink2);position:relative;transition:.15s;flex:0 0 auto;text-align:left;min-width:92px}
-  .rchip b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;max-width:132px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rchip{appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px 8px;
+    cursor:pointer;font:inherit;color:var(--ink2);position:relative;transition:.15s;flex:0 0 auto;text-align:left;min-width:112px}
+  .rchip b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px}
   .rchip span{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
   .rchip:hover{border-color:#CBD5E1;background:#F8FAFC}
   .rchip.on{border-color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 3px rgba(37,99,235,.09)}
@@ -250,6 +250,7 @@
   .kpi.blue .k{color:#3B82F6}
 
   /* ───────── rank table ───────── */
+  table.rank{table-layout:fixed}
   table.rank td.rank{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   table.rank tr.top1 td{background:#FFFDF3}
   table.rank tr.top3 td{background:#FCFEFF}
@@ -268,9 +269,9 @@
   .diff.up{background:var(--green-soft);color:#047857}
   .diff.down{background:var(--red-soft);color:#B91C1C}
   .diff.same{background:#F1F5F9;color:#94A3B8}
-  .top3{display:inline-flex;gap:3px;margin-left:4px;vertical-align:1px}
-  .top3 i{width:5px;height:5px;border-radius:50%;background:#CBD5E1;display:block}
-  .top3 i.on{background:#F59E0B}
+  .top3{display:none}
+  .rb{display:inline-block;font-size:9px;font-weight:900;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;
+    border-radius:999px;padding:2px 6px;margin-left:5px;letter-spacing:.02em;vertical-align:1px}
   .stbars{display:flex;align-items:flex-end;gap:6px;height:56px;margin-top:2px}
   .stbars i{display:block;width:100%;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#60A5FA,#2563EB);min-height:3px}
   .stbars i.me{background:linear-gradient(180deg,#2563EB,#1E3A8A)}
@@ -291,7 +292,7 @@
   /* ───────── A4 preview ───────── */
   .prevwrap{margin-top:2px;background:#8A90A0;border-radius:16px;padding:16px;overflow:hidden;position:relative;
     background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.22) 1px,transparent 0);background-size:14px 14px}
-  .previn{transform-origin:top left;will-change:transform}
+  .previn{transform-origin:top center;will-change:transform;margin:0 auto}
   .sheet{
     width:794px;min-height:1123px;background:#fff;color:#111827;position:relative;
     padding:44px 46px 40px;font-size:13px;line-height:1.5;letter-spacing:-.01em;
@@ -1547,18 +1548,18 @@
     if (!sorted.length) {
       tbl.innerHTML = '<tbody><tr><td><div class="empty"><span class="big">✏️</span>이 회차에 입력된 점수가 없습니다.<br>① 입력 탭에서 점수를 먼저 입력하세요.</div></td></tr></tbody>';
     } else {
-      tbl.innerHTML = '<thead><tr><th style="width:74px">전체 등수</th><th style="width:64px">반</th><th class="name">이름</th><th>점수</th><th style="width:88px">반 등수</th><th style="width:98px">직전 대비</th></tr></thead><tbody>' +
+      tbl.innerHTML = '<colgroup><col style="width:10%"><col style="width:12%"><col style="width:27%"><col style="width:20%"><col style="width:13%"><col style="width:18%"></colgroup><thead><tr><th style="width:74px">전체 등수</th><th style="width:64px">반</th><th class="name">이름</th><th>점수</th><th style="width:88px">반 등수</th><th style="width:98px">직전 대비</th></tr></thead><tbody>' +
         sorted.map((x) => {
           const m = d.byStudent[x.s.id];
           const diff = diffOf(x.s, U.rid, x.v);
           const medal = m.rankAll === 1 ? 'g1' : m.rankAll === 2 ? 'g2' : m.rankAll === 3 ? 'g3' : 'gn';
           const crown = m.rankAll === 1 ? '<span class="crown">👑</span>' : '';
-          const top3 = m.rankAll <= 3 ? '<span class="top3">' + [1, 2, 3].map((n) => '<i class="' + (n <= Math.min(3, m.rankAll) ? 'on' : '') + '"></i>').join('') + '</span>' : '';
+          const badge = (m.rankAll === 2 || m.rankAll === 3) ? '<span class="rb">TOP 3</span>' : '';
           return '<tr class="' + (m.rankAll === 1 ? 'top1' : m.rankAll <= 3 ? 'top3row' : '') + '">' +
             '<td class="rank"><span class="medal ' + medal + '">' + m.rankAll + '</span>' + crown + '</td>' +
             '<td>' + esc(S.classes[x.ci].name) + '</td>' +
-            '<td class="name">' + esc(x.s.name) + top3 + '</td>' +
-            '<td class="scorecell">' + fmt(x.v) + '<small>' + m.correct + '/' + d.total + '</small></td>' +
+            '<td class="name">' + esc(x.s.name) + badge + '</td>' +
+            '<td class="scorecell">' + fmt(x.v) + '<small>(' + m.correct + '/' + d.total + ')</small></td>' +
             '<td>' + m.rankClass + ' <span class="muted" style="font-size:10px">/ ' + m.nc + '</span></td>' +
             '<td>' + diffHTML(diff) + '</td></tr>';
         }).join('') + '</tbody>';
@@ -1827,7 +1828,9 @@
     const avail = Math.max(200, wrap.clientWidth - 32);
     const scale = Math.min(1, avail / 794);
     host.style.transform = 'scale(' + scale + ')';
-    host.style.transformOrigin = 'top left';
+    host.style.transformOrigin = 'top center';
+    host.style.marginLeft = 'auto';
+    host.style.marginRight = 'auto';
     host.style.width = '794px';
     let natH = 0;
     Array.from(sheets).forEach((el, i) => { natH += (el.offsetHeight || 1123) + (i ? 18 : 0); });
