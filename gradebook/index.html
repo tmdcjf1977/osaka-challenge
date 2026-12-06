@@ -111,9 +111,9 @@
   .btn.big{font-size:13.5px;padding:12px 16px;border-radius:12px}
   .btn.wide{width:100%}
   .btn[data-armed="1"],.btn.armed{background:var(--red-soft);border-color:#FCA5A5;color:#B91C1C}
-  .tv{font-variant-numeric:tabular-nums}
-  .tv.hi{color:#047857;font-weight:800}
-  .tv.lo{color:#B91C1C;font-weight:800}
+  .tv{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink2);padding-left:6px;padding-right:6px}
+td.tv.hi{color:#047857;font-weight:800}
+td.tv.lo{color:#B91C1C;font-weight:800}
   .addbtn{appearance:none;border:1px dashed #93C5FD;background:var(--blue-soft);color:#1D4ED8;font:inherit;
     font-size:11.5px;font-weight:800;padding:8px 11px;border-radius:11px;cursor:pointer;white-space:nowrap;transition:.15s;flex:0 0 auto}
   .addbtn:hover{background:#DBEAFE;border-color:#60A5FA}
@@ -1575,7 +1575,7 @@
     const rowHTML = (label, vals) => {
       const cells = vals.map((v, i) => {
         const cls = v == null ? '' : (v >= 85 ? 'hi' : v < 60 ? 'lo' : '');
-        return '<td' + (S.rounds[i].id === U.rid ? ' class="act"' : '') + '><span class="tv ' + cls + '">' + fmt(v) + '</span></td>';
+        return '<td class="' + (S.rounds[i].id === U.rid ? 'act ' : '') + 'tv ' + cls + '">' + fmt(v) + '</td>';
       }).join('');
       const valid = vals.filter((v) => v != null);
       const delta = valid.length ? vals[vals.length - 1] != null && vals[0] != null ? vals[vals.length - 1] - vals[0] : null : null;
