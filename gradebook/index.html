@@ -251,6 +251,7 @@
 
   /* ───────── rank table ───────── */
   table.rank{table-layout:fixed}
+  table.rank td.name,table.rank th.name{text-align:center}
   table.rank td.rank{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   table.rank tr.top1 td{background:#FFFDF3}
   table.rank tr.top3 td{background:#FCFEFF}
@@ -261,7 +262,7 @@
   .medal.g2{background:linear-gradient(135deg,#F1F5F9,#E2E8F0);color:#475569;border:1px solid #CBD5E1}
   .medal.g3{background:linear-gradient(135deg,#FFEDD5,#FED7AA);color:#9A3412;border:1px solid #FDBA74}
   .medal.gn{color:var(--ink2);background:#F8FAFC;border:1px solid var(--line)}
-  .crown{font-size:14px;line-height:1;margin-right:1px}
+  .crown{font-size:13px;line-height:1;margin-left:4px;vertical-align:-2px}
   .scorecell{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px;color:var(--navy);white-space:nowrap}
   .scorecell small{font-size:10px;color:var(--muted);font-weight:700;margin-left:3px}
   .diff{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 7px;
@@ -1550,7 +1551,7 @@
     if (!sorted.length) {
       tbl.innerHTML = '<tbody><tr><td><div class="empty"><span class="big">✏️</span>이 회차에 입력된 점수가 없습니다.<br>① 입력 탭에서 점수를 먼저 입력하세요.</div></td></tr></tbody>';
     } else {
-      tbl.innerHTML = '<colgroup><col style="width:10%"><col style="width:12%"><col style="width:27%"><col style="width:20%"><col style="width:13%"><col style="width:18%"></colgroup><thead><tr><th style="width:74px">전체 등수</th><th style="width:64px">반</th><th class="name">이름</th><th>점수</th><th style="width:88px">반 등수</th><th style="width:98px">직전 대비</th></tr></thead><tbody>' +
+      tbl.innerHTML = '<colgroup><col style="width:10%"><col style="width:12%"><col style="width:22%"><col style="width:24%"><col style="width:13%"><col style="width:19%"></colgroup><thead><tr><th style="width:74px">전체 등수</th><th style="width:64px">반</th><th class="name">이름</th><th>점수</th><th style="width:88px">반 등수</th><th style="width:98px">직전 대비</th></tr></thead><tbody>' +
         sorted.map((x) => {
           const m = d.byStudent[x.s.id];
           const diff = diffOf(x.s, U.rid, x.v);
