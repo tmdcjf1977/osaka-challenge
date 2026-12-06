@@ -844,7 +844,7 @@
       const avg = classAvgAll(c);
       const initial = (c.name.replace(/[0-9\s]/g, '').charAt(0) || c.name.charAt(0) || '반');
       return '<button class="chip ' + (i === U.ci ? 'on' : '') + '" type="button" data-act="selClass" data-ci="' + i + '" aria-pressed="' + (i === U.ci) + '">' +
-        '<span class="av">' + esc(initial) + '</span>' +
+        '<span class="av" aria-hidden="true">' + esc(initial) + '</span>' +
         '<span class="txt"><span class="nm">' + esc(c.name) + '</span><span class="cnt">' + c.students.length + '명' + (avg == null ? '' : ' · 평균 ' + fmt(avg)) + '</span></span>' +
         '</button>';
     }).join('');
@@ -1451,8 +1451,10 @@
     };
     rec.onerror = (e) => {
       if (e.error === 'no-speech' || e.error === 'aborted') return;
-      toast(speechErrorText(e.error), 'err');
-      setVoiceState('err', esc(speechErrorText(e.error)));
+      const msg = speechErrorText(e.error);
+      toast(msg, 'err');
+      setVoiceState('err', esc(msg));
+      if (!finalText.trim()) $('#vbTranscript').innerHTML = '<span class="itm">' + esc(msg) + ' 아래 빠른 텍스트 입력을 이용해 주세요.</span>';
     };
     rec.onend = () => {
       const wasMode = voiceMode;
