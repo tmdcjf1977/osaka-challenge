@@ -985,7 +985,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     if (rec) stopVoice();
     ensure();
     render();
-    if (!silent) toast(G().name + '(으)로 전환했습니다.', 'ok');
+    if (!silent) toast(G().name + ' 화면으로 전환했습니다.', 'ok');
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -2084,7 +2084,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     const best = filtered.length ? Math.max.apply(null, filtered.map((x) => x.v)) : null;
     let k = '<div class="kpi blue"><div class="k">' + (U.sci === 'all' ? esc(G().name) + ' 평균' : esc(G().classes[Number(U.sci)].name) + ' 평균') + '</div>' +
       '<div class="v">' + fmt(fAvg) + '<small>점</small></div><div class="s">' + esc(r ? r.name : '–') + ' 기준 · ' + (U.sci === 'all' ? '학년 전체' : esc(G().name) + ' 중 ' + esc(G().classes[Number(U.sci)].name)) + '</div></div>' +
-      '<div class="kpi"><div class="k">응시 인원</div><div class="v">' + filtered.length + '<small>/ ' + enrolled + '명</small></div>' +
+      '<div class="kpi"><div class="k">응시 인원</div><div class="v">' + filtered.length + '<small> / ' + enrolled + '명</small></div>' +
       '<div class="s">응시율 ' + (enrolled ? Math.round(filtered.length / enrolled * 100) : 0) + '%</div></div>' +
       '<div class="kpi"><div class="k">최고 점수</div><div class="v">' + fmt(best) + '<small>점</small></div>' +
       '<div class="s">' + (best != null && best === 100 ? '만점 🎉' : '1등 기록') + '</div></div>';
@@ -2235,10 +2235,10 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       '</div>' +
 
       '<div class="sh-kpis">' +
-      '<div class="sh-kpi hl"><div class="k">본인 평균</div><div class="v">' + fmt(avg) + '<small>점</small></div><div class="s">전체 ' + G().rounds.length + '회차 중 ' + taken.length + '회 응시</div></div>' +
+      '<div class="sh-kpi hl"><div class="k">본인 평균</div><div class="v">' + fmt(avg) + '<small>점</small></div><div class="s">학년 ' + G().rounds.length + '회차 중 ' + taken.length + '회 응시</div></div>' +
       '<div class="sh-kpi"><div class="k">응시 회차</div><div class="v">' + taken.length + '<small>회</small></div><div class="s">미응시 ' + (G().rounds.length - taken.length) + '회</div></div>' +
       '<div class="sh-kpi"><div class="k">최고 점수</div><div class="v">' + fmt(best) + '<small>점</small></div><div class="s">' + (best != null && best === 100 ? '만점 달성' : '개인 최고 기록') + '</div></div>' +
-      '<div class="sh-kpi"><div class="k">최근 등수</div><div class="v">' + (last ? last.m.rankClass : '–') + '<small>' + (last ? '/ ' + last.m.nc + '명' : '') + '</small></div>' +
+      '<div class="sh-kpi"><div class="k">최근 등수</div><div class="v">' + (last ? last.m.rankClass : '–') + '<small>' + (last ? ' / ' + last.m.nc + '명' : '') + '</small></div>' +
       '<div class="s">' + (last ? esc(last.r.name) + ' · 학년 ' + last.m.rankAll + '/' + last.m.na + ' · 상위 ' + topPct + '%' : '기록 없음') + '</div></div>' +
       '</div>' +
 
@@ -2322,7 +2322,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
 
       '<div class="sh-kpis">' +
       '<div class="sh-kpi hl"><div class="k">반 평균</div><div class="v">' + fmt(avg) + '<small>점</small></div><div class="s">' + esc(r ? r.name : '') + ' 기준</div></div>' +
-      '<div class="sh-kpi"><div class="k">응시 인원</div><div class="v">' + taken.length + '<small>/ ' + c.students.length + '명</small></div><div class="s">응시율 ' + (c.students.length ? Math.round(taken.length / c.students.length * 100) : 0) + '%</div></div>' +
+      '<div class="sh-kpi"><div class="k">응시 인원</div><div class="v">' + taken.length + '<small> / ' + c.students.length + '명</small></div><div class="s">응시율 ' + (c.students.length ? Math.round(taken.length / c.students.length * 100) : 0) + '%</div></div>' +
       '<div class="sh-kpi"><div class="k">반 최고 점수</div><div class="v">' + fmt(best) + '<small>점</small></div><div class="s">' + (best != null && best === 100 ? '만점 🎉' : '이번 회차') + '</div></div>' +
       '<div class="sh-kpi"><div class="k">학년 평균 대비</div><div class="v">' + (gap == null ? '–' : (gap > 0 ? '+' : '') + fmt(gap)) + '<small>점</small></div>' +
       '<div class="s">학년 평균 ' + fmt(allAvg) + '점</div></div>' +
@@ -2442,7 +2442,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
 
       '<div class="sh-kpis">' +
       '<div class="sh-kpi hl"><div class="k">' + esc(g.name) + ' 평균</div><div class="v">' + fmt(d.avgAll) + '<small>점</small></div><div class="s">' + esc(r ? r.name : '–') + ' 기준</div></div>' +
-      '<div class="sh-kpi"><div class="k">응시 인원</div><div class="v">' + d.na + '<small>/ ' + enrolled + '명</small></div><div class="s">응시율 ' + (enrolled ? Math.round(d.na / enrolled * 100) : 0) + '%</div></div>' +
+      '<div class="sh-kpi"><div class="k">응시 인원</div><div class="v">' + d.na + '<small> / ' + enrolled + '명</small></div><div class="s">응시율 ' + (enrolled ? Math.round(d.na / enrolled * 100) : 0) + '%</div></div>' +
       '<div class="sh-kpi"><div class="k">학년 최고 점수</div><div class="v">' + fmt(best) + '<small>점</small></div><div class="s">' + (best != null && best === 100 ? '만점 🎉' : '1등 기록') + '</div></div>' +
       '<div class="sh-kpi"><div class="k">반 평균 1위</div><div class="v" style="font-size:16px">' + (topClass ? esc(topClass.c.name) : '–') + '</div><div class="s">' + (topClass && topClass.avg != null ? fmt(topClass.avg) + '점' : '기록 없음') + '</div></div>' +
       '</div>' +
