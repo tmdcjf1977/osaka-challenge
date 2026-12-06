@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F172A">
-<title>단원별 성적 관리 · Gradebook</title>
-<meta name="description" content="단원별 성적 관리·성적표 — 맞은 개수만 입력하면 점수·등수·A4 성적표가 자동으로 만들어집니다.">
+<title>학년별 성적 관리 · Gradebook</title>
+<meta name="description" content="1~3학년 학년별 성적 관리·성적표 — 맞은 개수만 입력하면 학년 등수·반 등수·A4 성적표가 자동으로 만들어집니다.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
@@ -56,7 +56,8 @@
     border:1px solid rgba(255,255,255,.22);white-space:nowrap;letter-spacing:-.01em}
   .pill.accent{background:rgba(96,165,250,.22);border-color:rgba(147,197,253,.45);color:#DBEAFE}
   .hero p{margin:7px 0 0;font-size:12.5px;color:#CBD5E1;letter-spacing:-.01em}
-  .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+  .hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+  @media (max-width:760px){.hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .hs{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 11px;min-width:0}
   .hs .k{font-size:10.5px;color:#93A4C4;font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hs .v{font-size:17px;font-weight:800;letter-spacing:-.01em;margin-top:2px;font-variant-numeric:tabular-nums;
@@ -73,6 +74,21 @@
     .hs .v{font-size:15px}
     .hs .s{font-size:9.5px}
   }
+
+  /* ───────── 학년 선택 바 ───────── */
+  .gradebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;border-radius:16px;margin:16px 0 14px;
+    background:linear-gradient(135deg,#0F172A 0%,#152A5E 58%,#1E3A8A 100%);box-shadow:0 8px 22px rgba(15,23,42,.18)}
+  .gbtn{appearance:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:#CBD5E1;font:inherit;
+    padding:9px 8px;border-radius:12px;cursor:pointer;text-align:center;transition:.15s;min-width:0}
+  .gbtn b{display:block;font-size:14px;font-weight:800;letter-spacing:-.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gbtn span{display:block;font-size:10px;font-weight:700;margin-top:1px;color:#93A4C4;font-variant-numeric:tabular-nums;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gbtn:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3)}
+  .gbtn:active{transform:scale(.99)}
+  .gbtn.on{background:#fff;border-color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .gbtn.on b{color:#1D4ED8}
+  .gbtn.on span{color:#2563EB}
+  @media (max-width:400px){.gbtn b{font-size:12.5px}.gbtn span{font-size:9px}}
 
   /* ───────── tabs ───────── */
   .tabs{display:flex;gap:5px;background:#E2E8F0;padding:4px;border-radius:14px;margin:16px 0 14px}
@@ -277,6 +293,15 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   .stbars i{display:block;width:100%;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#60A5FA,#2563EB);min-height:3px}
   .stbars i.me{background:linear-gradient(180deg,#2563EB,#1E3A8A)}
 
+  /* ───────── 학년 비교 ───────── */
+  .gbar{display:block;height:8px;border-radius:999px;background:#EEF2F7;overflow:hidden;min-width:64px}
+  .gbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#60A5FA,#2563EB)}
+  table.tbl tr.curgrade td{background:#F5F9FF}
+  table.tbl tr.curgrade td.name{background:#EFF6FF}
+  table.tbl tfoot td{background:#F8FAFC;font-weight:800;color:var(--ink2);border-top:1px solid var(--line);font-size:11px;
+    font-variant-numeric:tabular-nums}
+  table.rank td .muted{font-variant-numeric:tabular-nums}
+
   /* ───────── report controls ───────── */
   .seg{display:flex;gap:5px;background:#E2E8F0;padding:4px;border-radius:12px}
   .seg button{flex:1;appearance:none;border:0;background:transparent;color:var(--ink2);font:inherit;font-size:12.5px;font-weight:800;
@@ -478,16 +503,17 @@ td.tv.lo{color:#B91C1C;font-weight:800}
 <header class="hero">
   <div class="wrap">
     <div class="hero-top">
-      <h1>📊 단원별 성적 관리</h1>
+      <h1>📊 학년별 성적 관리</h1>
       <span class="pill accent">Gradebook</span>
       <span class="pill">A4 성적표</span>
       <span class="pill" id="pillVoice">🎙️ 음성 입력</span>
       <div class="hero-lock" id="heroLock"></div>
     </div>
-    <p id="heroSub">반·학생·회차를 만들고 맞은 개수만 입력하세요 — 점수·등수·성적표가 자동으로 만들어집니다</p>
+    <p id="heroSub">학년을 고르고 반·학생·회차를 만들면 점수·등수·성적표가 자동으로 만들어집니다</p>
     <div class="hero-stats">
-      <div class="hs"><div class="k">전체 학생 · 반</div><div class="v" id="hsStu">0<small>명</small></div><div class="s" id="hsStuSub">반 0개</div></div>
-      <div class="hs"><div class="k">등록 회차 · 최근 평균</div><div class="v" id="hsRound">0<small>회차</small></div><div class="s" id="hsRoundSub">평균 –</div></div>
+      <div class="hs"><div class="k">전체 학생 · 반</div><div class="v" id="hsStu">0<small>명</small></div><div class="s" id="hsStuSub">반 0개 · 3개 학년 합산</div></div>
+      <div class="hs"><div class="k">등록 회차 · 3개 학년</div><div class="v" id="hsRound">0<small>회차</small></div><div class="s" id="hsRoundSub">1학년 0 · 2학년 0 · 3학년 0</div></div>
+      <div class="hs"><div class="k">현재 학년 평균</div><div class="v" id="hsAvg">–<small>점</small></div><div class="s" id="hsAvgSub">1학년 · 기록 없음</div></div>
       <div class="hs"><div class="k">저장 상태 · 로컬 자동저장</div><div class="v ok" id="hsSave">준비됨</div><div class="s" id="hsSaveSub">이 브라우저에만 저장</div></div>
     </div>
   </div>
@@ -499,6 +525,8 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     <button role="tab" id="tab-stats" aria-selected="false" aria-controls="view-stats" data-view="stats">② 통계·등수</button>
     <button role="tab" id="tab-report" aria-selected="false" aria-controls="view-report" data-view="report">③ 성적표(PDF)</button>
   </nav>
+
+  <div class="gradebar" id="gradeBar" role="tablist" aria-label="학년 선택"></div>
 
   <!-- ══════════ ① 입력 ══════════ -->
   <section id="view-input" role="tabpanel" aria-labelledby="tab-input">
@@ -606,20 +634,29 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       <div class="chead">
         <div>
           <h2>통계·등수</h2>
-          <div class="sub">회차와 반을 골라 평균·등수·직전 회차 대비 변화를 확인하세요</div>
+          <div class="sub">현재 학년(위 학년 바)의 회차와 반을 골라 학년 평균·학년 등수·반 등수·직전 회차 대비 변화를 확인하세요</div>
         </div>
       </div>
       <div class="row2 mt">
         <label class="field"><span>회차</span><select id="stRound"></select></label>
-        <label class="field"><span>반</span><select id="stClass"></select></label>
+        <label class="field"><span>반 필터</span><select id="stClass"></select></label>
       </div>
     </div>
     <div class="kpis" id="stKpis"></div>
     <div class="card">
       <div class="chead">
         <div>
+          <h2>학년별 종합 현황</h2>
+          <div class="sub">1·2·3학년의 반·학생·등록 회차·최근 평균·최고 점수를 한눈에 비교합니다 · 행을 누르면 그 학년으로 전환</div>
+        </div>
+      </div>
+      <div class="scroll"><table class="tbl" id="stCompare"></table></div>
+    </div>
+    <div class="card">
+      <div class="chead">
+        <div>
           <h2>등수</h2>
-          <div class="sub">동점은 같은 등수로 처리하고 다음 등수를 건너뜁니다(1·1·3) · 미응시자는 제외</div>
+          <div class="sub">학년 등수와 반 등수를 함께 표시합니다 · 동점은 같은 등수로 처리하고 다음 등수를 건너뜁니다(1·1·3) · 미응시자는 제외</div>
         </div>
       </div>
       <div class="scroll"><table class="tbl rank" id="stTable"></table></div>
@@ -628,7 +665,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       <div class="chead">
         <div>
           <h2>회차별 평균 추이</h2>
-          <div class="sub">반별·전체 평균 흐름을 한눈에</div>
+          <div class="sub">현재 학년의 반별·학년 전체 평균 흐름을 한눈에</div>
         </div>
       </div>
       <div class="scroll"><table class="tbl" id="stTrend"></table></div>
@@ -641,9 +678,10 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       <div class="seg" id="repMode" role="tablist" aria-label="성적표 종류">
         <button type="button" data-rm="stu" role="tab" aria-selected="true">개인 성적표</button>
         <button type="button" data-rm="cls" role="tab" aria-selected="false">반별 성적표</button>
+        <button type="button" data-rm="grd" role="tab" aria-selected="false">학년별 성적표</button>
       </div>
       <div class="row2 mt" id="repCtl"></div>
-      <div class="fieldblock">
+      <div class="fieldblock" id="repCommentWrap">
         <label for="repComment">교사 한줄 코멘트 <span class="muted">성적표에 바로 반영됩니다</span></label>
         <textarea id="repComment" maxlength="180" placeholder="예: 단원 이해가 탄탄합니다. 응용 문제 정확도를 높여 봅시다."></textarea>
       </div>
@@ -714,20 +752,32 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   /* ══════════════════════════════════════════════════════════
      state
   ══════════════════════════════════════════════════════════ */
-  const LS_KEY = 'osaka-gradebook-v1';
-  const emptyState = () => ({ classes: [], rounds: [], comments: {}, classComments: {} });
+  const LS_KEY = 'osaka-gradebook-v2';
+  const LEGACY_KEYS = ['osaka-gradebook-v1', 'gradebook-v1'];
+  const GRADE_DEFS = [
+    { id: 'g1', name: '1학년' },
+    { id: 'g2', name: '2학년' },
+    { id: 'g3', name: '3학년' }
+  ];
+  const emptyGrade = (d) => ({ id: d.id, name: d.name, classes: [], rounds: [], comments: {}, classComments: {} });
+  const emptyState = () => ({ v: 2, grades: GRADE_DEFS.map(emptyGrade) });
   let S = emptyState();
+  let migratedLegacy = false;
+  const G = () => S.grades[U.gi] || S.grades[0];
+  const gradeByName = (name) => S.grades.find((g) => g.name === name) || S.grades[0];
 
-  function normalize(o) {
-    const st = emptyState();
-    if (!o || typeof o !== 'object') return st;
-    st.rounds = (Array.isArray(o.rounds) ? o.rounds : []).map((r, i) => ({
+  function roundIn(g, rid) { return (g && g.rounds ? g.rounds : []).find((r) => r.id === rid) || null; }
+
+  function normalizeGrade(o, d) {
+    const g = emptyGrade(d);
+    const src = o && typeof o === 'object' ? o : {};
+    g.rounds = (Array.isArray(src.rounds) ? src.rounds : []).map((r, i) => ({
       id: r && r.id ? String(r.id) : uid(),
       name: (r && r.name ? String(r.name) : '').trim() || (i + 1) + '회차',
       total: clamp(Math.floor(Number(r && r.total)) || 100, 1, 999)
     }));
-    const rids = new Set(st.rounds.map((r) => r.id));
-    st.classes = (Array.isArray(o.classes) ? o.classes : []).map((c, i) => {
+    const rids = new Set(g.rounds.map((r) => r.id));
+    g.classes = (Array.isArray(src.classes) ? src.classes : []).map((c, i) => {
       const cls = {
         id: c && c.id ? String(c.id) : uid(),
         name: (c && c.name ? String(c.name) : '').trim() || (i + 1) + '반',
@@ -745,15 +795,40 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       });
       return cls;
     });
-    st.comments = Object.assign({}, o.comments || {});
-    st.classComments = Object.assign({}, o.classComments || {});
+    g.comments = Object.assign({}, src.comments || {});
+    g.classComments = Object.assign({}, src.classComments || {});
+    return g;
+  }
+
+  function normalize(o) {
+    const st = emptyState();
+    if (!o || typeof o !== 'object') return st;
+    if (Array.isArray(o.grades) && o.grades.length) {
+      // 학년 구조(v2) — 고정 3개 학년 순서 유지, id/순서 어느 쪽으로 저장돼 있어도 복원
+      GRADE_DEFS.forEach((d, i) => {
+        const found = o.grades.find((x) => x && String(x.id) === d.id) || o.grades[i] || null;
+        st.grades[i] = normalizeGrade(found, d);
+      });
+    } else {
+      // 구버전(v1: classes/rounds만 있음) → 1학년으로 이관, 2·3학년은 빈 구조
+      st.grades[0] = normalizeGrade(o, GRADE_DEFS[0]);
+      migratedLegacy = true;
+    }
     return st;
   }
 
   function load() {
     try {
       const raw = localStorage.getItem(LS_KEY);
-      if (raw) S = normalize(JSON.parse(raw));
+      if (raw) { S = normalize(JSON.parse(raw)); return; }
+      for (const k of LEGACY_KEYS) {
+        const old = localStorage.getItem(k);
+        if (!old) continue;
+        S = normalize(JSON.parse(old));
+        migratedLegacy = true;
+        try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { }
+        break;
+      }
     } catch (e) { console.warn('load failed', e); }
   }
 
@@ -793,31 +868,35 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   /* ══════════════════════════════════════════════════════════
      model helpers
   ══════════════════════════════════════════════════════════ */
-  const U = { tab: 'input', ci: 0, rid: null, vrid: null, sci: 'all', rm: 'stu', rc: 0, rs: null, rr: null };
+  const U = { tab: 'input', gi: 0, ci: 0, rid: null, vrid: null, sci: 'all', rm: 'stu', rc: 0, rs: null, rr: null };
+  const gmem = {};
 
-  const activeClass = () => S.classes[U.ci] || null;
-  const roundById = (id) => S.rounds.find((r) => r.id === id) || null;
+  const activeClass = () => G().classes[U.ci] || null;
+  const roundById = (id) => G().rounds.find((r) => r.id === id) || null;
   const rawScore = (s, rid) => (s && s.scores && s.scores[rid] != null ? s.scores[rid] : null);
 
-  function studentAvg(s) {
+  function studentAvg(s, g) {
+    const gg = g || G();
     let sum = 0, n = 0;
-    S.rounds.forEach((r) => {
+    gg.rounds.forEach((r) => {
       const raw = rawScore(s, r.id);
       if (raw != null) { sum += pct(raw, r.total); n++; }
     });
     return n ? sum / n : null;
   }
-  function classAvgAll(c) {
+  function classAvgAll(c, g) {
+    const gg = g || G();
     let sum = 0, n = 0;
-    c.students.forEach((s) => { const a = studentAvg(s); if (a != null) { sum += a; n++; } });
+    c.students.forEach((s) => { const a = studentAvg(s, gg); if (a != null) { sum += a; n++; } });
     return n ? sum / n : null;
   }
 
-  function computeRound(rid) {
-    const r = roundById(rid);
+  function computeRound(rid, g) {
+    const gg = g || G();
+    const r = roundIn(gg, rid);
     const total = r ? r.total : 100;
     const rows = [];
-    S.classes.forEach((c, ci) => {
+    gg.classes.forEach((c, ci) => {
       c.students.forEach((s) => {
         const raw = rawScore(s, rid);
         if (raw == null) return;
@@ -838,16 +917,17 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     });
     const avg = (a) => (a && a.length ? a.reduce((p, q) => p + q, 0) / a.length : null);
     const avgByClass = {};
-    S.classes.forEach((c) => { avgByClass[c.id] = avg(byClass[c.id]); });
+    gg.classes.forEach((c) => { avgByClass[c.id] = avg(byClass[c.id]); });
     return { rows, byStudent, avgAll: avg(rows.map((x) => x.v)), avgByClass, na: rows.length, total };
   }
 
-  function prevRoundOf(rid) {
-    const i = S.rounds.findIndex((r) => r.id === rid);
-    return i > 0 ? S.rounds[i - 1] : null;
+  function prevRoundOf(rid, g) {
+    const gg = g || G();
+    const i = gg.rounds.findIndex((r) => r.id === rid);
+    return i > 0 ? gg.rounds[i - 1] : null;
   }
-  function diffOf(s, rid, curV) {
-    const p = prevRoundOf(rid);
+  function diffOf(s, rid, curV, g) {
+    const p = prevRoundOf(rid, g);
     if (!p) return null;
     const raw = rawScore(s, p.id);
     if (raw == null) return null;
@@ -861,44 +941,92 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   }
 
   function ensure() {
-    if (U.ci < 0 || U.ci >= S.classes.length) U.ci = 0;
-    if (!S.rounds.find((r) => r.id === U.rid)) U.rid = S.rounds[0] ? S.rounds[0].id : null;
-    if (!S.rounds.find((r) => r.id === U.vrid)) U.vrid = U.rid;
-    if (U.sci !== 'all' && !S.classes[Number(U.sci)]) U.sci = 'all';
-    if (U.rc < 0 || U.rc >= S.classes.length) U.rc = 0;
-    const rc = S.classes[U.rc];
+    if (U.gi < 0 || U.gi >= S.grades.length) U.gi = 0;
+    if (U.ci < 0 || U.ci >= G().classes.length) U.ci = 0;
+    if (!G().rounds.find((r) => r.id === U.rid)) U.rid = G().rounds[0] ? G().rounds[0].id : null;
+    if (!G().rounds.find((r) => r.id === U.vrid)) U.vrid = U.rid;
+    if (U.sci !== 'all' && !G().classes[Number(U.sci)]) U.sci = 'all';
+    if (U.rc < 0 || U.rc >= G().classes.length) U.rc = 0;
+    const rc = G().classes[U.rc];
     if (rc && !rc.students.find((s) => s.id === U.rs)) U.rs = rc.students[0] ? rc.students[0].id : null;
     if (!rc) U.rs = null;
-    if (!S.rounds.find((r) => r.id === U.rr)) U.rr = S.rounds[0] ? S.rounds[0].id : null;
+    if (!G().rounds.find((r) => r.id === U.rr)) U.rr = G().rounds[0] ? G().rounds[0].id : null;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     학년 전환
+  ══════════════════════════════════════════════════════════ */
+  function saveSel() {
+    gmem[G().id] = { ci: U.ci, rid: U.rid, vrid: U.vrid, sci: U.sci, rc: U.rc, rs: U.rs, rr: U.rr };
+  }
+  function setGrade(gi, silent) {
+    const next = clamp(Number(gi) || 0, 0, S.grades.length - 1);
+    if (next === U.gi) return;
+    saveSel();
+    U.gi = next;
+    const m = gmem[G().id];
+    if (m) Object.assign(U, m);
+    else { U.ci = 0; U.rc = 0; U.rs = null; U.sci = 'all'; U.rid = G().rounds[0] ? G().rounds[0].id : null; U.vrid = U.rid; U.rr = U.rid; }
+    if (rec) stopVoice();
+    ensure();
+    render();
+    if (!silent) toast(G().name + '(으)로 전환했습니다.', 'ok');
   }
 
   /* ══════════════════════════════════════════════════════════
      hero
   ══════════════════════════════════════════════════════════ */
-  function renderHero() {
-    const totalStu = S.classes.reduce((p, c) => p + c.students.length, 0);
-    $('#hsStu').innerHTML = totalStu + '<small>명</small>';
-    $('#hsStuSub').textContent = '반 ' + S.classes.length + '개';
-    $('#hsRound').innerHTML = S.rounds.length + '<small>회차</small>';
-
-    let avg = null, lastWith = null;
-    for (let i = S.rounds.length - 1; i >= 0; i--) {
-      const d = computeRound(S.rounds[i].id);
-      if (d.na > 0) { avg = d.avgAll; lastWith = S.rounds[i]; break; }
+  function gradeSummary(g) {
+    let stu = 0;
+    g.classes.forEach((c) => { stu += c.students.length; });
+    let avg = null, lastWith = null, best = null;
+    for (let i = 0; i < g.rounds.length; i++) {
+      const d = computeRound(g.rounds[i].id, g);
+      if (!d.rows.length) continue;
+      avg = d.avgAll; lastWith = g.rounds[i];
+      d.rows.forEach((x) => { if (best == null || x.v > best) best = x.v; });
     }
-    $('#hsRoundSub').textContent = avg == null ? '평균 –' : '최근 평균 ' + fmt(avg) + '점';
+    return { g, stu, cls: g.classes.length, rounds: g.rounds.length, avg, lastWith, best };
+  }
+
+  function renderGradeBar() {
+    const host = $('#gradeBar');
+    if (!host) return;
+    host.innerHTML = S.grades.map((g, i) => {
+      const stu = g.classes.reduce((p, c) => p + c.students.length, 0);
+      return '<button class="gbtn ' + (i === U.gi ? 'on' : '') + '" type="button" role="tab" aria-selected="' + (i === U.gi) + '" data-act="selGrade" data-gi="' + i + '">' +
+        '<b>' + esc(g.name) + '</b>' +
+        '<span>' + g.classes.length + '반 · ' + stu + '명' + (g.rounds.length ? ' · ' + g.rounds.length + '회차' : '') + '</span></button>';
+    }).join('');
+  }
+
+  function renderHero() {
+    const sums = S.grades.map(gradeSummary);
+    const totalStu = sums.reduce((p, x) => p + x.stu, 0);
+    const totalCls = sums.reduce((p, x) => p + x.cls, 0);
+    const totalRounds = sums.reduce((p, x) => p + x.rounds, 0);
+    const cur = sums[U.gi] || sums[0];
+
+    $('#hsStu').innerHTML = totalStu + '<small>명</small>';
+    $('#hsStuSub').textContent = '반 ' + totalCls + '개 · 3개 학년 합산';
+    $('#hsRound').innerHTML = totalRounds + '<small>회차</small>';
+    $('#hsRoundSub').textContent = sums.map((x) => x.g.name + ' ' + x.rounds).join(' · ');
+    if ($('#hsAvg')) {
+      $('#hsAvg').innerHTML = fmt(cur.avg) + '<small>점</small>';
+      $('#hsAvgSub').textContent = cur.g.name + (cur.lastWith ? ' · ' + cur.lastWith.name + ' 기준' : ' · 기록 없음');
+    }
 
     const c = activeClass();
-    let line = '반·학생·회차를 만들고 맞은 개수만 입력하세요 — 점수·등수·성적표가 자동으로 만들어집니다';
-    if (c && totalStu) {
-      line = '「' + c.name + '」 ' + c.students.length + '명' +
-        (S.classes.length > 1 ? ' · 전체 ' + totalStu + '명' : '') +
-        (S.rounds.length ? ' · ' + S.rounds.length + '회차' : '') +
-        (avg != null ? ' · 최근 평균 ' + fmt(avg) + '점' : '');
-    } else if (totalStu) {
-      line = '전체 ' + totalStu + '명 · ' + S.classes.length + '반' + (S.rounds.length ? ' · ' + S.rounds.length + '회차' : '');
+    let line = '학년을 고르고 반·학생·회차를 만들면 점수·등수·성적표가 자동으로 만들어집니다';
+    if (cur.stu) {
+      line = cur.g.name + ' · ' + G().classes.length + '반 · ' + cur.stu + '명' +
+        (cur.rounds ? ' · ' + cur.rounds + '회차' : '') +
+        (cur.avg != null ? ' · 최근 평균 ' + fmt(cur.avg) + '점' : '');
+      if (c && c.students.length) line = '「' + c.name + '」 ' + c.students.length + '명 · ' + cur.g.name + ' 전체 ' + cur.stu + '명' +
+        (cur.rounds ? ' · ' + cur.rounds + '회차' : '') + (cur.avg != null ? ' · 최근 평균 ' + fmt(cur.avg) + '점' : '');
     }
     $('#heroSub').textContent = line;
+    renderGradeBar();
     paintSave();
     renderLockControl();
   }
@@ -915,13 +1043,13 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     const c = activeClass();
     $('#btnClassDel').disabled = !c;
     $('#btnNameVoice').disabled = !c;
-    $('#btnClearRound').disabled = !c || !S.rounds.length;
-    $('#btnQuickApply').disabled = !c || !S.rounds.length;
+    $('#btnClearRound').disabled = !c || !G().rounds.length;
+    $('#btnQuickApply').disabled = !c || !G().rounds.length;
   }
 
   function renderClassChips() {
     const host = $('#classChips');
-    let html = S.classes.map((c, i) => {
+    let html = G().classes.map((c, i) => {
       const avg = classAvgAll(c);
       const initial = (c.name.replace(/[0-9\s]/g, '').charAt(0) || c.name.charAt(0) || '반');
       return '<button class="chip ' + (i === U.ci ? 'on' : '') + '" type="button" data-act="selClass" data-ci="' + i + '" aria-pressed="' + (i === U.ci) + '">' +
@@ -935,14 +1063,14 @@ td.tv.lo{color:#B91C1C;font-weight:800}
 
   function renderRoundChips() {
     const host = $('#roundChips');
-    if (!S.rounds.length) {
+    if (!G().rounds.length) {
       host.innerHTML = '<div class="rempty">회차가 없습니다 — <b>＋ 회차 추가</b>로 단원과 전체 문항수를 정하세요.</div>';
-      $('#roundSub').textContent = '회차를 추가하고 전체 문항수를 정하세요';
+      $('#roundSub').textContent = G().name + '에 회차가 없습니다 — 회차를 추가하고 전체 문항수를 정하세요';
       return;
     }
     const d = computeRound(U.rid);
-    $('#roundSub').textContent = '선택한 회차: ' + (roundById(U.rid) ? roundById(U.rid).name : '–') + ' · 총 ' + S.rounds.length + '회차 · 회차를 누르면 입력 열이 바뀝니다';
-    host.innerHTML = S.rounds.map((r) => {
+    $('#roundSub').textContent = G().name + ' · 선택한 회차: ' + (roundById(U.rid) ? roundById(U.rid).name : '–') + ' · 총 ' + G().rounds.length + '회차 · 회차를 누르면 입력 열이 바뀝니다';
+    host.innerHTML = G().rounds.map((r) => {
       const st = computeRound(r.id);
       return '<button class="rchip ' + (r.id === U.rid ? 'on' : '') + (st.na ? '' : ' empty') + '" type="button" data-act="selRound" data-rid="' + esc(r.id) + '" aria-pressed="' + (r.id === U.rid) + '" title="' + esc(r.name) + '">' +
         '<b>' + esc(r.name) + '</b>' +
@@ -955,20 +1083,20 @@ td.tv.lo{color:#B91C1C;font-weight:800}
 
   function renderVoiceRoundSelect() {
     const sel = $('#voiceRound');
-    if (!S.rounds.length) {
+    if (!G().rounds.length) {
       sel.innerHTML = '<option value="">회차 없음</option>';
       sel.disabled = true;
       return;
     }
     sel.disabled = false;
-    sel.innerHTML = S.rounds.map((r) => '<option value="' + esc(r.id) + '"' + (r.id === U.vrid ? ' selected' : '') + '>' + esc(r.name) + ' · ' + r.total + '문항</option>').join('');
+    sel.innerHTML = G().rounds.map((r) => '<option value="' + esc(r.id) + '"' + (r.id === U.vrid ? ' selected' : '') + '>' + esc(r.name) + ' · ' + r.total + '문항</option>').join('');
   }
 
   function renderStudentHeader() {
     const c = activeClass();
     const t = $('#stuTitle');
-    if (c) t.textContent = '학생 명단 · 「' + c.name + '」 (' + c.students.length + '명)';
-    else t.textContent = '학생 명단';
+    if (c) t.textContent = G().name + ' 학생 명단 · 「' + c.name + '」 (' + c.students.length + '명)';
+    else t.textContent = G().name + ' 학생 명단';
   }
 
   function renderScoreTable() {
@@ -978,11 +1106,11 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     $('#scoreScroll').style.display = '';
 
     if (!c) {
-      tbl.innerHTML = '<tbody><tr><td><div class="empty"><span class="big">＋</span>반을 먼저 추가하세요.<br>오른쪽 위 <b>＋ 반 추가</b> 또는 <b>예시 데이터 넣기</b>로 시작할 수 있습니다.</div></td></tr></tbody>';
+      tbl.innerHTML = '<tbody><tr><td><div class="empty"><span class="big">＋</span>' + esc(G().name) + '에 반이 없습니다.<br>오른쪽 위 <b>＋ 반 추가</b> 또는 <b>예시 데이터 넣기</b>로 시작할 수 있습니다.</div></td></tr></tbody>';
       hint.innerHTML = '데이터는 이 브라우저에 자동 저장됩니다.';
       return;
     }
-    if (!S.rounds.length) {
+    if (!G().rounds.length) {
       tbl.innerHTML = '<tbody><tr><td><div class="empty"><span class="big">🗂️</span>회차(단원)가 없습니다.<br><b>＋ 회차 추가</b>에서 단원 이름과 전체 문항수를 먼저 정하세요.</div></td></tr></tbody>';
       hint.innerHTML = '점수 = 맞은 개수 ÷ 문항수 × 100';
       return;
@@ -994,14 +1122,14 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     }
 
     const head = '<thead><tr><th class="name">이름</th>' +
-      S.rounds.map((r) => '<th class="' + (r.id === U.rid ? 'act' : '') + '"><div>' + esc(r.name) + '</div>' +
+      G().rounds.map((r) => '<th class="' + (r.id === U.rid ? 'act' : '') + '"><div>' + esc(r.name) + '</div>' +
         '<div style="font-size:9.5px;font-weight:700;color:#94A3B8;margin-top:1px">총 ' + r.total + '문항</div></th>').join('') +
       '<th style="min-width:62px">평균</th><th style="min-width:52px"></th></tr></thead>';
 
     const body = '<tbody>' + c.students.map((s, idx) => {
       const avg = studentAvg(s);
       return '<tr><td class="name"><span class="rownum">' + (idx + 1) + '</span>' + esc(s.name) + '</td>' +
-        S.rounds.map((r) => {
+        G().rounds.map((r) => {
           const raw = rawScore(s, r.id);
           const p = raw == null ? null : pct(raw, r.total);
           return '<td class="' + (r.id === U.rid ? 'act' : '') + '">' +
@@ -1102,44 +1230,81 @@ td.tv.lo{color:#B91C1C;font-weight:800}
 
   /* ── demo ── */
   function demoData() {
-    const R = [
-      { id: uid(), name: '1단원', total: 20 },
-      { id: uid(), name: '2단원', total: 25 },
-      { id: uid(), name: '3단원', total: 20 }
-    ];
-    const rows = [
-      ['1반', '김민준', [18, 23, 19]],
-      ['1반', '이서연', [16, 20, 18]],
-      ['1반', '박지호', [20, 24, 19]],
-      ['1반', '최하윤', [14, 17, 16]],
-      ['1반', '정도현', [17, 20, 17]],
-      ['2반', '강서준', [15, 21, 18]],
-      ['2반', '윤지우', [19, 22, 20]],
-      ['2반', '임예린', [12, 16, 14]],
-      ['2반', '한시우', [18, 19, 17]],
-      ['2반', '오지안', [16, 18, null]]
-    ];
-    const classes = [];
-    const byName = {};
-    rows.forEach(([cn, nm]) => {
-      let cls = classes.find((c) => c.name === cn);
-      if (!cls) { cls = { id: uid(), name: cn, students: [] }; classes.push(cls); }
-      const s = { id: uid(), name: nm, scores: {} };
-      cls.students.push(s); byName[nm] = s;
-    });
-    rows.forEach(([, nm, sc]) => {
-      sc.forEach((v, i) => { if (v != null) byName[nm].scores[R[i].id] = v; });
-    });
-    S = {
-      classes, rounds: R, comments: {
-        [byName['김민준'].id]: '단원 이해가 탄탄하고 계산 실수가 거의 없습니다. 서술형 문항까지 정확도를 높여 봅시다.',
-        [byName['오지안'].id]: '2단원까지 안정적입니다. 3단원은 다음 시간에 보충 평가로 확인합시다.'
-      }, classComments: {}
+    const make = (gi, specs, rows, cmts) => {
+      const rounds = specs.map(([name, total]) => ({ id: uid(), name, total }));
+      const classes = [];
+      const st = {};
+      rows.forEach(([cn, nm]) => {
+        let cls = classes.find((c) => c.name === cn);
+        if (!cls) { cls = { id: uid(), name: cn, students: [] }; classes.push(cls); }
+        const s = { id: uid(), name: nm, scores: {} };
+        cls.students.push(s); st[nm] = s;
+      });
+      rows.forEach(([, nm, sc]) => {
+        sc.forEach((v, i) => { if (v != null && rounds[i]) st[nm].scores[rounds[i].id] = v; });
+      });
+      const comments = {};
+      Object.keys(cmts || {}).forEach((nm) => { if (st[nm]) comments[st[nm].id] = cmts[nm]; });
+      return { id: GRADE_DEFS[gi].id, name: GRADE_DEFS[gi].name, classes, rounds, comments, classComments: {} };
     };
-    U.ci = 0; U.rid = R[0].id; U.vrid = R[0].id; U.rc = 0; U.rs = classes[0].students[0].id; U.rr = R[0].id;
+
+    const g1 = make(0,
+      [['1단원', 20], ['2단원', 25], ['3단원', 20]],
+      [
+        ['1반', '김민준', [18, 23, 19]],
+        ['1반', '이서연', [16, 20, 18]],
+        ['1반', '박지호', [20, 24, 19]],
+        ['1반', '최하윤', [14, 17, 16]],
+        ['1반', '정도현', [17, 20, 17]],
+        ['2반', '강서준', [15, 21, 18]],
+        ['2반', '윤지우', [19, 22, 20]],
+        ['2반', '임예린', [12, 16, 14]],
+        ['2반', '한시우', [18, 19, 17]],
+        ['2반', '오지안', [16, 18, null]]
+      ],
+      {
+        '김민준': '단원 이해가 탄탄하고 계산 실수가 거의 없습니다. 서술형 문항까지 정확도를 높여 봅시다.',
+        '오지안': '2단원까지 안정적입니다. 3단원은 다음 시간에 보충 평가로 확인합시다.'
+      });
+
+    const g2 = make(1,
+      [['1단원', 20], ['2단원', 20], ['3단원', 25]],
+      [
+        ['1반', '서지훈', [17, 18, 22]],
+        ['1반', '김나연', [20, 19, 24]],
+        ['1반', '이도윤', [14, 15, 18]],
+        ['1반', '박서아', [12, 17, 20]],
+        ['2반', '정하람', [19, 20, 23]],
+        ['2반', '최유진', [16, 14, 19]],
+        ['2반', '강태오', [18, 16, 21]],
+        ['2반', '윤채원', [13, 12, 16]]
+      ],
+      {
+        '김나연': '계산 정확도가 높고 응용 문항에서도 안정적입니다. 오답 노트로 심화 문항을 정리해 봅시다.',
+        '윤채원': '기본 개념은 잡혔습니다. 3단원 서술형에서 점수를 더 올릴 수 있습니다.'
+      });
+
+    const g3 = make(2,
+      [['1단원', 20], ['2단원', 20]],
+      [
+        ['1반', '김도현', [19, 18]],
+        ['1반', '이수민', [17, 20]],
+        ['1반', '박준서', [15, 14]],
+        ['1반', '최가은', [11, 13]]
+      ],
+      {
+        '이수민': '2단원 만점입니다. 실전 모의고사 시간 배분까지 함께 점검합시다.'
+      });
+
+    g1.classComments[g1.classes[0].id + '|' + g1.rounds[0].id] = '첫 단원부터 고르게 출발했습니다. 오답은 다음 시간에 함께 정리합니다.';
+
+    S = { v: 2, grades: [g1, g2, g3] };
+    Object.keys(gmem).forEach((k) => { delete gmem[k]; });
+    U.gi = 0; U.tab = 'input';
+    U.ci = 0; U.rid = g1.rounds[0].id; U.vrid = U.rid; U.rc = 0; U.rs = g1.classes[0].students[0].id; U.rr = U.rid;
     U.sci = 'all';
     save(); render();
-    toast('예시 데이터(2반 · 10명 · 3회차)를 넣었습니다.', 'ok');
+    toast('예시 데이터를 넣었습니다 — 1학년 2반·10명·3회차, 2학년 2반·8명·3회차, 3학년 1반·4명·2회차', 'ok');
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -1188,17 +1353,17 @@ td.tv.lo{color:#B91C1C;font-weight:800}
 
   function openClassAdd() {
     openForm({
-      title: '반 추가', sub: '예: 1반, 중2 심화반, 고1 A',
+      title: G().name + ' 반 추가', sub: G().name + '에만 추가됩니다 · 예: 1반, 심화반, A반',
       fields: [{ id: 'name', label: '반 이름', placeholder: '1반', maxlength: 24 }],
       okText: '반 추가',
       onOk: (v) => {
         const name = v.name.trim();
         if (!name) return '반 이름을 입력하세요.';
-        if (S.classes.some((c) => c.name === name)) return '같은 이름의 반이 이미 있습니다.';
-        S.classes.push({ id: uid(), name, students: [] });
-        U.ci = S.classes.length - 1; U.rs = null;
+        if (G().classes.some((c) => c.name === name)) return '같은 이름의 반이 이미 있습니다.';
+        G().classes.push({ id: uid(), name, students: [] });
+        U.ci = G().classes.length - 1; U.rs = null;
         save(); render();
-        toast('「' + name + '」 반을 추가했습니다.', 'ok');
+        toast(G().name + '에 「' + name + '」 반을 추가했습니다.', 'ok');
         return null;
       }
     });
@@ -1206,22 +1371,22 @@ td.tv.lo{color:#B91C1C;font-weight:800}
 
   function openRoundAdd() {
     openForm({
-      title: '회차(단원) 추가', sub: '단원 이름과 전체 문항수를 정하면 점수 입력 칸이 생깁니다.',
+      title: G().name + ' 회차(단원) 추가', sub: G().name + ' 단원 이름과 전체 문항수를 정하면 점수 입력 칸이 생깁니다.',
       fields: [
-        { id: 'name', label: '단원 · 회차 이름', placeholder: (S.rounds.length ? (S.rounds.length + 1) + '단원' : '1단원'), maxlength: 30 },
+        { id: 'name', label: '단원 · 회차 이름', placeholder: (G().rounds.length ? (G().rounds.length + 1) + '단원' : '1단원'), maxlength: 30 },
         { id: 'total', label: '전체 문항수', type: 'text', inputmode: 'numeric', value: 20, placeholder: '20' }
       ],
       okText: '회차 추가',
       onOk: (v) => {
-        const name = v.name.trim() || ((S.rounds.length + 1) + '회차');
+        const name = v.name.trim() || ((G().rounds.length + 1) + '회차');
         const total = Math.floor(Number(v.total));
         if (!(total > 0 && total <= 999)) return '전체 문항수는 1~999 사이 숫자로 입력하세요.';
-        if (S.rounds.some((r) => r.name === name)) return '같은 이름의 회차가 이미 있습니다.';
+        if (G().rounds.some((r) => r.name === name)) return '같은 이름의 회차가 이미 있습니다.';
         const r = { id: uid(), name, total };
-        S.rounds.push(r);
+        G().rounds.push(r);
         U.rid = r.id; U.vrid = r.id;
         save(); render();
-        toast('「' + name + '」 · ' + total + '문항 회차를 추가했습니다.', 'ok');
+        toast(G().name + ' 「' + name + '」 · ' + total + '문항 회차를 추가했습니다.', 'ok');
         return null;
       }
     });
@@ -1230,7 +1395,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   function openRoundEdit(rid) {
     const r = roundById(rid); if (!r) return;
     openForm({
-      title: '회차 수정', sub: '이름과 전체 문항수를 바꿀 수 있습니다. 입력된 점수는 그대로 유지됩니다.',
+      title: G().name + ' 회차 수정', sub: '이름과 전체 문항수를 바꿀 수 있습니다. 입력된 점수는 그대로 유지됩니다.',
       fields: [
         { id: 'name', label: '단원 · 회차 이름', value: r.name, maxlength: 30 },
         { id: 'total', label: '전체 문항수', type: 'text', inputmode: 'numeric', value: r.total }
@@ -1243,7 +1408,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
         const total = Math.floor(Number(v.total));
         if (!(total > 0 && total <= 999)) return '전체 문항수는 1~999 사이 숫자로 입력하세요.';
         let over = null;
-        S.classes.forEach((c) => c.students.forEach((s) => {
+        G().classes.forEach((c) => c.students.forEach((s) => {
           const raw = rawScore(s, r.id);
           if (raw != null && raw > total && !over) over = s.name + ' ' + raw + '개';
         }));
@@ -1254,11 +1419,11 @@ td.tv.lo{color:#B91C1C;font-weight:800}
         return null;
       },
       onDel: () => {
-        S.rounds = S.rounds.filter((x) => x.id !== r.id);
-        S.classes.forEach((c) => c.students.forEach((s) => { delete s.scores[r.id]; }));
-        if (U.rid === r.id) U.rid = S.rounds[0] ? S.rounds[0].id : null;
+        G().rounds = G().rounds.filter((x) => x.id !== r.id);
+        G().classes.forEach((c) => c.students.forEach((s) => { delete s.scores[r.id]; }));
+        if (U.rid === r.id) U.rid = G().rounds[0] ? G().rounds[0].id : null;
         if (U.vrid === r.id) U.vrid = U.rid;
-        if (U.rr === r.id) U.rr = S.rounds[0] ? S.rounds[0].id : null;
+        if (U.rr === r.id) U.rr = G().rounds[0] ? G().rounds[0].id : null;
         save(); render();
         toast('회차와 입력된 점수를 삭제했습니다.', 'ok');
         return null;
@@ -1268,11 +1433,11 @@ td.tv.lo{color:#B91C1C;font-weight:800}
 
   function openRoundManage() {
     const root = $('#modalRoot');
-    if (!S.rounds.length) { toast('회차가 없습니다.', 'err'); return; }
+    if (!G().rounds.length) { toast('회차가 없습니다.', 'err'); return; }
     root.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-label="회차 관리"><div class="modal-card">' +
-      '<h3>회차 관리</h3><div class="modal-sub">수정하거나 삭제할 회차를 고르세요.</div>' +
+      '<h3>' + esc(G().name) + ' 회차 관리</h3><div class="modal-sub">수정하거나 삭제할 회차를 고르세요.</div>' +
       '<div class="roundbar" style="padding-top:0;flex-direction:column;gap:6px;overflow:visible">' +
-      S.rounds.map((r) => {
+      G().rounds.map((r) => {
         const st = computeRound(r.id);
         return '<div class="row" style="justify-content:space-between;border:1px solid #E2E8F0;border-radius:11px;padding:8px 10px">' +
           '<div style="min-width:0"><b style="font-size:12.5px">' + esc(r.name) + '</b>' +
@@ -1397,7 +1562,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   let pinCooldownUntil = 0;
 
   function scrubAppDom() {
-    $$('#classChips,#roundChips,#scoreTable,#stKpis,#stTable,#stTrend,#repPreview,#repCtl,#repMeta,#vbTranscript,#vbResults,#stage,#printArea').forEach((el) => { el.innerHTML = ''; });
+    $$('#gradeBar,#classChips,#roundChips,#scoreTable,#stKpis,#stTable,#stTrend,#stCompare,#repPreview,#repCtl,#repMeta,#vbTranscript,#vbResults,#stage,#printArea').forEach((el) => { el.innerHTML = ''; });
     $$('#stuInput,#quickText,#repComment,#fileRestore').forEach((el) => { try { el.value = ''; } catch (e) { } });
   }
 
@@ -1785,7 +1950,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   function startVoice(mode) {
     if (rec) { stopVoice(); return; }
     if (!SR) return;
-    if (mode === 'score' && (!activeClass() || !S.rounds.length)) { toast('반과 회차를 먼저 준비하세요.', 'err'); return; }
+    if (mode === 'score' && (!activeClass() || !G().rounds.length)) { toast('반과 회차를 먼저 준비하세요.', 'err'); return; }
     if (mode === 'names' && !activeClass()) { toast('반을 먼저 추가하세요.', 'err'); return; }
 
     voiceMode = mode;
@@ -1881,33 +2046,34 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   function renderStats() {
     const selR = $('#stRound'), selC = $('#stClass');
     const kpis = $('#stKpis'), tbl = $('#stTable'), trend = $('#stTrend');
+    renderGradeCompare();
 
-    if (!S.rounds.length || !S.classes.length) {
+    if (!G().rounds.length || !G().classes.length) {
       selR.innerHTML = '<option>–</option>'; selC.innerHTML = '<option>–</option>';
       kpis.innerHTML = '';
-      tbl.innerHTML = '<tbody><tr><td><div class="empty"><span class="big">📊</span>먼저 ① 점수·음성 입력 탭에서 반·학생·회차를 등록하세요.</div></td></tr></tbody>';
+      tbl.innerHTML = '<tbody><tr><td><div class="empty"><span class="big">📊</span>' + esc(G().name) + '에 회차·반이 없습니다.<br>학년을 바꾸거나 ① 점수·음성 입력 탭에서 등록하세요.</div></td></tr></tbody>';
       trend.innerHTML = '';
       return;
     }
-    selR.innerHTML = S.rounds.map((r) => '<option value="' + esc(r.id) + '"' + (r.id === U.rid ? ' selected' : '') + '>' + esc(r.name) + ' · ' + r.total + '문항</option>').join('');
-    selC.innerHTML = '<option value="all">전체 반</option>' + S.classes.map((c, i) => '<option value="' + i + '"' + (String(i) === String(U.sci) ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+    selR.innerHTML = G().rounds.map((r) => '<option value="' + esc(r.id) + '"' + (r.id === U.rid ? ' selected' : '') + '>' + esc(r.name) + ' · ' + r.total + '문항</option>').join('');
+    selC.innerHTML = '<option value="all">학년 전체</option>' + G().classes.map((c, i) => '<option value="' + i + '"' + (String(i) === String(U.sci) ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
 
     const r = roundById(U.rid);
     const d = computeRound(U.rid);
     const filtered = U.sci === 'all' ? d.rows.slice() : d.rows.filter((x) => String(x.ci) === String(U.sci));
     const fAvg = filtered.length ? filtered.reduce((p, x) => p + x.v, 0) / filtered.length : null;
     const enrolled = U.sci === 'all'
-      ? S.classes.reduce((p, c) => p + c.students.length, 0)
-      : S.classes[Number(U.sci)].students.length;
+      ? G().classes.reduce((p, c) => p + c.students.length, 0)
+      : G().classes[Number(U.sci)].students.length;
 
     const best = filtered.length ? Math.max.apply(null, filtered.map((x) => x.v)) : null;
-    let k = '<div class="kpi blue"><div class="k">' + (U.sci === 'all' ? '전체 평균' : esc(S.classes[Number(U.sci)].name) + ' 평균') + '</div>' +
-      '<div class="v">' + fmt(fAvg) + '<small>점</small></div><div class="s">' + esc(r ? r.name : '–') + ' 기준</div></div>' +
+    let k = '<div class="kpi blue"><div class="k">' + (U.sci === 'all' ? esc(G().name) + ' 평균' : esc(G().classes[Number(U.sci)].name) + ' 평균') + '</div>' +
+      '<div class="v">' + fmt(fAvg) + '<small>점</small></div><div class="s">' + esc(r ? r.name : '–') + ' 기준 · ' + (U.sci === 'all' ? '학년 전체' : esc(G().name) + ' 중 ' + esc(G().classes[Number(U.sci)].name)) + '</div></div>' +
       '<div class="kpi"><div class="k">응시 인원</div><div class="v">' + filtered.length + '<small>/ ' + enrolled + '명</small></div>' +
       '<div class="s">응시율 ' + (enrolled ? Math.round(filtered.length / enrolled * 100) : 0) + '%</div></div>' +
       '<div class="kpi"><div class="k">최고 점수</div><div class="v">' + fmt(best) + '<small>점</small></div>' +
       '<div class="s">' + (best != null && best === 100 ? '만점 🎉' : '1등 기록') + '</div></div>';
-    S.classes.forEach((c, i) => {
+    G().classes.forEach((c, i) => {
       const a = d.avgByClass[c.id];
       const cnt = c.students.filter((s) => rawScore(s, U.rid) != null).length;
       k += '<div class="kpi' + (String(i) === String(U.sci) ? ' blue' : '') + '"><div class="k">' + esc(c.name) + ' 평균</div>' +
@@ -1919,7 +2085,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     if (!sorted.length) {
       tbl.innerHTML = '<tbody><tr><td><div class="empty"><span class="big">✏️</span>이 회차에 입력된 점수가 없습니다.<br>① 입력 탭에서 점수를 먼저 입력하세요.</div></td></tr></tbody>';
     } else {
-      tbl.innerHTML = '<colgroup><col style="width:10%"><col style="width:12%"><col style="width:22%"><col style="width:24%"><col style="width:13%"><col style="width:19%"></colgroup><thead><tr><th style="width:74px">전체 등수</th><th style="width:64px">반</th><th class="name">이름</th><th>점수</th><th style="width:88px">반 등수</th><th style="width:98px">직전 대비</th></tr></thead><tbody>' +
+      tbl.innerHTML = '<colgroup><col style="width:10%"><col style="width:12%"><col style="width:22%"><col style="width:24%"><col style="width:13%"><col style="width:19%"></colgroup><thead><tr><th style="width:74px">학년 등수</th><th style="width:64px">반</th><th class="name">이름</th><th>점수</th><th style="width:88px">반 등수</th><th style="width:98px">직전 대비</th></tr></thead><tbody>' +
         sorted.map((x) => {
           const m = d.byStudent[x.s.id];
           const diff = diffOf(x.s, U.rid, x.v);
@@ -1928,7 +2094,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
           const badge = (m.rankAll === 2 || m.rankAll === 3) ? '<span class="rb">TOP 3</span>' : '';
           return '<tr class="' + (m.rankAll === 1 ? 'top1' : m.rankAll <= 3 ? 'top3row' : '') + '">' +
             '<td class="rank"><span class="medal ' + medal + '">' + m.rankAll + '</span>' + crown + '</td>' +
-            '<td>' + esc(S.classes[x.ci].name) + '</td>' +
+            '<td>' + esc(G().classes[x.ci].name) + '</td>' +
             '<td class="name">' + esc(x.s.name) + badge + '</td>' +
             '<td class="scorecell">' + fmt(x.v) + '<small>(' + m.correct + '/' + d.total + ')</small></td>' +
             '<td>' + m.rankClass + ' <span class="muted" style="font-size:10px">/ ' + m.nc + '</span></td>' +
@@ -1938,39 +2104,60 @@ td.tv.lo{color:#B91C1C;font-weight:800}
 
     // trend
     const head = '<thead><tr><th class="name" style="min-width:82px">구분</th>' +
-      S.rounds.map((rr) => '<th' + (rr.id === U.rid ? ' class="act"' : '') + '>' + esc(rr.name) + '</th>').join('') +
+      G().rounds.map((rr) => '<th' + (rr.id === U.rid ? ' class="act"' : '') + '>' + esc(rr.name) + '</th>').join('') +
       '<th style="min-width:74px">첫→최근</th></tr></thead>';
     const rowHTML = (label, vals) => {
       const cells = vals.map((v, i) => {
         const cls = v == null ? '' : (v >= 85 ? 'hi' : v < 60 ? 'lo' : '');
-        return '<td class="' + (S.rounds[i].id === U.rid ? 'act ' : '') + 'tv ' + cls + '">' + fmt(v) + '</td>';
+        return '<td class="' + (G().rounds[i].id === U.rid ? 'act ' : '') + 'tv ' + cls + '">' + fmt(v) + '</td>';
       }).join('');
       const valid = vals.filter((v) => v != null);
       const delta = valid.length ? vals[vals.length - 1] != null && vals[0] != null ? vals[vals.length - 1] - vals[0] : null : null;
       return '<tr><td class="name">' + esc(label) + '</td>' + cells + '<td>' + (delta == null ? '<span class="diff same">–</span>' : diffHTML(Math.round(delta * 10) / 10)) + '</td></tr>';
     };
-    const allVals = S.rounds.map((rr) => computeRound(rr.id).avgAll);
-    let tbody = '<tbody>' + rowHTML('전체', allVals);
-    S.classes.forEach((c) => {
-      tbody += rowHTML(c.name, S.rounds.map((rr) => computeRound(rr.id).avgByClass[c.id]));
+    const allVals = G().rounds.map((rr) => computeRound(rr.id).avgAll);
+    let tbody = '<tbody>' + rowHTML(G().name + ' 전체', allVals);
+    G().classes.forEach((c) => {
+      tbody += rowHTML(c.name, G().rounds.map((rr) => computeRound(rr.id).avgByClass[c.id]));
     });
     tbody += '</tbody>';
     trend.innerHTML = head + tbody;
+  }
+
+  /* ── 학년별 종합 현황 비교 ── */
+  function renderGradeCompare() {
+    const host = $('#stCompare');
+    if (!host) return;
+    const sums = S.grades.map(gradeSummary);
+    const maxAvg = Math.max.apply(null, sums.map((x) => x.avg || 0).concat([1]));
+    let html = '<thead><tr><th class="name" style="min-width:74px">학년</th><th>반</th><th>학생</th><th>등록 회차</th><th>최근 평균</th><th style="min-width:104px">평균 비교</th><th>최고 점수</th></tr></thead><tbody>';
+    sums.forEach((x, i) => {
+      html += '<tr data-act="selGrade" data-gi="' + i + '" style="cursor:pointer" class="' + (i === U.gi ? 'curgrade' : '') + '">' +
+        '<td class="name">' + esc(x.g.name) + (i === U.gi ? '<span class="rb">선택</span>' : '') + '</td>' +
+        '<td>' + x.cls + '</td><td>' + x.stu + '명</td><td>' + x.rounds + '</td>' +
+        '<td class="scorecell">' + fmt(x.avg) + '</td>' +
+        '<td><span class="gbar"><i style="width:' + Math.round((x.avg || 0) / maxAvg * 100) + '%"></i></span></td>' +
+        '<td class="scorecell">' + fmt(x.best) + '</td></tr>';
+    });
+    html += '</tbody><tfoot><tr><td class="name">전체</td><td>' + sums.reduce((p, x) => p + x.cls, 0) + '</td>' +
+      '<td>' + sums.reduce((p, x) => p + x.stu, 0) + '명</td><td>' + sums.reduce((p, x) => p + x.rounds, 0) + '</td>' +
+      '<td class="num">–</td><td class="num">–</td><td class="num">–</td></tr></tfoot>';
+    host.innerHTML = html;
   }
 
   /* ══════════════════════════════════════════════════════════
      ③ report view
   ══════════════════════════════════════════════════════════ */
   function currentStudent() {
-    const c = S.classes[U.rc];
+    const c = G().classes[U.rc];
     return c ? (c.students.find((s) => s.id === U.rs) || null) : null;
   }
 
   function barH(v) { return Math.max(3, Math.round((v / 100) * 104)); }
 
   function personalSheet(ci, s) {
-    const c = S.classes[ci];
-    const rowsAll = S.rounds.map((r) => {
+    const c = G().classes[ci];
+    const rowsAll = G().rounds.map((r) => {
       const d = computeRound(r.id);
       return { r, d, m: d.byStudent[s.id] || null };
     });
@@ -1979,7 +2166,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     const best = taken.length ? Math.max.apply(null, taken.map((x) => x.m.v)) : null;
     const last = taken.length ? taken[taken.length - 1] : null;
     const topPct = last ? Math.max(1, Math.round(last.m.rankAll / last.m.na * 100)) : null;
-    const comment = (S.comments[s.id] || '').trim();
+    const comment = (G().comments[s.id] || '').trim();
 
     const tableRows = rowsAll.map((x) => {
       if (!x.m) return '<tr><td class="nm">' + esc(x.r.name) + '</td><td class="num">–</td><td class="big">미응시</td>' +
@@ -2021,32 +2208,33 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       '<div class="sh-band"><div>' +
       '<div class="kick">Grade Report · Unit Assessment</div>' +
       '<h1>개인 성적표</h1>' +
-      '<div class="bandsub">' + esc(c.name) + ' · ' + esc(s.name) + ' · ' + esc(S.rounds.length + '개 단원 평가') + '</div>' +
+      '<div class="bandsub">' + esc(G().name) + ' · ' + esc(c.name) + ' · ' + esc(s.name) + ' · ' + esc(G().rounds.length + '개 단원 평가') + '</div>' +
       '</div><div class="sh-seal"><b>성적</b>REPORT</div></div>' +
 
       '<div class="sh-meta">' +
+      '<span>학년<b>' + esc(G().name) + '</b></span>' +
       '<span>반<b>' + esc(c.name) + '</b></span>' +
       '<span>이름<b>' + esc(s.name) + '</b></span>' +
-      '<span>응시 회차<b>' + taken.length + ' / ' + S.rounds.length + '</b></span>' +
+      '<span>응시 회차<b>' + taken.length + ' / ' + G().rounds.length + '</b></span>' +
       '<span>출력일<b>' + todayStr() + '</b></span>' +
       '</div>' +
 
       '<div class="sh-kpis">' +
-      '<div class="sh-kpi hl"><div class="k">본인 평균</div><div class="v">' + fmt(avg) + '<small>점</small></div><div class="s">전체 ' + S.rounds.length + '회차 중 ' + taken.length + '회 응시</div></div>' +
-      '<div class="sh-kpi"><div class="k">응시 회차</div><div class="v">' + taken.length + '<small>회</small></div><div class="s">미응시 ' + (S.rounds.length - taken.length) + '회</div></div>' +
+      '<div class="sh-kpi hl"><div class="k">본인 평균</div><div class="v">' + fmt(avg) + '<small>점</small></div><div class="s">전체 ' + G().rounds.length + '회차 중 ' + taken.length + '회 응시</div></div>' +
+      '<div class="sh-kpi"><div class="k">응시 회차</div><div class="v">' + taken.length + '<small>회</small></div><div class="s">미응시 ' + (G().rounds.length - taken.length) + '회</div></div>' +
       '<div class="sh-kpi"><div class="k">최고 점수</div><div class="v">' + fmt(best) + '<small>점</small></div><div class="s">' + (best != null && best === 100 ? '만점 달성' : '개인 최고 기록') + '</div></div>' +
       '<div class="sh-kpi"><div class="k">최근 등수</div><div class="v">' + (last ? last.m.rankClass : '–') + '<small>' + (last ? '/ ' + last.m.nc + '명' : '') + '</small></div>' +
-      '<div class="s">' + (last ? esc(last.r.name) + ' · 전체 ' + last.m.rankAll + '/' + last.m.na + ' · 상위 ' + topPct + '%' : '기록 없음') + '</div></div>' +
+      '<div class="s">' + (last ? esc(last.r.name) + ' · 학년 ' + last.m.rankAll + '/' + last.m.na + ' · 상위 ' + topPct + '%' : '기록 없음') + '</div></div>' +
       '</div>' +
 
       '<div class="sh-h"><h3>회차별 성적</h3><span>점수 = 맞은 개수 ÷ 문항수 × 100</span></div>' +
       '<table class="sht"><thead><tr><th style="width:20%">회차(단원)</th><th style="width:14%">맞은 개수</th><th style="width:11%">점수</th>' +
-      '<th style="width:14%">반 평균</th><th style="width:14%">전체 평균</th><th style="width:13%">반 등수</th><th style="width:14%">전체 등수</th></tr></thead>' +
+      '<th style="width:13%">반 평균</th><th style="width:14%">학년 평균</th><th style="width:12%">반 등수</th><th style="width:14%">학년 등수</th></tr></thead>' +
       '<tbody>' + tableRows + '</tbody>' +
       '<tfoot><tr><td class="nm">본인 평균</td><td colspan="6" style="text-align:right;padding-right:10px">' + fmt(avg) + '점 · ' + taken.length + '회 응시 기준</td></tr></tfoot></table>' +
 
       '<div class="sh-h"><h3>회차별 점수 비교</h3><span>0 ~ 100점</span></div>' +
-      '<div class="sh-legend"><span><b style="background:#2563EB"></b>본인</span><span><b style="background:#F59E0B"></b>반 평균</span><span><b style="background:#94A3B8"></b>전체 평균</span></div>' +
+      '<div class="sh-legend"><span><b style="background:#2563EB"></b>본인</span><span><b style="background:#F59E0B"></b>반 평균</span><span><b style="background:#94A3B8"></b>학년 평균</span></div>' +
       '<div class="sh-bars">' + barGroups + '</div>' +
       '<div class="sh-labels">' + labels + '</div>' +
 
@@ -2061,7 +2249,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   }
 
   function classSheet(ci, rid) {
-    const c = S.classes[ci];
+    const c = G().classes[ci];
     const r = roundById(rid);
     const d = computeRound(rid);
     const list = c.students.map((s) => ({ s, m: d.byStudent[s.id] || null }))
@@ -2071,7 +2259,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     const best = taken.length ? Math.max.apply(null, taken.map((x) => x.m.v)) : null;
     const allAvg = d.avgAll;
     const gap = (avg != null && allAvg != null) ? Math.round((avg - allAvg) * 10) / 10 : null;
-    const comment = (S.classComments[c.id + '|' + rid] || '').trim();
+    const comment = (G().classComments[c.id + '|' + rid] || '').trim();
 
     const resultRows = list.map((x) => {
       if (!x.m) return '<tr><td class="num">–</td><td class="nm">' + esc(x.s.name) + '</td><td class="num">–</td><td class="big">미응시</td><td class="num">–</td><td class="num">–</td></tr>';
@@ -2082,9 +2270,9 @@ td.tv.lo{color:#B91C1C;font-weight:800}
         '<td class="num">' + x.m.rankAll + ' / ' + x.m.na + '</td><td class="num">' + dtxt + '</td></tr>';
     }).join('');
 
-    const matrixHead = '<tr><th style="width:22%">이름</th>' + S.rounds.map((rr) => '<th>' + esc(rr.name) + '</th>').join('') + '<th>평균</th></tr>';
+    const matrixHead = '<tr><th style="width:22%">이름</th>' + G().rounds.map((rr) => '<th>' + esc(rr.name) + '</th>').join('') + '<th>평균</th></tr>';
     const matrixBody = list.map((x) => {
-      const cells = S.rounds.map((rr) => {
+      const cells = G().rounds.map((rr) => {
         const m = d && rr.id === rid ? x.m : (computeRound(rr.id).byStudent[x.s.id] || null);
         return '<td class="num">' + (m ? fmt(m.v) : '–') + '</td>';
       }).join('');
@@ -2092,7 +2280,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       return '<tr><td class="nm">' + esc(x.s.name) + '</td>' + cells + '<td class="big">' + fmt(avgS) + '</td></tr>';
     }).join('');
     const matrixFoot = '<tfoot><tr><td class="nm">반 평균</td>' +
-      S.rounds.map((rr) => '<td class="num">' + fmt(computeRound(rr.id).avgByClass[c.id]) + '</td>').join('') +
+      G().rounds.map((rr) => '<td class="num">' + fmt(computeRound(rr.id).avgByClass[c.id]) + '</td>').join('') +
       '<td class="num">' + fmt(classAvgAll(c)) + '</td></tr></tfoot>';
 
     // 간단 막대 (학생별 점수, 이번 회차)
@@ -2106,10 +2294,11 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       '<div class="sh-band"><div>' +
       '<div class="kick">Class Report · Unit Assessment</div>' +
       '<h1>반별 성적표</h1>' +
-      '<div class="bandsub">' + esc(c.name) + ' · ' + esc(r ? r.name : '') + ' · 전체 ' + r.total + '문항</div>' +
+      '<div class="bandsub">' + esc(G().name) + ' · ' + esc(c.name) + ' · ' + esc(r ? r.name : '') + ' · 전체 ' + r.total + '문항</div>' +
       '</div><div class="sh-seal"><b>반별</b>REPORT</div></div>' +
 
       '<div class="sh-meta">' +
+      '<span>학년<b>' + esc(G().name) + '</b></span>' +
       '<span>반<b>' + esc(c.name) + '</b></span>' +
       '<span>회차<b>' + esc(r ? r.name : '–') + '</b></span>' +
       '<span>재적<b>' + c.students.length + '명</b></span>' +
@@ -2120,16 +2309,16 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       '<div class="sh-kpi hl"><div class="k">반 평균</div><div class="v">' + fmt(avg) + '<small>점</small></div><div class="s">' + esc(r ? r.name : '') + ' 기준</div></div>' +
       '<div class="sh-kpi"><div class="k">응시 인원</div><div class="v">' + taken.length + '<small>/ ' + c.students.length + '명</small></div><div class="s">응시율 ' + (c.students.length ? Math.round(taken.length / c.students.length * 100) : 0) + '%</div></div>' +
       '<div class="sh-kpi"><div class="k">반 최고 점수</div><div class="v">' + fmt(best) + '<small>점</small></div><div class="s">' + (best != null && best === 100 ? '만점 🎉' : '이번 회차') + '</div></div>' +
-      '<div class="sh-kpi"><div class="k">전체 평균 대비</div><div class="v">' + (gap == null ? '–' : (gap > 0 ? '+' : '') + fmt(gap)) + '<small>점</small></div>' +
-      '<div class="s">전체 평균 ' + fmt(allAvg) + '점</div></div>' +
+      '<div class="sh-kpi"><div class="k">학년 평균 대비</div><div class="v">' + (gap == null ? '–' : (gap > 0 ? '+' : '') + fmt(gap)) + '<small>점</small></div>' +
+      '<div class="s">학년 평균 ' + fmt(allAvg) + '점</div></div>' +
       '</div>' +
 
       '<div class="sh-h"><h3>' + esc(r ? r.name : '') + ' 결과</h3><span>반 등수 기준 정렬 · 동점은 같은 등수</span></div>' +
       '<table class="sht"><thead><tr><th style="width:13%">반 등수</th><th style="width:25%">이름</th><th style="width:19%">맞은 개수</th>' +
-      '<th style="width:13%">점수</th><th style="width:17%">전체 등수</th><th style="width:17%">직전 대비</th></tr></thead>' +
+      '<th style="width:13%">점수</th><th style="width:17%">학년 등수</th><th style="width:17%">직전 대비</th></tr></thead>' +
       '<tbody>' + resultRows + '</tbody>' +
-      '<tfoot><tr><td colspan="2" class="nm">반 평균 / 전체 평균</td><td class="num">' + fmt(avg) + '점 (응시 ' + taken.length + '명)</td>' +
-      '<td class="num">' + fmt(allAvg) + '점</td><td colspan="2" class="num">전체 응시 ' + d.na + '명</td></tr></tfoot></table>' +
+      '<tfoot><tr><td colspan="2" class="nm">반 평균 / 학년 평균</td><td class="num">' + fmt(avg) + '점 (응시 ' + taken.length + '명)</td>' +
+      '<td class="num">' + fmt(allAvg) + '점</td><td colspan="2" class="num">학년 응시 ' + d.na + '명</td></tr></tfoot></table>' +
 
       '<div class="sh-h"><h3>회차별 점수 일람</h3><span>단원별 점수 · 평균</span></div>' +
       '<table class="sht"><thead>' + matrixHead + '</thead><tbody>' + matrixBody + '</tbody>' + matrixFoot + '</table>' +
@@ -2144,13 +2333,127 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       '</div>';
   }
 
+
+  /* ── 학년별 성적표 (신규): 학년 전체 회차별 일람 + 반별 평균 비교 + 학년 전체 등수표 ── */
+  function gradeRoundPick(g) {
+    if (roundIn(g, U.rr)) return U.rr;
+    for (let i = g.rounds.length - 1; i >= 0; i--) { if (computeRound(g.rounds[i].id, g).rows.length) return g.rounds[i].id; }
+    return g.rounds[0] ? g.rounds[0].id : null;
+  }
+
+  function gradeSheet(g, rid) {
+    const r = roundIn(g, rid) || g.rounds[g.rounds.length - 1] || null;
+    const d = computeRound(r ? r.id : null, g);
+    const enrolled = g.classes.reduce((p, c) => p + c.students.length, 0);
+    const best = d.rows.length ? Math.max.apply(null, d.rows.map((x) => x.v)) : null;
+    const classAvgs = g.classes.map((c) => ({ c, avg: d.avgByClass[c.id], cnt: c.students.filter((s) => rawScore(s, r ? r.id : null) != null).length }));
+    const topClass = classAvgs.filter((x) => x.avg != null).sort((a, b) => b.avg - a.avg)[0] || null;
+
+    // 반별 평균 비교
+    const cmpHead = '<tr><th style="width:18%">반</th><th style="width:10%">재적</th><th style="width:10%">응시</th>' +
+      g.rounds.map((rr) => '<th>' + esc(rr.name) + '</th>').join('') +
+      '<th style="width:13%">반 평균</th><th style="width:13%">학년 대비</th></tr>';
+    const cmpBody = classAvgs.map((x) => {
+      const cells = g.rounds.map((rr) => {
+        const dd = computeRound(rr.id, g);
+        const v = dd.avgByClass[x.c.id];
+        return '<td class="num">' + (v == null ? '–' : fmt(v)) + '</td>';
+      }).join('');
+      const gap = (x.avg != null && d.avgAll != null) ? Math.round((x.avg - d.avgAll) * 10) / 10 : null;
+      return '<tr><td class="nm">' + esc(x.c.name) + '</td><td class="num">' + x.c.students.length + '</td><td class="num">' + x.cnt + '</td>' +
+        cells + '<td class="big">' + fmt(x.avg) + '</td>' +
+        '<td class="num">' + (gap == null ? '–' : (gap > 0 ? '+' : '') + fmt(gap)) + '</td></tr>';
+    }).join('');
+    const cmpFoot = '<tfoot><tr><td class="nm">' + esc(g.name) + ' 전체</td><td class="num">' + enrolled + '</td><td class="num">' + d.na + '</td>' +
+      g.rounds.map((rr) => '<td class="num">' + fmt(computeRound(rr.id, g).avgAll) + '</td>').join('') +
+      '<td class="big">' + fmt(d.avgAll) + '</td><td class="num">–</td></tr></tfoot>';
+
+    // 회차별 성적 일람 (반 순서 → 학년 등수 순서)
+    const roster = [];
+    g.classes.forEach((c) => c.students.forEach((st) => roster.push({ c, st })));
+    roster.sort((a, b) => {
+      const ma = d.byStudent[a.st.id], mb = d.byStudent[b.st.id];
+      if (ma && mb) return ma.rankAll - mb.rankAll;
+      if (ma) return -1; if (mb) return 1;
+      return a.c.name.localeCompare(b.c.name) || a.st.name.localeCompare(b.st.name);
+    });
+    const listHead = '<tr><th style="width:22%">반</th><th style="width:22%">이름</th>' +
+      g.rounds.map((rr) => '<th>' + esc(rr.name) + '</th>').join('') +
+      '<th style="width:14%">평균</th>' + (r ? '<th style="width:14%">학년 등수</th>' : '') + '</tr>';
+    const listBody = roster.map(({ c, st }) => {
+      const cells = g.rounds.map((rr) => {
+        const raw = rawScore(st, rr.id);
+        return '<td class="num">' + (raw == null ? '–' : fmt(pct(raw, rr.total))) + '</td>';
+      }).join('');
+      const m = d.byStudent[st.id];
+      return '<tr><td class="nm">' + esc(c.name) + '</td><td class="nm">' + esc(st.name) + '</td>' + cells +
+        '<td class="big">' + fmt(studentAvg(st, g)) + '</td>' +
+        (r ? '<td class="num">' + (m ? m.rankAll + ' / ' + m.na : '–') + '</td>' : '') + '</tr>';
+    }).join('');
+    const listFoot = '<tfoot><tr><td class="nm" colspan="2">' + esc(g.name) + ' 평균</td>' +
+      g.rounds.map((rr) => '<td class="num">' + fmt(computeRound(rr.id, g).avgAll) + '</td>').join('') +
+      '<td class="big">' + fmt(d.avgAll) + '</td>' + (r ? '<td class="num">응시 ' + d.na + '명</td>' : '') + '</tr></tfoot>';
+
+    // 학년 전체 등수표 (기준 회차)
+    const rankRows = d.rows.slice().sort((a, b) => a.v !== b.v ? b.v - a.v : (a.ci - b.ci) || a.s.name.localeCompare(b.s.name));
+    const rankHead = '<tr><th style="width:12%">학년 등수</th><th style="width:16%">반</th><th style="width:22%">이름</th>' +
+      '<th style="width:14%">점수</th><th style="width:16%">맞은 개수</th><th style="width:10%">반 등수</th><th style="width:10%">직전</th></tr>';
+    const rankBody = rankRows.map((x) => {
+      const m = d.byStudent[x.s.id];
+      const diff = diffOf(x.s, r ? r.id : null, x.v, g);
+      const dtxt = diff == null ? '–' : diff > 0 ? '▲' + fmt(diff) : diff < 0 ? '▼' + fmt(Math.abs(diff)) : '0.0';
+      return '<tr' + (m.rankAll === 1 ? ' class="me"' : '') + '><td class="big">' + m.rankAll + '</td><td class="nm">' + esc(g.classes[x.ci].name) + '</td>' +
+        '<td class="nm">' + esc(x.s.name) + (m.rankAll === 1 ? ' 👑' : '') + '</td>' +
+        '<td class="big">' + fmt(x.v) + '</td><td class="num">' + x.correct + ' / ' + d.total + '</td>' +
+        '<td class="num">' + m.rankClass + '</td><td class="num">' + dtxt + '</td></tr>';
+    }).join('');
+    const rankFoot = '<tfoot><tr><td class="nm" colspan="2">학년 평균</td><td class="num">' + fmt(d.avgAll) + '점</td>' +
+      '<td class="num" colspan="2">응시 ' + d.na + ' / ' + enrolled + '명</td><td class="num">최고 ' + fmt(best) + '</td><td class="num">–</td></tr></tfoot>';
+
+    return '<div class="sheet compact" data-kind="grade">' +
+      '<div class="sh-band"><div>' +
+      '<div class="kick">Grade Report · Whole Grade</div>' +
+      '<h1>학년별 성적표</h1>' +
+      '<div class="bandsub">' + esc(g.name) + ' · ' + g.classes.length + '반 · ' + enrolled + '명 · ' + esc(g.rounds.length + '개 단원 평가') + '</div>' +
+      '</div><div class="sh-seal"><b>학년</b>REPORT</div></div>' +
+
+      '<div class="sh-meta">' +
+      '<span>학년<b>' + esc(g.name) + '</b></span>' +
+      '<span>반<b>' + g.classes.length + '개</b></span>' +
+      '<span>재적<b>' + enrolled + '명</b></span>' +
+      '<span>기준 회차<b>' + esc(r ? r.name : '–') + '</b></span>' +
+      '<span>출력일<b>' + todayStr() + '</b></span>' +
+      '</div>' +
+
+      '<div class="sh-kpis">' +
+      '<div class="sh-kpi hl"><div class="k">' + esc(g.name) + ' 평균</div><div class="v">' + fmt(d.avgAll) + '<small>점</small></div><div class="s">' + esc(r ? r.name : '–') + ' 기준</div></div>' +
+      '<div class="sh-kpi"><div class="k">응시 인원</div><div class="v">' + d.na + '<small>/ ' + enrolled + '명</small></div><div class="s">응시율 ' + (enrolled ? Math.round(d.na / enrolled * 100) : 0) + '%</div></div>' +
+      '<div class="sh-kpi"><div class="k">학년 최고 점수</div><div class="v">' + fmt(best) + '<small>점</small></div><div class="s">' + (best != null && best === 100 ? '만점 🎉' : '1등 기록') + '</div></div>' +
+      '<div class="sh-kpi"><div class="k">반 평균 1위</div><div class="v" style="font-size:16px">' + (topClass ? esc(topClass.c.name) : '–') + '</div><div class="s">' + (topClass && topClass.avg != null ? fmt(topClass.avg) + '점' : '기록 없음') + '</div></div>' +
+      '</div>' +
+
+      '<div class="sh-h"><h3>반별 평균 비교</h3><span>회차별 반 평균 · 학년 평균 대비</span></div>' +
+      '<table class="sht"><thead>' + cmpHead + '</thead><tbody>' + cmpBody + '</tbody>' + cmpFoot + '</table>' +
+
+      '<div class="sh-h"><h3>회차별 성적 일람</h3><span>' + esc(g.name) + ' 전체 · 점수 = 맞은 개수 ÷ 문항수 × 100</span></div>' +
+      '<table class="sht"><thead>' + listHead + '</thead><tbody>' + listBody + '</tbody>' + listFoot + '</table>' +
+
+      '<div class="sh-h"><h3>학년 전체 등수표</h3><span>' + esc(r ? r.name : '') + ' · 동점은 같은 등수(1·1·3)</span></div>' +
+      '<table class="sht"><thead>' + rankHead + '</thead><tbody>' + rankBody + '</tbody>' + rankFoot + '</table>' +
+
+      '<div class="sh-foot"><span>' + esc(g.name) + ' · 학년별 성적 관리</span><span>' + todayStr() + ' 출력</span></div>' +
+      '</div>';
+  }
+
   function renderReport() {
     const host = $('#repPreview'), ctl = $('#repCtl');
-    const has = S.classes.length && S.rounds.length && S.classes.some((c) => c.students.length);
+    const has = G().classes.length && G().rounds.length && G().classes.some((c) => c.students.length);
     $$('#repMode button').forEach((b) => b.setAttribute('aria-selected', b.dataset.rm === U.rm));
+    const gw = $('#repCommentWrap');
+    if (gw) gw.hidden = U.rm === 'grd';
 
     if (!has) {
-      ctl.innerHTML = '<div class="muted" style="font-size:12px;font-weight:700">① 점수·음성 입력 탭에서 반·학생·회차를 먼저 등록하세요.</div>';
+      ctl.innerHTML = '<div class="muted" style="font-size:12px;font-weight:700">' + esc(G().name) + '에 반·학생·회차가 없습니다 — ① 점수·음성 입력 탭에서 먼저 등록하거나 학년을 바꾸세요.</div>';
       host.innerHTML = '<div class="card" style="max-width:560px;margin:26px auto;box-shadow:0 12px 40px rgba(0,0,0,.22)">' +
         '<div class="empty" style="color:#475569"><span class="big">📄</span>성적표를 만들려면 반 · 학생 · 회차가 필요합니다.<br>예시 데이터로 먼저 확인해 볼 수 있습니다.</div>' +
         '<div class="row" style="justify-content:center"><button class="btn primary" type="button" data-act="demo">예시 데이터 넣기</button></div></div>';
@@ -2161,30 +2464,44 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     }
     $('#btnPdf').disabled = false; $('#btnPrint').disabled = false; $('#repComment').disabled = false;
 
-    const ci = clamp(U.rc, 0, S.classes.length - 1);
-    const c = S.classes[ci];
+    const ci = clamp(U.rc, 0, G().classes.length - 1);
+    const c = G().classes[ci];
+    const gradeSel = '<label class="field"><span>학년</span><select id="rpGrade">' +
+      S.grades.map((x, i) => '<option value="' + i + '"' + (i === U.gi ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>';
 
     if (U.rm === 'stu') {
       if (!c.students.find((s) => s.id === U.rs)) U.rs = c.students[0] ? c.students[0].id : null;
       const s = c.students.find((x) => x.id === U.rs);
-      ctl.innerHTML =
-        '<label class="field"><span>반</span><select id="rpClass">' + S.classes.map((x, i) => '<option value="' + i + '"' + (i === ci ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
+      ctl.innerHTML = gradeSel +
+        '<label class="field"><span>반</span><select id="rpClass">' + G().classes.map((x, i) => '<option value="' + i + '"' + (i === ci ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
         '<label class="field"><span>학생</span><select id="rpStudent">' + c.students.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === U.rs ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>';
       if (s) {
         host.innerHTML = personalSheet(ci, s);
-        $('#repComment').value = S.comments[s.id] || '';
+        $('#repComment').value = G().comments[s.id] || '';
       } else {
         host.innerHTML = '<div class="card" style="max-width:520px;margin:26px auto"><div class="empty" style="color:#475569">이 반에 학생이 없습니다.</div></div>';
       }
       $('#btnPdfAll').classList.remove('hidden');
+      $('#btnPdfAll').textContent = '이 반 전체 학생 PDF';
       $('#btnPdfAll').disabled = !c.students.length;
+    } else if (U.rm === 'grd') {
+      const rid = gradeRoundPick(G());
+      U.rr = rid;
+      ctl.innerHTML = gradeSel +
+        '<label class="field"><span>기준 회차</span><select id="rpRound">' + G().rounds.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === rid ? ' selected' : '') + '>' + esc(x.name) + ' · ' + x.total + '문항</option>').join('') + '</select></label>' +
+        '<label class="field"><span>학년 재적</span><input value="' + G().classes.length + '반 · ' + G().classes.reduce((p, x) => p + x.students.length, 0) + '명" readonly></label>';
+      host.innerHTML = gradeSheet(G(), rid);
+      $('#repComment').value = '';
+      $('#btnPdfAll').classList.remove('hidden');
+      $('#btnPdfAll').textContent = '학년 전체 학생 PDF';
+      $('#btnPdfAll').disabled = false;
     } else {
-      if (!S.rounds.find((r) => r.id === U.rr)) U.rr = S.rounds[0].id;
-      ctl.innerHTML =
-        '<label class="field"><span>반</span><select id="rpClass">' + S.classes.map((x, i) => '<option value="' + i + '"' + (i === ci ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
-        '<label class="field"><span>회차</span><select id="rpRound">' + S.rounds.map((r) => '<option value="' + esc(r.id) + '"' + (r.id === U.rr ? ' selected' : '') + '>' + esc(r.name) + ' · ' + r.total + '문항</option>').join('') + '</select></label>';
+      if (!G().rounds.find((r) => r.id === U.rr)) U.rr = G().rounds[0].id;
+      ctl.innerHTML = gradeSel +
+        '<label class="field"><span>반</span><select id="rpClass">' + G().classes.map((x, i) => '<option value="' + i + '"' + (i === ci ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>' +
+        '<label class="field"><span>회차</span><select id="rpRound">' + G().rounds.map((r) => '<option value="' + esc(r.id) + '"' + (r.id === U.rr ? ' selected' : '') + '>' + esc(r.name) + ' · ' + r.total + '문항</option>').join('') + '</select></label>';
       host.innerHTML = classSheet(ci, U.rr);
-      $('#repComment').value = S.classComments[c.id + '|' + U.rr] || '';
+      $('#repComment').value = G().classComments[c.id + '|' + U.rr] || '';
       $('#btnPdfAll').classList.add('hidden');
     }
     $('#repComment').placeholder = U.rm === 'stu' ? '예: 단원 이해가 탄탄합니다. 응용 문제 정확도를 높여 봅시다.' : '예: 전반적으로 향상되었습니다. 서술형 문항을 보강합시다.';
@@ -2215,16 +2532,22 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   const safeName = (t) => String(t || '').replace(/[\\/:*?"<>|\n\r]/g, '_').slice(0, 80);
 
   function currentSheets() {
-    if (!S.classes.length || !S.rounds.length) return null;
+    if (!G().classes.length || !G().rounds.length) return null;
     if (U.rm === 'stu') {
-      const c = S.classes[U.rc];
+      const c = G().classes[U.rc];
       const s = currentStudent();
       if (!c || !s) return null;
-      return { htmls: [personalSheet(U.rc, s)], filename: '성적표_' + safeName(c.name) + '_' + safeName(s.name) + '.pdf' };
+      return { htmls: [personalSheet(U.rc, s)], filename: '성적표_' + safeName(G().name) + '_' + safeName(c.name) + '_' + safeName(s.name) + '.pdf' };
     }
-    const c = S.classes[U.rc], r = roundById(U.rr);
+    if (U.rm === 'grd') {
+      const rid = gradeRoundPick(G());
+      const r = roundIn(G(), rid);
+      if (!r) return null;
+      return { htmls: [gradeSheet(G(), rid)], filename: '학년별성적표_' + safeName(G().name) + '_' + safeName(r.name) + '.pdf' };
+    }
+    const c = G().classes[U.rc], r = roundById(U.rr);
     if (!c || !r) return null;
-    return { htmls: [classSheet(U.rc, U.rr)], filename: '반별성적표_' + safeName(c.name) + '_' + safeName(r.name) + '.pdf' };
+    return { htmls: [classSheet(U.rc, U.rr)], filename: '반별성적표_' + safeName(G().name) + '_' + safeName(c.name) + '_' + safeName(r.name) + '.pdf' };
   }
 
   function downloadBlob(blob, filename) {
@@ -2311,11 +2634,15 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     reader.onload = () => {
       try {
         const o = JSON.parse(String(reader.result));
-        if (!o || !Array.isArray(o.classes) || !Array.isArray(o.rounds)) throw new Error('format');
+        const okV2 = Array.isArray(o && o.grades);
+        const okV1 = Array.isArray(o && o.classes) && Array.isArray(o && o.rounds);
+        if (!okV2 && !okV1) throw new Error('format');
         S = normalize(o);
-        U.ci = 0; U.rs = null; U.rc = 0; U.rid = S.rounds[0] ? S.rounds[0].id : null; U.vrid = U.rid; U.rr = U.rid; U.sci = 'all';
+        Object.keys(gmem).forEach((k) => { delete gmem[k]; });
+        U.gi = 0; U.ci = 0; U.rs = null; U.rc = 0; U.rid = G().rounds[0] ? G().rounds[0].id : null; U.vrid = U.rid; U.rr = U.rid; U.sci = 'all';
         save(); render();
-        toast('백업을 불러왔습니다 · ' + S.classes.length + '반 · ' + S.rounds.length + '회차', 'ok');
+        const stuAll = S.grades.reduce((p, g) => p + g.classes.reduce((q, c) => q + c.students.length, 0), 0);
+        toast('백업을 불러왔습니다 · 3개 학년 · ' + stuAll + '명 · ' + G().name + ' ' + G().rounds.length + '회차', 'ok');
       } catch (e) {
         toast('올바른 백업 파일이 아닙니다.', 'err');
       }
@@ -2361,6 +2688,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       if (!el) return;
       const act = el.dataset.act;
       if (el.closest('#modalRoot')) return;
+      if (act === 'selGrade') { setGrade(+el.dataset.gi); return; }
       if (act === 'selClass') { U.ci = +el.dataset.ci; U.rs = null; U.rc = U.ci; render(); return; }
       if (act === 'selRound') { U.rid = el.dataset.rid; U.vrid = el.dataset.rid; render(); return; }
       if (act === 'editRound') {
@@ -2412,7 +2740,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       if (added) $('#stuInput').value = '';
     });
     $('#btnDemo').addEventListener('click', () => {
-      if (!S.classes.length && !S.rounds.length) { demoData(); return; }
+      if (!G().classes.length && !G().rounds.length) { demoData(); return; }
       if (!armConfirm($('#btnDemo'), '한 번 더 누르면 교체')) return;
       demoData();
     });
@@ -2421,7 +2749,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       const c = activeClass();
       if (!c) return;
       if (!armConfirm(btn, '정말 삭제?')) return;
-      S.classes = S.classes.filter((x) => x.id !== c.id);
+      G().classes = G().classes.filter((x) => x.id !== c.id);
       U.ci = 0; U.rc = 0; U.rs = null;
       save(); render();
       toast('「' + c.name + '」 반을 삭제했습니다.', 'ok');
@@ -2442,8 +2770,8 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       if (t.classList && t.classList.contains('cell')) { cellPreview(t); return; }
       if (t.id === 'repComment') {
         const v = t.value;
-        if (U.rm === 'stu' && currentStudent()) S.comments[currentStudent().id] = v;
-        else if (U.rm === 'cls' && S.classes[U.rc]) S.classComments[S.classes[U.rc].id + '|' + U.rr] = v;
+        if (U.rm === 'stu' && currentStudent()) G().comments[currentStudent().id] = v;
+        else if (U.rm === 'cls' && G().classes[U.rc]) G().classComments[G().classes[U.rc].id + '|' + U.rr] = v;
         const el = $('#repPreview .sh-comment .txt');
         if (el) { el.textContent = v.trim() ? v : '—'; el.classList.toggle('ph', !v.trim()); }
         save();
@@ -2455,6 +2783,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       if (t.id === 'voiceRound') { U.vrid = t.value; return; }
       if (t.id === 'stRound') { U.rid = t.value; renderStats(); renderHero(); return; }
       if (t.id === 'stClass') { U.sci = t.value; renderStats(); return; }
+      if (t.id === 'rpGrade') { setGrade(+t.value); return; }
       if (t.id === 'rpClass') { U.rc = +t.value; U.rs = null; renderReport(); return; }
       if (t.id === 'rpStudent') { U.rs = t.value; renderReport(); return; }
       if (t.id === 'rpRound') { U.rr = t.value; renderReport(); return; }
@@ -2487,10 +2816,18 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     $('#btnPdf').addEventListener('click', (e) => exportPDF(currentSheets(), e.currentTarget));
     $('#btnPrint').addEventListener('click', () => printSheets(currentSheets()));
     $('#btnPdfAll').addEventListener('click', async (e) => {
-      const c = S.classes[U.rc];
+      if (U.rm === 'grd') {
+        const g = G();
+        const htmls = [];
+        g.classes.forEach((c, ci) => c.students.forEach((s) => htmls.push(personalSheet(ci, s))));
+        if (!htmls.length) { toast('이 학년에 학생이 없습니다.', 'err'); return; }
+        await exportPDF({ htmls, filename: '성적표_' + safeName(g.name) + '_전체.pdf' }, e.currentTarget);
+        return;
+      }
+      const c = G().classes[U.rc];
       if (!c || !c.students.length) { toast('이 반에 학생이 없습니다.', 'err'); return; }
       const htmls = c.students.map((s) => personalSheet(U.rc, s));
-      await exportPDF({ htmls, filename: '성적표_' + safeName(c.name) + '_전체.pdf' }, e.currentTarget);
+      await exportPDF({ htmls, filename: '성적표_' + safeName(G().name) + '_' + safeName(c.name) + '_전체.pdf' }, e.currentTarget);
     });
 
     // backup
@@ -2525,6 +2862,10 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     }
     bind();
     render();
+    if (migratedLegacy) {
+      migratedLegacy = false;
+      toast('이전 학년 데이터를 1학년으로 옮겼습니다 · 2·3학년은 빈 상태로 시작합니다.', 'ok');
+    }
 
     // expose for verification
     window.__gradebook = {
@@ -2533,6 +2874,8 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       parse: parseScoreText,
       normalize: normalizeNumbers,
       compute: computeRound,
+      summary: gradeSummary,
+      setGrade,
       demo: demoData,
       render,
       exportPDF,
