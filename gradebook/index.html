@@ -81,7 +81,7 @@
   .gbtn{appearance:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:#CBD5E1;font:inherit;
     padding:9px 8px;border-radius:12px;cursor:pointer;text-align:center;transition:.15s;min-width:0}
   .gbtn b{display:block;font-size:14px;font-weight:800;letter-spacing:-.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .gbtn span{display:block;font-size:10px;font-weight:700;margin-top:1px;color:#93A4C4;font-variant-numeric:tabular-nums;
+  .gbtn span{display:block;font-size:10px;font-weight:700;margin-top:3px;color:#93A4C4;font-variant-numeric:tabular-nums;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .gbtn:hover{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3)}
   .gbtn:active{transform:scale(.99)}
@@ -307,6 +307,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   .seg button{flex:1;appearance:none;border:0;background:transparent;color:var(--ink2);font:inherit;font-size:12.5px;font-weight:800;
     padding:9px 6px;border-radius:9px;cursor:pointer;transition:.15s;white-space:nowrap;letter-spacing:-.02em}
   .seg button[aria-selected="true"]{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  @media (max-width:480px){.seg button{font-size:11px;padding:9px 3px;letter-spacing:-.04em}}
   .fieldblock{margin-top:12px}
   .fieldblock>label{display:flex;align-items:baseline;gap:6px;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:5px;flex-wrap:wrap}
   .fieldblock>label .muted{font-weight:700;font-size:10.5px}
@@ -399,6 +400,20 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   .sheet.compact .sh-comment{margin-top:12px;min-height:48px;padding:9px 12px}
   .sheet.compact .sh-foot{margin-top:10px;padding-top:7px}
   .sh-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  /* ── 학년별 성적표: 한 장에 맞춘 압축 레이아웃 ── */
+  .sheet[data-kind="grade"]{padding:34px 36px 26px}
+  .sheet[data-kind="grade"] .sh-band{padding:16px 20px}
+  .sheet[data-kind="grade"] .sh-band h1{font-size:23px}
+  .sheet[data-kind="grade"] .sh-meta{margin-top:10px;padding:8px 12px;gap:6px 16px}
+  .sheet[data-kind="grade"] .sh-kpis{margin-top:10px;gap:7px}
+  .sheet[data-kind="grade"] .sh-kpi{padding:8px 10px}
+  .sheet[data-kind="grade"] .sh-kpi .v{font-size:17px}
+  .sheet[data-kind="grade"] .sh-h{margin:11px 0 5px}
+  .sheet[data-kind="grade"] .sh-h h3{font-size:12.5px}
+  .sheet[data-kind="grade"] table.sht{font-size:10.5px}
+  .sheet[data-kind="grade"] table.sht th,.sheet[data-kind="grade"] table.sht td{padding:3.5px 5px}
+  .sheet[data-kind="grade"] table.sht td.big{font-size:11.5px}
+  .sheet[data-kind="grade"] .sh-foot{margin-top:9px;padding-top:7px}
 
   /* ───────── stage (PDF capture) ───────── */
   #stage{position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1;pointer-events:none}
@@ -695,7 +710,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     <div class="prevwrap" id="prevWrap"><div class="previn" id="repPreview"></div></div>
   </section>
 
-  <div class="foot">made for <b>단원별 성적 관리</b> · 데이터는 이 기기의 브라우저에만 저장됩니다 · <b>osaka-challenge</b> 디자인</div>
+  <div class="foot">made for <b>학년별 성적 관리</b> · 데이터는 이 기기의 브라우저에만 저장됩니다 · <b>osaka-challenge</b> 디자인</div>
 </main>
 
 <div id="printArea"></div>
@@ -2244,7 +2259,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       '<div class="sh-comment"><div class="lab">TEACHER\'S COMMENT · 교사 한줄 코멘트</div>' +
       '<div class="txt' + (comment ? '' : ' ph') + '">' + esc(comment || '—') + '</div></div>' +
 
-      '<div class="sh-foot"><span>' + esc(c.name) + ' · ' + esc(s.name) + ' · 단원별 성적 관리</span><span>' + todayStr() + ' 출력</span></div>' +
+      '<div class="sh-foot"><span>' + esc(G().name) + ' · ' + esc(c.name) + ' · ' + esc(s.name) + ' · 학년별 성적 관리</span><span>' + todayStr() + ' 출력</span></div>' +
       '</div>';
   }
 
@@ -2329,7 +2344,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       '<div class="sh-comment"><div class="lab">CLASS COMMENT · 반 전체 코멘트</div>' +
       '<div class="txt' + (comment ? '' : ' ph') + '">' + esc(comment || '—') + '</div></div>' +
 
-      '<div class="sh-foot"><span>' + esc(c.name) + ' · ' + esc(r ? r.name : '') + ' · 단원별 성적 관리</span><span>' + todayStr() + ' 출력</span></div>' +
+      '<div class="sh-foot"><span>' + esc(G().name) + ' · ' + esc(c.name) + ' · ' + esc(r ? r.name : '') + ' · 학년별 성적 관리</span><span>' + todayStr() + ' 출력</span></div>' +
       '</div>';
   }
 
