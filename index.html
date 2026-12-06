@@ -355,6 +355,8 @@
   .trow.lead .dc.locked{background:rgba(238,242,247,.68);border-color:rgba(232,237,243,.65)}
   .trow.lead .dc.today{background:rgba(239,246,255,.8);border-color:#93C5FD}
   .trow.lead .dc b,.trow.lead .dc span,.trow.lead .dc em{text-shadow:0 0 3px #fff,0 0 6px rgba(255,255,255,.92)}
+  /* 1위 행 빈 날(0·–)은 반투명 카드 위에서 흐려지므로 한 단계 진하게 */
+  .trow.lead .dc.empty span{color:#9AA8BC}
   /* 1위 행 이름·오운완 횟수·벌금 글자: 금빛 위에서도 읽히도록 흰 테두리 광택만 준다(자리 이동 없음) */
   .trow.lead .nm,.trow.lead .trun,.trow.lead .tpen{text-shadow:0 0 3px #fff,0 0 6px rgba(255,255,255,.95),0 0 10px rgba(255,255,255,.8)}
   @media (prefers-reduced-motion: reduce){
