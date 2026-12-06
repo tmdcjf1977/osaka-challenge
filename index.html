@@ -289,7 +289,7 @@
   .trow{
     display:grid;grid-template-columns:74px minmax(0,1fr) 92px;gap:10px;align-items:center;
     grid-template-areas:"name days sum" "meta meta meta";
-    padding:26px 0 11px;border-bottom:1px solid #F1F5F9;cursor:pointer;
+    padding:30px 0 11px;border-bottom:1px solid #F1F5F9;cursor:pointer;
   }
   .tname{grid-area:name;min-width:0;position:relative}
   .tdays{grid-area:days}
@@ -298,10 +298,45 @@
   .trow:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
   .trow:last-child{border-bottom:0}
   .trow:active{background:#F8FAFC}
-  /* 1위 왕관: 이름 바로 위(겹쳐 띄움) — 이름·km 정렬은 그대로 두고, 줄 위 여백에만 그린다. */
-  .tname .crown{position:absolute;left:0;bottom:100%;margin-bottom:1px;height:15px;line-height:15px;
-    font-size:12px;letter-spacing:0;white-space:nowrap;visibility:hidden;pointer-events:none;-webkit-text-size-adjust:100%}
+  /* 1위 왕관: 이름 위에 띄우는 금관(SVG) — 이름·km 정렬은 그대로 두고, 줄 위 여백에만 그린다. */
+  .tname .crown{position:absolute;left:-2px;bottom:100%;margin-bottom:1px;width:31px;height:22px;
+    line-height:0;visibility:hidden;pointer-events:none;z-index:2}
   .tname .crown.on{visibility:visible}
+  .tname .crown .crownsvg{display:block;width:31px;height:22px;overflow:visible;transform-origin:50% 88%;
+    animation:crownBob 3.6s cubic-bezier(.37,.02,.24,1) infinite, crownGlow 2.6s ease-in-out infinite}
+  .tname .crown .gloss{animation:crownGloss 3.4s ease-in-out infinite}
+  .tname .crown .halo{position:absolute;left:50%;top:52%;width:56px;height:36px;pointer-events:none;
+    transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(closest-side,rgba(253,224,71,.6),rgba(251,191,36,.22) 55%,rgba(251,191,36,0) 78%);
+    animation:crownHalo 2.6s ease-in-out infinite}
+  .tname .crown .spark{position:absolute;color:#FDE68A;line-height:1;
+    text-shadow:0 0 3px rgba(255,247,204,.95),0 0 7px rgba(251,191,36,.75);
+    animation:crownTwinkle 2.4s ease-in-out infinite}
+  .tname .crown .sp1{left:-7px;top:2px;font-size:9px}
+  .tname .crown .sp2{right:-7px;top:-2px;font-size:11px;animation-delay:.8s}
+  .tname .crown .sp3{right:-4px;top:12px;font-size:8px;animation-delay:1.6s}
+  @keyframes crownBob{
+    0%{transform:translateY(0) rotate(-1.6deg)}
+    25%{transform:translateY(-2.4px) rotate(.6deg)}
+    50%{transform:translateY(-.6px) rotate(1.4deg)}
+    75%{transform:translateY(-2px) rotate(0deg)}
+    100%{transform:translateY(0) rotate(-1.6deg)}
+  }
+  @keyframes crownGlow{
+    0%,100%{filter:drop-shadow(0 0 1.2px rgba(255,244,180,.8)) drop-shadow(0 1px 1.5px rgba(146,64,14,.45))}
+    50%{filter:drop-shadow(0 0 5px rgba(253,224,71,.95)) drop-shadow(0 0 11px rgba(251,191,36,.7))}
+  }
+  @keyframes crownGloss{0%,100%{opacity:.5}50%{opacity:1}}
+  @keyframes crownHalo{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+  @keyframes crownTwinkle{
+    0%,100%{opacity:0;transform:scale(.28) rotate(-25deg)}
+    50%{opacity:1;transform:scale(1) rotate(20deg)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .tname .crown .crownsvg,.tname .crown .gloss,.tname .crown .spark,.tname .crown .halo{animation:none}
+    .tname .crown .spark{opacity:.9}
+    .tname .crown .crownsvg{filter:drop-shadow(0 0 2.5px rgba(253,224,71,.85))}
+  }
   .tname .nm{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
   .dc{border-radius:8px;padding:4px 1px;text-align:center;background:#F8FAFC;border:1px solid #F1F5F9;min-width:0}
@@ -2463,6 +2498,50 @@
   var weekPctSub = document.getElementById("weekPctSub");
   var weekPctLegend = document.getElementById("weekPctLegend");
 
+  /* 1위 왕관 — 이름 위에 띄우는 금관(SVG). p 는 행마다 다른 그라데이션 id 접미사(중복 id 방지). */
+  function crownMarkup(p, title){
+    var g = "crn" + p;
+    return '<span class="crown' + (title ? ' on' : '') + '" aria-hidden="true"'
+      + (title ? ' title="' + title + '"' : '') + '>'
+      + '<span class="halo"></span>'
+      + '<span class="spark sp1">✦</span><span class="spark sp2">✦</span><span class="spark sp3">✦</span>'
+      + '<svg class="crownsvg" viewBox="0 0 44 32" width="31" height="22" focusable="false">'
+      + '<defs>'
+      + '<linearGradient id="' + g + 'G" x1="0" y1="0" x2=".35" y2="1">'
+      + '<stop offset="0" stop-color="#FFFCE8"/><stop offset=".28" stop-color="#FFE45C"/>'
+      + '<stop offset=".6" stop-color="#F0A81E"/><stop offset="1" stop-color="#A9650B"/></linearGradient>'
+      + '<linearGradient id="' + g + 'B" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0" stop-color="#FFE066"/><stop offset=".5" stop-color="#D98A0B"/>'
+      + '<stop offset="1" stop-color="#8A5A06"/></linearGradient>'
+      + '<radialGradient id="' + g + 'S" cx=".3" cy=".12" r=".8">'
+      + '<stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/>'
+      + '<stop offset=".5" stop-color="#FFFFFF" stop-opacity=".2"/>'
+      + '<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>'
+      + '</defs>'
+      + '<path d="M4.6 25.2 L7.4 8.4 L14.8 17.8 L22 5.4 L29.2 17.8 L36.6 8.4 L39.4 25.2 Z"'
+      + ' fill="url(#' + g + 'G)" stroke="#8A4B08" stroke-width=".9" stroke-linejoin="round"/>'
+      + '<path class="gloss" d="M4.6 25.2 L7.4 8.4 L14.8 17.8 L22 5.4 L29.2 17.8 L36.6 8.4 L39.4 25.2 Z"'
+      + ' fill="url(#' + g + 'S)"/>'
+      + '<rect x="3.4" y="23.4" width="37.2" height="7" rx="2.4" fill="url(#' + g + 'B)"'
+      + ' stroke="#8A4B08" stroke-width=".9"/>'
+      + '<rect x="5.2" y="24.5" width="33.6" height="1.4" rx=".7" fill="#FFF7CC" opacity=".7"/>'
+      + '<rect x="11.5" y="25.4" width="4" height="4" rx=".9" transform="rotate(45 13.5 27.4)"'
+      + ' fill="#E11D48" stroke="#7F1D1D" stroke-width=".45"/>'
+      + '<rect x="20" y="25.4" width="4" height="4" rx=".9" transform="rotate(45 22 27.4)"'
+      + ' fill="#2563EB" stroke="#1E3A8A" stroke-width=".45"/>'
+      + '<rect x="28.5" y="25.4" width="4" height="4" rx=".9" transform="rotate(45 30.5 27.4)"'
+      + ' fill="#10B981" stroke="#065F46" stroke-width=".45"/>'
+      + '<circle cx="14.8" cy="17.4" r="1.7" fill="#E11D48" stroke="#7F1D1D" stroke-width=".4"/>'
+      + '<circle cx="29.2" cy="17.4" r="1.7" fill="#10B981" stroke="#065F46" stroke-width=".4"/>'
+      + '<circle cx="7.4" cy="7.2" r="2.7" fill="url(#' + g + 'G)" stroke="#8A4B08" stroke-width=".7"/>'
+      + '<circle cx="22" cy="4.2" r="3.1" fill="url(#' + g + 'G)" stroke="#8A4B08" stroke-width=".7"/>'
+      + '<circle cx="36.6" cy="7.2" r="2.7" fill="url(#' + g + 'G)" stroke="#8A4B08" stroke-width=".7"/>'
+      + '<circle cx="21" cy="3.1" r=".9" fill="#FFFDF0" opacity=".95"/>'
+      + '<circle cx="6.7" cy="6.4" r=".75" fill="#FFFDF0" opacity=".9"/>'
+      + '<circle cx="35.9" cy="6.4" r=".75" fill="#FFFDF0" opacity=".9"/>'
+      + '</svg></span>';
+  }
+
   function renderWeek(){
     var w = cur;
     wkTitle.textContent = (w + 1) + "주차";
@@ -2492,8 +2571,7 @@
       html += '<div class="trow" data-p="' + p + '" role="button" tabindex="0" aria-label="' + PEOPLE[p] + ' ' + (w + 1) + '주차'
         + (isLeader ? ' 1위 ' + fmtKm(rec.sum) + 'km' : '') + ' 상세 입력으로 이동">'
         + '<div class="tname">'
-        + '<span class="crown' + (isLeader ? ' on' : '') + '" aria-hidden="true"'
-        + (isLeader ? ' title="' + (w + 1) + '주차 1위 · ' + fmtKm(rec.sum) + 'km"' : '') + '>👑</span>'
+        + crownMarkup(p, isLeader ? ((w + 1) + '주차 1위 · ' + fmtKm(rec.sum) + 'km') : '')
         + '<span class="nm">' + PEOPLE[p] + '</span>'
         + '</div>'
         + '<div class="tsum ' + rec.status + '"><b>' + fmtKm(rec.sum) + '</b><small>km</small><em>' + fmtPct(rec.rate) + '%</em></div>'
