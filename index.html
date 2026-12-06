@@ -414,10 +414,12 @@
   .mrow{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:9px;align-items:center;
     padding:9px 2px;border-bottom:1px solid #F1F5F9;position:relative;overflow:hidden}
   .mrow:last-child{border-bottom:0}
-  .mrow.lead{min-height:calc(var(--wr) + 44px);align-content:end;
-    padding:calc(var(--wr)*.34) 6px 9px;border-radius:12px;border-bottom:0;
+  .mrow.lead{min-height:calc(var(--wr) + 78px);align-content:end;
+    padding:8px 6px 10px;border-radius:12px;border-bottom:0;
     background:linear-gradient(180deg,rgba(255,249,219,.92),rgba(255,252,240,.5) 60%,rgba(255,255,255,0) 100%)}
   .mrow.lead > .mrank,.mrow.lead > .mbody,.mrow.lead > .mkm{position:relative;z-index:1}
+  /* 월간 1등 행: 왕관을 행 위쪽에 두고 이름·km 는 그 아래에 — 숫자 1 받침대까지 보이게 */
+  .mrow.lead .wreath.crown1{top:6px;transform:translate(-50%,0)}
   .mrank{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
     font-size:10.5px;font-weight:800;background:#F1F5F9;color:#64748B;font-variant-numeric:tabular-nums}
   .mrow.lead .mrank{background:rgba(255,255,255,.9);color:#B45309;box-shadow:0 0 0 1px rgba(253,230,138,.9)}
