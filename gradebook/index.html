@@ -293,7 +293,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
   /* ───────── A4 preview ───────── */
   .prevwrap{margin-top:2px;background:#8A90A0;border-radius:16px;padding:16px;overflow:hidden;position:relative;
     background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.22) 1px,transparent 0);background-size:14px 14px}
-  .previn{transform-origin:top center;will-change:transform;margin:0 auto}
+  .previn{transform-origin:top center;margin:0 auto}
   .sheet{
     width:794px;min-height:1123px;background:#fff;color:#111827;position:relative;
     padding:44px 46px 40px;font-size:13px;line-height:1.5;letter-spacing:-.01em;
@@ -1830,7 +1830,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
     if (!sheets.length) { wrap.style.height = ''; host.style.transform = ''; return; }
     const avail = Math.max(200, wrap.clientWidth - 32);
     const scale = Math.min(1, avail / 794);
-    host.style.transform = 'scale(' + scale + ')';
+    host.style.transform = scale > 0.995 ? 'none' : 'scale(' + scale + ')';
     host.style.transformOrigin = 'top center';
     host.style.marginLeft = 'auto';
     host.style.marginRight = 'auto';
