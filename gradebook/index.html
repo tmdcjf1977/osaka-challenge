@@ -2504,7 +2504,7 @@ td.tv.lo{color:#B91C1C;font-weight:800}
       U.rr = rid;
       ctl.innerHTML = gradeSel +
         '<label class="field"><span>기준 회차</span><select id="rpRound">' + G().rounds.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === rid ? ' selected' : '') + '>' + esc(x.name) + ' · ' + x.total + '문항</option>').join('') + '</select></label>' +
-        '<label class="field"><span>학년 재적</span><input value="' + G().classes.length + '반 · ' + G().classes.reduce((p, x) => p + x.students.length, 0) + '명" readonly></label>';
+        '<label class="field"><span>학년 구성</span><input value="' + G().classes.length + '반 · ' + G().classes.reduce((p, x) => p + x.students.length, 0) + '명" readonly tabindex="-1"></label>';
       host.innerHTML = gradeSheet(G(), rid);
       $('#repComment').value = '';
       $('#btnPdfAll').classList.remove('hidden');
