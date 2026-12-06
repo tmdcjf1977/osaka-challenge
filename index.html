@@ -332,9 +332,9 @@
   @keyframes wreathTwinkle{0%,100%{opacity:0;transform:scale(.3) rotate(-25deg)}50%{opacity:1;transform:scale(1) rotate(18deg)}}
   /* 1위 행 요일 카드: 반투명 바탕 — 뒤의 월계관이 비치되 숫자·오운완은 또렷하게 */
   .trow.lead{padding-bottom:17px}
-  .trow.lead .dc{background:rgba(255,255,255,.66);border-color:rgba(226,232,240,.62)}
-  .trow.lead .dc.on{background:rgba(255,255,255,.68)}
-  .trow.lead .dc.locked{background:rgba(238,242,247,.66);border-color:rgba(232,237,243,.72)}
+  .trow.lead .dc{background:rgba(255,255,255,.58);border-color:rgba(226,232,240,.6)}
+  .trow.lead .dc.on{background:rgba(255,255,255,.6)}
+  .trow.lead .dc.locked{background:rgba(238,242,247,.6);border-color:rgba(232,237,243,.7)}
   .trow.lead .dc.today{background:rgba(239,246,255,.7);border-color:#93C5FD}
   .trow.lead .dc b,.trow.lead .dc span,.trow.lead .dc em{text-shadow:0 0 3px #fff,0 0 6px rgba(255,255,255,.92)}
   /* 1위 행 이름·오운완 횟수·벌금 글자: 금빛 위에서도 읽히도록 흰 테두리 광택만 준다(자리 이동 없음) */
@@ -2565,8 +2565,8 @@
       + '<stop offset="0" stop-color="#FFE066"/><stop offset=".5" stop-color="#D98A0B"/>'
       + '<stop offset="1" stop-color="#8A5A06"/></linearGradient>'
       + '<linearGradient id="' + g + 'N" x1=".1" y1="0" x2=".55" y2="1">'
-      + '<stop offset="0" stop-color="#FFFDE9"/><stop offset=".2" stop-color="#FFE96F"/>'
-      + '<stop offset=".52" stop-color="#F7B71C"/><stop offset=".8" stop-color="#DB8D06"/><stop offset="1" stop-color="#A96305"/></linearGradient>'
+      + '<stop offset="0" stop-color="#FFE27A"/><stop offset=".22" stop-color="#FFCE33"/>'
+      + '<stop offset=".55" stop-color="#F0A312"/><stop offset=".82" stop-color="#C87C05"/><stop offset="1" stop-color="#965704"/></linearGradient>'
       + '<linearGradient id="' + g + 'HL" x1="0" y1="0" x2="0" y2="1">'
       + '<stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity=".25"/>'
       + '<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
@@ -2589,7 +2589,7 @@
       + '<g transform="translate(60 72) scale(.8) translate(-60 -72)">'
       + '<path d="' + num + '" transform="translate(1.8 2.1)" fill="#B0740A" opacity=".95"/>'
       + '<path d="' + num + '" fill="url(#' + g + 'N)" stroke="#A96305" stroke-width=".75" stroke-linejoin="round"/>'
-      + '<path d="M58.6 47.4 L61.4 47.4 L61.4 86.8 L58.6 86.8 Z" fill="url(#' + g + 'HL)" opacity=".8"/>'
+      + '<path d="M58.6 47.4 L61.4 47.4 L61.4 86.8 L58.6 86.8 Z" fill="url(#' + g + 'HL)" opacity=".4"/>'
       + '</g>'
       + '</svg>'
       + '<span class="spark sp1">\u2726</span><span class="spark sp2">\u2726</span>'
