@@ -1026,7 +1026,6 @@
   var SPORT_MIN_MINUTES = 30;   /* 기타운동 인정 최소 시간(분) */
   var SPORT_KM_CREDIT = 0;      /* 기타운동 30분 이상 인정 거리(km) — 주간 누적에 더하지 않는다 */
   var SPORT_OW_CREDIT = 1;      /* 기타운동 30분 이상 인정 오운완 횟수 */
-  var SPORT_KM_CREDIT_LEGACY = 5;   /* 서버(Code.gs) 재배포 전에만 쓰는 예전 5km 환산 */
   var SPORT_MAX_MINUTES = 1440; /* 하루(24시간) 넘는 입력은 무시 */
   var SPORT_SEL_KEY = "osaka_sport_v1";
   var SPORT_LOG_KEY = "osaka_sport_log_v1";
@@ -1156,7 +1155,6 @@
       + '· 예상은 남은 날짜에 오운완을 더 채우면 줄어들고, <b>마감 뒤에는 둘 다 채우지 못한 경우 ' + fmtWon(base) + '</b>입니다<br>'
       + '· <b>오운완 1회</b>: 그날 <b>0km 초과</b> 달리기 기록이 있으면 1회(<b>거리 무관</b> · 5km 미만도 인정), 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>' + SPORT_MIN_MINUTES + '분 이상</b>도 1회 — 그 날짜에 <b>오운완 도장</b>이 찍힙니다'
       + '<br>· <b>기타운동 거리</b>: 30분 이상 인증해도 거리는 <b>0km</b> — <b>주간 25km 누적에 더하지 않고</b> 오운완 1회와 예상 벌금 차감(' + fmtWon(fineStep()) + ')에만 들어갑니다'
-      + (owFlagSupported() ? '' : '<br>· ⚠️ <b>서버(Code.gs) 재배포 전</b>이라 지금 기타운동은 예전처럼 <b>5km</b>로 저장됩니다 — 재배포하면 이 화면부터 0km + 오운완 1회로 동작합니다')
       + '<br>· <b>–</b>: 아직 시작하지 않은 주 (회색)';
   }
 
@@ -1186,8 +1184,36 @@
     if (!isFinite(n)) return 0;
     return n >= SPORT_MIN_MINUTES ? SPORT_OW_CREDIT : 0;
   }
-  /* 연결된 서버가 오운완 표시(ow)를 아는지 — 모르면 기타운동을 예전 5km 로 저장한다 */
-  function owFlagSupported(){ return !hasServer || state.owSupported === true || !state.loaded; }
+  /* ── 기타운동 인증 표시 보조 기록 ──
+     서버(Code.gs)가 아직 오운완 표시(ow)를 돌려주지 않는 동안에도 기타운동 30분 이상 인증이
+     화면에서 사라지지 않도록 이 브라우저(localStorage)에 하루치씩 따로 남긴다.
+       키  "osaka_cross_v1:{주}:{사람}:{요일}"   값  {"sport":"stairs","min":35,...}
+     그 칸이 0km 기록일 때만 오운완 1회로 센다 — 다른 값(달리기 km·빈칸)으로 바뀌면 서버 값이 진실이다. */
+  var CROSS_KEY_PREFIX = "osaka_cross_v1:";
+  function crossKeyOf(w, p, d){ return CROSS_KEY_PREFIX + w + ":" + p + ":" + d; }
+  function crossRecorded(w, p, d){
+    var raw = null;
+    try{ raw = localStorage.getItem(crossKeyOf(w, p, d)); }catch(err){ raw = null; }
+    if (!raw) return false;
+    var o = null;
+    try{ o = JSON.parse(raw); }catch(err2){ o = null; }
+    return !!(o && typeof o.min === "number" && o.min >= SPORT_MIN_MINUTES);
+  }
+  function rememberCross(w, p, d, mins){
+    try{ localStorage.setItem(crossKeyOf(w, p, d), JSON.stringify({ sport: sport, min: mins, at: new Date().getTime() })); }catch(err){}
+  }
+  /* 저장된 기타운동 인증의 분 — 화면을 다시 열어도 분 칸에 되살려 지우기·수정이 되게 한다 */
+  function crossMinutes(w, p, d){
+    var raw = null;
+    try{ raw = localStorage.getItem(crossKeyOf(w, p, d)); }catch(err){ raw = null; }
+    if (!raw) return 0;
+    var o = null;
+    try{ o = JSON.parse(raw); }catch(err2){ o = null; }
+    return (o && typeof o.min === "number" && o.min >= SPORT_MIN_MINUTES) ? o.min : 0;
+  }
+  function forgetCross(w, p, d){
+    try{ localStorage.removeItem(crossKeyOf(w, p, d)); }catch(err){}
+  }
   function sportEntry(w, p, d){ return sportLog[sportKeyOf(w, p, d)] || null; }
   function writeSportLog(){
     try{ localStorage.setItem(SPORT_LOG_KEY, JSON.stringify(sportLog)); }catch(err){}
@@ -1214,10 +1240,9 @@
     if (box.innerHTML !== html) box.innerHTML = html;
     var note = document.getElementById("sportNote");
     if (note){
-      var legacyNote = owFlagSupported() ? "" : " · 서버(Code.gs) 재배포 전이라 30분 이상은 예전처럼 5km로 저장";
-      note.textContent = (isCrossSport(sport)
+      note.textContent = isCrossSport(sport)
         ? (sportDef(sport).name + " = 분 입력 · " + SPORT_MIN_MINUTES + "분 이상 인증 시 거리 0km · 오운완 1회")
-        : ("달리기 = km 입력 (0km 초과면 오운완 1회 · 거리 무관) · 기타운동 = 분 입력 (" + SPORT_MIN_MINUTES + "분 이상 → 거리 0km · 오운완 1회)")) + legacyNote;
+        : ("달리기 = km 입력 (0km 초과면 오운완 1회 · 거리 무관) · 기타운동 = 분 입력 (" + SPORT_MIN_MINUTES + "분 이상 → 거리 0km · 오운완 1회)");
     }
   }
   /* 한 날짜 칸의 오른쪽 상태 칩 (마감 / PIN / 환산 / 저장됨) */
@@ -1253,8 +1278,8 @@
   function isOwunwanDay(w, p, d){
     var v = state.daily[w][p][d];
     if (typeof v === "number" && v > 0) return true;            /* 0km 초과 달리기 */
-    if (state.ow && state.ow[w] && state.ow[w][p]) return !!state.ow[w][p][d];   /* 기타운동 30분 이상 */
-    return false;
+    if (state.ow && state.ow[w] && state.ow[w][p] && state.ow[w][p][d]) return true;   /* 서버가 준 오운완 표시 */
+    return (v === 0 && crossRecorded(w, p, d));                 /* 기타운동 30분 이상 (0km) */
   }
   /* 주간 오운완 횟수 — 0km 초과 달리기 또는 기타운동 30분 이상 인증한 날 수 */
   function weekOwunwan(w, p){
@@ -1649,8 +1674,8 @@
     state.target = (typeof res.target === "number" && res.target > 0) ? res.target : 25;
     state.penalty = (typeof res.penalty === "number" && res.penalty >= 0) ? res.penalty : 10000;
     state.daily = normalizeDaily(res.daily);
-    /* ow(오운완 표시)는 새 Code.gs 만 내려준다. 없으면 0km 초과 기록만으로 판정하고
-       기타운동은 예전처럼 5km 로 저장한다(서버 재배포 전 과도기). */
+    /* ow(오운완 표시)는 새 Code.gs 만 내려준다. 없으면(version 2) 0km 초과 달리기 기록과
+       이 브라우저에 남긴 기타운동 인증 기록으로 판정한다 — 거리는 어느 쪽이든 0km 그대로다. */
     state.owSupported = !!(res.ow || res.owSupported === true);
     state.ow = normalizeOw(res.ow, state.daily);
     /* pinSet 이 없으면 = PIN 을 모르는 구버전 서버 (잠금 UI 를 켜지 않고 재배포 안내만) */
@@ -2243,6 +2268,10 @@
       var inp;
       if (cross){
         var draft = sportDraft[draftKeyOf(w, p, d)];
+        if ((draft === null || draft === undefined || draft === "") && v === 0){
+          var savedMin = crossMinutes(w, p, d);   /* 저장된 0km 인증의 분 — 다시 열어도 보이고 지울 수 있게 */
+          if (savedMin) draft = String(savedMin);
+        }
         draft = (draft === null || draft === undefined) ? "" : String(draft).replace(/"/g, "&quot;");
         inp = '<div class="dinput"><input class="min" type="number" inputmode="numeric" min="0" step="1" data-d="' + d + '"'
           + ' data-unit="min" value="' + draft + '" placeholder="예: 35"' + dis
@@ -2480,6 +2509,7 @@
     state.daily[cur][sel][d] = v;
     /* 달리기 입력은 오운완 표시를 0km 초과 여부로 다시 정한다(기타운동 인증은 지워진다) */
     state.ow[cur][sel][d] = (typeof v === "number" && v > 0);
+    forgetCross(cur, sel, d);
     queueSave(cur, sel, d, v, false);
     if (!wasComplete && weekComplete(cur, sel)) pendingCelebrate[cur + ":" + sel] = true;
     renderNavs();
@@ -2511,7 +2541,7 @@
 
   /* 기타운동 입력 — 분을 받아 30분 이상이면 거리 0km + 오운완 1회로 저장한다.
      30분 미만은 저장하지 않는다(기존 기록 보호). 비우면 빈 값(null) + 오운완 해제.
-     서버(Code.gs)가 아직 오운완 표시를 모르면 예전처럼 5km 로 저장한다(재배포 전 과도기). */
+     거리는 서버 version 과 무관하게 항상 0km — 5km 같은 km 환산은 쓰지 않는다. */
   function handleSportInput(inp, d){
     var w = cur, p = sel, key = draftKeyOf(w, p, d);
     var raw = String(inp.value === null || inp.value === undefined ? "" : inp.value);
@@ -2521,6 +2551,7 @@
     renderSportConv();
     if (mins === null){
       /* 빈 값 = 빈 칸 저장 (저장된 기록이 있을 때만) */
+      forgetCross(w, p, d);
       setSportEntry(w, p, d, null);
       if (state.daily[w][p][d] !== null || isOwunwanDay(w, p, d)){
         state.daily[w][p][d] = null;
@@ -2536,10 +2567,10 @@
       /* 30분 미만 = 인정 없음 → 저장하지 않고 기존 기록을 지킨다 */
       return;
     }
-    var legacy = !owFlagSupported();
-    var km = legacy ? SPORT_KM_CREDIT_LEGACY : minToKm(mins);
-    var ow = legacy ? false : (minToOw(mins) > 0);
+    var km = minToKm(mins);        /* 30분 이상이면 0km */
+    var ow = minToOw(mins) > 0;    /* 30분 이상이면 오운완 1회 */
     setSportEntry(w, p, d, { sport: sport, min: mins, km: km, ow: ow });
+    rememberCross(w, p, d, mins);
     if (sameValue(km, state.daily[w][p][d]) && !!state.ow[w][p][d] === !!ow){
       renderNavs(); renderHero(); updateInputSummary(); renderChips();
       refreshDayStat(d);
@@ -2552,9 +2583,7 @@
     if (!wasComplete && weekComplete(w, p)) pendingCelebrate[w + ":" + p] = true;
     renderNavs(); renderHero(); updateInputSummary(); renderChips();
     refreshDayStat(d);
-    toast(legacy
-      ? "✓ " + sportDef(sport).name + " " + mins + "분 → 5km 저장 (서버 재배포 후 0km + 오운완 1회로 바뀝니다)"
-      : "✓ " + sportDef(sport).name + " " + mins + "분 → 거리 0km · 오운완 1회로 저장합니다", "ok");
+    toast("✓ " + sportDef(sport).name + " " + mins + "분 → 거리 0km · 오운완 1회로 저장합니다", "ok");
   }
 
   /* 운동 종류 선택 */
