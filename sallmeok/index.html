@@ -1824,10 +1824,9 @@
     var cpDel = t.closest("[data-cp-del]");
     if(cpDel){
       if(cpDel.dataset.armed !== "1"){
+        $$("[data-cp-del]").forEach(function(b){ b.dataset.armed = "0"; b.textContent = "삭제"; });
         cpDel.dataset.armed = "1";
         cpDel.textContent = "한 번 더 누르면 삭제";
-        clearTimeout(cpDel._t);
-        cpDel._t = setTimeout(function(){ cpDel.dataset.armed = "0"; cpDel.textContent = "삭제"; }, 3000);
         return;
       }
       try{ localStorage.removeItem(CP_PREFIX + cpDel.dataset.cpDel); }catch(err){}
