@@ -657,6 +657,7 @@
   .dday-badge{flex:0 0 auto;font-family:var(--mono);font-size:9px;font-weight:800;padding:2px 5px;border-radius:5px;
     background:var(--amber-soft);color:var(--amber);white-space:nowrap}
   .dday-badge.today{background:var(--hot);color:#fff}
+  .dday-badge.money{background:var(--green-soft);color:var(--green)}
   .opp .o-soon{font-family:var(--mono);font-size:8.5px;font-weight:800;color:var(--hot);border:1px solid var(--hot);
     border-radius:3px;padding:0 3px;line-height:1.4}
   .cp-form{display:grid;gap:7px}
@@ -1311,6 +1312,21 @@
     });
     return best;
   }
+  /* "익월 10일 지급"·"매월 20일" 같은 지급 예정일까지 남은 일수 */
+  function payDaySoon(p){
+    var txt = [p && p.threshold, p && p.note].join(" ");
+    var m = txt.match(/(\d{1,2})\s*일\s*(?:지급|입금|정산|출금)/) ||
+            txt.match(/(?:지급|입금|정산|출금)[^0-9]{0,6}(\d{1,2})\s*일/);
+    if(!m) return null;
+    var day = parseInt(m[1], 10);
+    if(!(day >= 1 && day <= 31)) return null;
+    var today = DATA && DATA.today ? isoToDate(DATA.today) : null;
+    if(!today || isNaN(today)) return null;
+    var y = today.getFullYear(), mo = today.getMonth();
+    var d = new Date(y, mo, day);
+    if(d < today) d = new Date(y, mo + 1, day);
+    return Math.round((d - today) / 86400000);
+  }
   function renderPanels(){
     var P = (DATA && DATA.panels) || {};
     var items = P.items || [];
@@ -1336,10 +1352,12 @@
       var codeKey = CODE + (p.no || p.name);
       var safe = isSafePanel(p);
       var soon = soonestDue(p);
+      var pay = payDaySoon(p);
       return '<article class="pcard'+(p.status==="active"?"":" off")+'">'+
         '<div class="ptop"><span class="pno">'+esc(p.no)+'</span><h3>'+esc(p.name)+'</h3>'+
         (safe ? '<span class="badge safe">조회만</span>' : '')+
         '<span class="badge '+st.cls+'">'+st.text+'</span>'+
+        (pay !== null && pay <= 3 ? '<span class="dday-badge money">지급 '+(pay === 0 ? "오늘" : "D-"+pay)+'</span>' : '')+
         (soon !== null && soon <= 3 ? '<span class="dday-badge'+(soon === 0 ? " today" : "")+'">'+(soon === 0 ? "오늘 마감" : "D-"+soon)+'</span>' : '')+'</div>'+
         '<div class="prow"><span>보유 적립금</span>'+pts+'</div>'+
         '<p class="pcond"><b>환급 기준</b>'+esc(cond)+'</p>'+note+ opps+
@@ -2053,11 +2071,22 @@
 
   /* 전체 목록 받기: 첫 화면 축약본(initialData) 뒤에 붙인다 */
   var hydrating = false;
+  function fetchDataJson(){
+    var primary = STATIC ? "data.json" : "api/data";
+    return fetch(primary, {cache:"no-store", headers:{"Accept":"application/json"}})
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .catch(function(){
+        if(primary === "data.json") return null;
+        /* 백엔드가 없거나 닿지 않는 정적 환경 — 같은 폴더의 data.json을 시도한다 */
+        return fetch("data.json", {cache:"no-store", headers:{"Accept":"application/json"}})
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .catch(function(){ return null; });
+      });
+  }
   function hydrate(){
     if(hydrating) return Promise.resolve(false);
     hydrating = true;
-    return fetch(STATIC ? "data.json" : "api/data", {cache:"no-store", headers:{"Accept":"application/json"}})
-      .then(function(r){ return r.json(); })
+    return fetchDataJson()
       .then(function(d){
         if(d && d.hot){ DATA = d; render(); return true; }
         return false;
