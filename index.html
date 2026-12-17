@@ -104,6 +104,8 @@
   .wchip[aria-current="true"]{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.28)}
   .wchip[aria-current="true"] span{color:#DBEAFE}
   .wchip[aria-current="true"] .dot{background:#fff}
+  .navlegend{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;font-weight:700;color:var(--muted);margin:-8px 2px 12px}
+  .navlegend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
 
   /* ── person chips ─────────────────────── */
   .pchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin-top:12px}
@@ -746,6 +748,7 @@
     </div>
 
     <div class="weeknav" id="weekNav"></div>
+    <div class="navlegend" aria-label="주차 점 범례"><span><i style="background:var(--green)"></i>달성</span><span><i style="background:var(--amber)"></i>진행·입력 중</span><span><i style="background:var(--red)"></i>마감 미달</span><span><i style="background:#CBD5E1"></i>예정·기록 없음</span></div>
 
     <div class="card">
       <div class="chead">
@@ -788,7 +791,7 @@
       <div class="sumgrid">
         <div class="sg"><div class="k">주 합계</div><div class="v" id="inSum">0<small>km</small></div></div>
         <div class="sg"><div class="k">오운완 (0km 초과·30분↑)</div><div class="v" id="inOw">0<small>/5회</small></div><div class="owdots" id="inOwDots"></div></div>
-        <div class="sg"><div class="k">달성률 (목표 25km)</div><div class="v" id="inRate">0<small>%</small></div></div>
+        <div class="sg"><div class="k">달성률 (거리 · 오운완)</div><div class="v" id="inRate">0<small>%</small></div></div>
         <div class="sg"><div class="k" id="inPenK">벌금</div><div class="v won" id="inPen">–</div></div>
       </div>
       <div class="prog" id="inProg"><i id="inBar"></i><span class="tick"></span></div>
@@ -809,17 +812,19 @@
       </div>
       <div id="inWeekChart" style="margin-top:14px"></div>
       <div id="inChartLegend"></div>
-      <p class="hint">라벨은 <b>W1~W13</b>과 그 주 달성률(%)입니다. <b>초록</b> 100% 이상 · <b>노랑</b> 70~99% · <b>빨강</b> 70% 미만 · <b>회색</b>은 예정(시작 전) 주차. 진행 중인 주차는 현재까지 누적 기록 기준입니다.</p>
+      <p class="hint">라벨은 <b>W1~W13</b>과 그 주 <b>거리 달성률(%)</b>입니다(오운완 달성률은 막대에 마우스를 올리면 함께 표시). <b>초록</b> 100% 이상 · <b>노랑</b> 70~99% · <b>빨강</b> 70% 미만 · <b>회색</b>은 예정(시작 전) 주차. 진행 중인 주차는 현재까지 누적 기록 기준입니다.</p>
     </div>
 
     <div class="card">
       <h3>입력 규칙</h3>
       <p class="hint">
-        · 각 날짜 칸은 <b>그 날짜 23:59:59</b>(한국 시간)가 지나면 자동으로 <b>🔒 마감</b> 처리되고 수정할 수 없습니다.<br>
+        · 각 날짜 칸은 <b>그 날짜 23:59:59</b>(한국 시간)가 지나면 자동으로 <b>⏱ 마감</b> 처리되고 수정할 수 없습니다. (🔒는 PIN 잠금, ⏱는 시간 마감 표시입니다.)<br>
         · <b>입력·수정은 본인만</b>: 이름을 누른 뒤 그 사람의 <b>4자리 PIN</b>을 처음 한 번 설정하면, 그 다음부터는 그 기기에서 바로 입력됩니다. 조회(누적·차트·벌금)는 누구나 볼 수 있습니다. 공용 기기라면 <b>🔒 잠금</b>을 눌러 이 기기에 기억된 PIN을 지우세요.<br>
         · 아직 마감 전인 날짜는 <b>23:59 마감</b> 표시와 남은 시간이 1초 단위로 갱신됩니다.<br>
         · <b>운동 종류</b>: <b>달리기</b>는 거리(km), <b>기타운동(계단오르기 · 천국의계단 · 실내자전거)</b>은 시간(분)을 입력합니다. 기타운동은 <b>30분 이상 인증 시 거리 0km + 오운완 1회</b>(30분 미만은 미인정, 주간 25km 누적에는 0km로 반영)로 저장되고, 입력하는 즉시 결과가 표시됩니다.<br>
         · <b>마감된 날짜의 빈 칸은 0km</b>로 계산됩니다(기록을 안 넣은 날 = 안 뛴 날).<br>
+        · <b>같은 날 중복 기록</b>: 하루 한 칸이라 <b>마지막으로 저장한 기록만</b> 남습니다. 달리기를 저장하면 그날 기타운동 인증은 지워지고, 기타운동 30분 이상을 저장하면 그날 거리는 <b>0km로 덮어써집니다</b>. 하루 오운완은 최대 <b>1회</b>입니다. 기타운동 <b>30분 미만은 저장되지 않고</b> 기존 기록이 그대로 유지됩니다.<br>
+        · <b>마감 후 정정</b>: 마감된 날짜는 직접 수정할 수 없습니다. 오입력이 있으면 <b>운영자에게 정정을 요청</b>하세요(이름·날짜·기존 값·정정 값·사유). 실제 반영은 운영자가 서버 기록을 정정한 뒤 동기화로 표시됩니다.<br>
         · <b>오운완 1회</b>: 그날 <b>0km 초과</b> 달리기 기록이 있으면 1회 — 달리기 <b>거리는 무관</b>하고(5km 미만도 인정), 기타운동 <b>30분 이상</b>도 1회로 인정됩니다(거리는 <b>0km</b>). 그 날짜에 <b>오운완 도장</b>이 찍힙니다.<br>
         · <b>주간 달성(벌금 ₩0)</b>: 주간 누적 <b>25km 이상</b>과 <b>오운완 5회 이상</b>을 <b>둘 다</b> 채워야 합니다. 둘 다 채우면 그 주차 <b>운동 완료 축하</b> 배너가 뜨고 다음 주를 응원합니다.<br>
         · <b>확정 벌금</b>: 주 마감(일요일 23:59) 때 둘 중 하나라도 미달이면 <b>₩10,000 전액</b> 부과 — 25km를 채웠어도 오운완이 5회 미만이면 전액입니다.<br>
@@ -835,6 +840,7 @@
   <!-- ══════════ 주차 현황 ══════════ -->
   <section id="view-week" role="tabpanel" aria-labelledby="tab-week" class="hidden">
     <div class="weeknav" id="weekNav2"></div>
+    <div class="navlegend" aria-label="주차 점 범례"><span><i style="background:var(--green)"></i>달성</span><span><i style="background:var(--amber)"></i>진행·입력 중</span><span><i style="background:var(--red)"></i>마감 미달</span><span><i style="background:#CBD5E1"></i>예정·기록 없음</span></div>
 
     <div class="card">
       <div class="chead">
@@ -862,7 +868,7 @@
       </div>
       <div id="weekPctChart" style="margin-top:13px"></div>
       <div id="weekPctLegend"></div>
-      <p class="hint">가로 막대 길이는 그 주 <b>주간 목표 대비 달성률</b>입니다. 점선(100%)을 넘고 <b>오운완 5회</b>까지 채우면 그 주 벌금은 없습니다. 100%를 넘어도 오운완이 5회 미만이면 달성이 아닙니다.</p>
+      <p class="hint">가로 막대 길이는 그 주 <b>주간 목표 대비 거리 달성률</b>이고, 오른쪽에 <b>오운완 달성률</b>을 함께 표시합니다. 점선(100%)을 넘고 <b>오운완 5회</b>까지 채우면 그 주 벌금은 없습니다. 100%를 넘어도 오운완이 5회 미만이면 달성이 아닙니다.</p>
     </div>
   </section>
 
@@ -917,7 +923,7 @@
     <div class="statgrid">
       <div class="stat"><div class="k">팀 누적 거리</div><div class="v" id="dKm">0<small>km</small></div><div class="s" id="dKmSub">–</div></div>
       <div class="stat"><div class="k">예상 벌금(오운완 기준)</div><div class="v" id="dPen">–</div><div class="s" id="dPenSub">확정 예정 – · 확정 –</div></div>
-      <div class="stat"><div class="k">경과 주차 달성률</div><div class="v" id="dRate">0<small>%</small></div><div class="s">진행·마감 주차 기준</div></div>
+      <div class="stat"><div class="k">누적 달성률 (거리 · 오운완)</div><div class="v" id="dRate">0<small>%</small></div><div class="s">진행·마감 주차 기준</div></div>
       <div class="stat"><div class="k">확정 달성 / 미달</div><div class="v" id="dHit">0<small>/ 0주</small></div><div class="s">전원 합계</div></div>
     </div>
 
@@ -937,7 +943,7 @@
       <div class="chead">
         <div>
           <h3>달성률(%) 비교</h3>
-          <div class="sub" id="dashPctSub">주간(선택 주차)과 누적(경과 페이스) · 점선 = 목표 100%</div>
+          <div class="sub" id="dashPctSub">주간(선택 주차)과 누적(진행 주차 포함 페이스) · 점선 = 목표 100%</div>
         </div>
       </div>
       <div class="mchips" id="dashWeekChips" role="group" aria-label="주차 선택" style="margin-top:12px"></div>
@@ -946,11 +952,11 @@
         <div id="dashPctWeek"></div>
       </div>
       <div class="psec">
-        <div class="psec-h">누적 달성률 <b id="dashPctCumTitle">경과 1주</b><em id="dashPctCumMeta">–</em></div>
+        <div class="psec-h">누적 달성률 <b id="dashPctCumTitle">1주차 진행 중</b><em id="dashPctCumMeta">–</em></div>
         <div id="dashPctCum"></div>
       </div>
       <div id="dashPctLegend"></div>
-      <p class="hint">주간 = 해당 주 <b>주간 목표</b> 대비, 누적 = <b>경과 주차 × 주간 목표</b> 대비. 둘 다 100%면 페이스 유지입니다.</p>
+      <p class="hint">주간 = 해당 주 <b>주간 목표</b> 대비, 누적 = <b>진행·마감 주차 × 주간 목표</b> 대비. 막대는 거리 달성률, 오른쪽 숫자는 오운완 달성률 병기입니다. 둘 다 100%면 페이스 유지입니다.</p>
     </div>
 
     <div class="card">
@@ -1079,6 +1085,8 @@
   var SETTINGS_DEBOUNCE_MS = 700;  /* 목표·벌금 입력 디바운스 */
   var AUTO_SYNC_MS = 60000;        /* 1분마다 자동 동기화 */
   var MAX_KM = 9999;
+  var MAX_DAY_KM = 200;    /* 하루 거리 상한 — 이보다 크면 오입력으로 보고 저장하지 않는다 */
+  var CONFIRM_DAY_KM = 50; /* 하루 50km 초과는 저장 전 확인 (6.2 → 62 오입력 방지) */
 
   /* ═══════════════════════ 날짜 헬퍼 ═══════════════════════ */
   function addDays(d, n){ var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
@@ -1164,6 +1172,13 @@
   }
   function fmtWon(v){ return "₩" + Math.round(v).toLocaleString("ko-KR"); }
   function fmtPct(r){ return (Math.round(r * 1000) / 10).toFixed(1); }
+  /* 거리·오운완 달성률 병기 — 거리만 100%여도 오운완 미달이면 달성이 아님을 함께 보여준다 */
+  function dualRateText(rate, owRate){ return "거리 " + fmtPct(rate) + "% · 오운완 " + fmtPct(owRate) + "%"; }
+  /* 진행 중 주차 표현 — 현재 주차가 있으면 "N주차 진행 중", 없으면 경과 주차 */
+  function progressWeekText(){
+    var cw = currentWeekIdx();
+    return cw >= 0 ? (cw + 1) + "주차 진행 중" : "경과 " + elapsedWeeks() + "주";
+  }
   /* 벌금 규칙 문구 — 달성(25km + 오운완 5회) · 확정(마감 주 전액) · 예상(진행 주 = 오운완 횟수 차감)을 구분한다 */
   function penRuleText(){
     var base = state.penalty, step = fineStep();
@@ -1182,6 +1197,7 @@
       + parts.join(' · ') + ' · 5회 이상 ' + fmtWon(0) + ' (노랑)<br>'
       + '· 예상은 오운완 횟수만으로 계산합니다. <b>확정 예정액</b>은 지금 마감될 때 확정 규칙(둘 다 채워야 ₩0)으로 부과될 금액이며, 예상과 다를 수 있습니다<br>'
       + '· <b>오운완 1회</b>: 그날 <b>0km 초과</b> 달리기 기록이 있으면 1회(<b>거리 무관</b> · 5km 미만도 인정), 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>' + SPORT_MIN_MINUTES + '분 이상</b>도 1회 — 그 날짜에 <b>오운완 도장</b>이 찍힙니다'
+      + '<br>· <b>같은 날 중복</b>: 하루 한 칸이라 마지막 저장만 남습니다 — 달리기 저장 시 기타운동 인증 삭제, 기타운동 30분 이상 저장 시 거리 0km로 덮어씀. 하루 최대 오운완 1회, 30분 미만은 미저장(기존 기록 유지)'
       + '<br>· <b>기타운동 거리</b>: 30분 이상 인증해도 거리는 <b>0km</b> — <b>주간 25km 누적에 더하지 않고</b> 오운완 1회와 예상 벌금 차감(' + fmtWon(fineStep()) + ')에만 들어갑니다'
       + '<br>· <b>–</b>: 아직 시작하지 않은 주 (회색)';
   }
@@ -1270,7 +1286,7 @@
     if (note){
       note.textContent = isCrossSport(sport)
         ? (sportDef(sport).name + " = 분 입력 · " + SPORT_MIN_MINUTES + "분 이상 인증 시 거리 0km · 오운완 1회")
-        : ("달리기 = km 입력 (0km 초과면 오운완 1회 · 거리 무관) · 기타운동 = 분 입력 (" + SPORT_MIN_MINUTES + "분 이상 → 거리 0km · 오운완 1회)");
+        : ("달리기 = km 입력 (0km 초과면 오운완 1회 · 거리 무관) · 기타운동 = 분 입력 (" + SPORT_MIN_MINUTES + "분 이상 → 거리 0km · 오운완 1회) · 같은 날은 마지막 저장만 남음");
     }
   }
   /* 한 날짜 칸의 오른쪽 상태 칩 (마감 / PIN / 환산 / 저장됨) */
@@ -1284,7 +1300,7 @@
     else if (pinLocked && !locked) lb = pinSetFor(p)
       ? '<span class="lb lock">🔒 PIN 설정됨 · 인증 필요</span>'
       : '<span class="lb lock">🔓 PIN 미설정</span>';
-    else if (locked) lb = '<span class="lb lock">🔒 마감</span>';
+    else if (locked) lb = '<span class="lb lock">⏱ 마감</span>';
     else if (isToday) lb = '<span class="lb live">23:59 KST 마감<span class="cd" data-lock="' + lockAt(dt).getTime() + '"></span></span>';
     else lb = '<span class="lb open">23:59 KST 마감</span>';
     var extra = "";
@@ -1809,9 +1825,14 @@
 
   function setSyncState(kind, text){
     if (syncDot) syncDot.className = "syncdot" + (kind ? " " + kind : "");
-    if (text && syncMeta) syncMeta.textContent = text;
+    if (!text || !syncMeta) return;
+    /* 상태 라벨을 앞에 붙여 연결됨/동기화 중/실패를 한눈에 구분한다 */
+    if (kind === "ok" && text.indexOf("연결됨") !== 0 && text.indexOf("로컬") !== 0) text = "연결됨 · " + text;
+    else if (kind === "ing" && text.indexOf("동기화 중") !== 0) text = "동기화 중 · " + text;
+    else if (kind === "err" && text.indexOf("동기화 실패") !== 0 && text.indexOf("연결 실패") < 0) text = "동기화 실패 · " + text;
+    syncMeta.textContent = text;
   }
-  function touchSynced(serverText){
+  function touchSynced(serverText, saved){
     lastSyncMs = nowMs();
     var t = hms(new Date(lastSyncMs));
     if (!hasServer){
@@ -1820,7 +1841,8 @@
       return;
     }
     setSyncState("ok", "마지막 동기화 " + t + " KST" + (serverText ? " · 서버 " + String(serverText).slice(11) + " KST" : ""));
-    saveStateEl.textContent = "서버 저장 완료 · " + t + " KST";
+    /* 조회만 한 경우 저장 완료로 오표시하지 않는다 */
+    saveStateEl.textContent = saved ? ("서버 저장 완료 · " + t + " KST") : ("서버 조회 완료 · " + t + " KST");
   }
 
   /* 초기 로딩 오버레이 — 데이터가 오기 전 가짜 0값·벌금이 실제처럼 보이지 않게 가린다 */
@@ -1857,7 +1879,7 @@
       applyServerData(res);
       hideLoadVeil();
       renderAll({ skipInput: isTyping() });
-      touchSynced(res.serverTimeText);
+      touchSynced(res.serverTimeText, false);
       if (manual) toast("최신 데이터로 동기화했습니다", "ok");
     }, function(err){
       loadingData = false;
@@ -1915,6 +1937,7 @@
     var rec = {
       w: w, p: p, sum: sum, phase: ph, entered: weekEntered(w, p), ow: ow,
       rate: t > 0 ? sum / t : 0,
+      owRate: OWUNWAN_GOAL > 0 ? ow / OWUNWAN_GOAL : 0,
       status: "future", penType: "none", penalty: 0, deducted: 0, confirmedIfClosed: 0,
       achieved: weekAchieved(sum, ow)
     };
@@ -1968,6 +1991,9 @@
     o.km = Math.round(o.km * 100) / 100;
     o.total = o.confirmed + o.expected;
     o.rate = elapsedWeeks() > 0 ? o.km / (state.target * elapsedWeeks()) : 0;
+    o.ow = 0;
+    for (var w2 = 0; w2 < WEEK_COUNT; w2++) if (o.recs[w2].phase !== "future") o.ow += o.recs[w2].ow;
+    o.owRate = elapsedWeeks() > 0 ? o.ow / (OWUNWAN_GOAL * elapsedWeeks()) : 0;
     return o;
   }
   function teamPen(){
@@ -1981,6 +2007,9 @@
     t.km = Math.round(t.km * 100) / 100;
     var ew = elapsedWeeks();
     t.rate = ew > 0 ? t.km / (state.target * ew * PEOPLE.length) : 0;
+    t.ow = 0;
+    for (var p2 = 0; p2 < PEOPLE.length; p2++) t.ow += personPen(p2).ow;
+    t.owRate = ew > 0 ? t.ow / (OWUNWAN_GOAL * ew * PEOPLE.length) : 0;
     return t;
   }
   function teamWeek(w){
@@ -2078,7 +2107,7 @@
       var st = mode === "person" ? chipStatePerson(w, sel) : chipStateTeam(w);
       html += '<button class="wchip" data-w="' + w + '" data-state="' + st + '"'
             + ' aria-current="' + (w === cur) + '" aria-label="' + (w + 1) + '주차 ' + periodText(w)
-            + (weekPhase(w) === "future" ? ' 예정' : '') + '">"'
+            + (weekPhase(w) === "future" ? ' 예정' : st === "all" ? ' 달성' : st === "miss" ? ' 마감 미달' : st === "some" ? ' 진행·입력 중' : ' 기록 없음') + '">"'
             + '<span class="dot"></span><b>' + (w + 1) + '</b>'
             + '<span>' + md(weekStart(w)) + '</span></button>';
     }
@@ -2327,12 +2356,12 @@
         }
         draft = (draft === null || draft === undefined) ? "" : String(draft).replace(/"/g, "&quot;");
         inp = '<div class="dinput"><input class="min" type="number" inputmode="numeric" min="0" step="1" data-d="' + d + '"'
-          + ' data-unit="min" value="' + draft + '" placeholder="예: 35"' + dis
+          + ' data-unit="min" max="' + SPORT_MAX_MINUTES + '" value="' + draft + '" placeholder="예: 35"' + dis
           + ' aria-label="' + PEOPLE[p] + ' ' + (w + 1) + '주차 ' + DOW[d] + '요일 ' + sd.name + ' 시간(분)">'
           + '<span class="unit">분</span></div>';
       } else {
-        inp = '<div class="dinput"><input type="number" inputmode="decimal" min="0" step="0.01" data-d="' + d + '"'
-          + ' data-unit="km" value="' + (v === null ? "" : v) + '" placeholder="0.00"' + dis
+        inp = '<div class="dinput"><input type="number" inputmode="decimal" min="0" max="' + MAX_DAY_KM + '" step="0.01" data-d="' + d + '"'
+          + ' data-unit="km" value="' + (v === null ? "" : fmtKm(v)) + '" placeholder="0.00"' + dis
           + ' aria-label="' + PEOPLE[p] + ' ' + (w + 1) + '주차 ' + DOW[d] + '요일 거리(km)">'
           + '<span class="unit">km</span></div>';
       }
@@ -2349,7 +2378,7 @@
 
     /* 요약 */
     inSum.innerHTML = fmtKm(rec.sum) + '<small>km</small>';
-    inRate.innerHTML = fmtPct(rec.rate) + '<small>%</small>';
+    inRate.innerHTML = fmtPct(rec.rate) + '<small>%</small> · ' + fmtPct(rec.owRate) + '<small>%</small>';
     inRate.className = "v" + (rec.status === "hit" ? " green" : rec.status === "miss" ? " red" : rec.status === "progress" ? " amber" : "");
     renderOwStat(rec);
     var pi = penInfo(rec);
@@ -2369,7 +2398,8 @@
       note = "이 주차는 <b>마감</b>되었습니다. 주간 합계 <b>" + fmtKm(rec.sum) + "km</b> · 오운완 <b>" + rec.ow + "회</b> · "
            + (rec.status === "hit" ? fmtKm(t) + "km + 오운완 " + OWUNWAN_GOAL + "회 모두 달성 → <b>확정 벌금 " + fmtWon(0) + "</b>"
               : (rec.sum >= t ? fmtKm(t) + "km는 채웠지만 오운완 " + rec.ow + "회(" + OWUNWAN_GOAL + "회 미만) → <b>확정 벌금 " + fmtWon(rec.penalty) + "</b>"
-                 : fmtKm(t) + "km 미달(오운완 " + rec.ow + "회) → <b>확정 벌금 " + fmtWon(rec.penalty) + "</b>"));
+                 : fmtKm(t) + "km 미달(오운완 " + rec.ow + "회) → <b>확정 벌금 " + fmtWon(rec.penalty) + "</b>"))
+           + "<br>오입력이 있으면 운영자에게 정정을 요청하세요(이름·날짜·기존 값·정정 값·사유). 반영은 운영자 정정 후 동기화로 표시됩니다.";
     } else if (rec.phase === "now"){
       if (rec.status === "hit"){
         note = fmtKm(t) + "km + 오운완 " + OWUNWAN_GOAL + "회를 <b>모두 채웠습니다</b>. 이번 주 벌금은 없습니다 — 남은 날짜 기록은 자유.";
@@ -2551,7 +2581,7 @@
     }
     if (isLocked(cur, d)){
       restoreDayInput(inp, d);
-      toast("🔒 23:59 KST 마감된 날짜는 수정할 수 없습니다", "err");
+      toast("⏱ 23:59 KST 마감된 날짜는 수정할 수 없습니다 · 정정은 운영자에게 요청하세요", "err");
       return;
     }
     if (isCrossSport(sport)){ handleSportInput(inp, d); return; }
@@ -2559,7 +2589,12 @@
     var v = null;
     if (raw !== ""){
       var n = parseFloat(raw.replace(",", "."));
-      if (isFinite(n) && n >= 0) v = Math.min(MAX_KM, Math.round(n * 100) / 100);
+      if (!isFinite(n) || n < 0 || n > MAX_DAY_KM){
+        restoreDayInput(inp, d);
+        toast("거리는 0~" + MAX_DAY_KM + "km 사이로 입력하세요 · 저장하지 않았습니다", "err");
+        return;
+      }
+      v = Math.round(n * 100) / 100;   /* 소수 둘째 자리까지 반올림해 저장·표시 */
     }
     if (sameValue(v, state.daily[cur][sel][d])) return;
     var wasComplete = weekComplete(cur, sel);
@@ -2579,10 +2614,26 @@
     var inp = e.target;
     if (!inp || inp.tagName !== "INPUT" || !inp.hasAttribute("data-d")) return;
     var d = parseInt(inp.getAttribute("data-d"), 10);
-    if (isFinite(d)) flushSave(cur, sel, d);
-    if (isCrossSport(sport)) return;   /* 분 입력은 지우지 않고 그대로 둔다 */
+    if (!isFinite(d)) return;
+    if (isCrossSport(sport)){ flushSave(cur, sel, d); return; }   /* 분 입력은 지우지 않고 그대로 둔다 */
     var v = state.daily[cur][sel][d];
-    inp.value = (v === null || v === undefined) ? "" : v;
+    /* 하루 50km 초과는 저장 전 확인 — 취소하면 서버 값으로 되돌린다 */
+    if (typeof v === "number" && v > CONFIRM_DAY_KM && v !== serverDaily[cur][sel][d]){
+      var okBig = true;
+      try{ okBig = window.confirm(PEOPLE[sel] + " 님 " + md(dateOf(cur, d)) + " 기록 " + fmtKm(v) + "km가 맞습니까?\n하루 " + CONFIRM_DAY_KM + "km를 넘는 입력입니다."); }catch(err){ okBig = true; }
+      if (!okBig){
+        var back = serverDaily[cur][sel][d];
+        state.daily[cur][sel][d] = back;
+        state.ow[cur][sel][d] = !!serverOw[cur][sel][d];
+        queueSave(cur, sel, d, back, !!serverOw[cur][sel][d]);
+        inp.value = (back === null || back === undefined) ? "" : fmtKm(back);
+        renderNavs(); renderHero(); updateInputSummary(); renderChips(); refreshDayStat(d);
+        toast("입력을 취소하고 이전 값으로 되돌렸습니다", "err");
+        return;
+      }
+    }
+    flushSave(cur, sel, d);
+    inp.value = (v === null || v === undefined) ? "" : fmtKm(v);   /* 반올림된 값으로 표시 (긴 소수 노출 방지) */
   }, true);
 
   /* 입력칸을 현재 모드에 맞는 값으로 되돌린다 (PIN 잠금·마감) */
@@ -2593,7 +2644,7 @@
       return;
     }
     var pv = state.daily[cur][sel][d];
-    inp.value = (pv === null || pv === undefined) ? "" : pv;
+    inp.value = (pv === null || pv === undefined) ? "" : fmtKm(pv);
   }
 
   /* 기타운동 입력 — 분을 받아 30분 이상이면 거리 0km + 오운완 1회로 저장한다.
@@ -2619,7 +2670,11 @@
       }
       return;
     }
-    if (!isFinite(mins) || mins > SPORT_MAX_MINUTES) return;   /* 숫자가 아니면 저장하지 않는다 */
+    if (!isFinite(mins)) return;   /* 숫자가 아니면 저장하지 않는다 */
+    if (mins > SPORT_MAX_MINUTES){
+      toast("기타운동 시간은 하루 " + SPORT_MAX_MINUTES + "분(24시간) 이내로 입력하세요 · 저장하지 않았습니다", "err");
+      return;
+    }
     if (mins < SPORT_MIN_MINUTES){
       /* 30분 미만 = 인정 없음 → 저장하지 않고 기존 기록을 지킨다 */
       return;
@@ -2662,7 +2717,7 @@
   function updateInputSummary(){
     var rec = weekRecord(cur, sel), t = state.target;
     inSum.innerHTML = fmtKm(rec.sum) + '<small>km</small>';
-    inRate.innerHTML = fmtPct(rec.rate) + '<small>%</small>';
+    inRate.innerHTML = fmtPct(rec.rate) + '<small>%</small> · ' + fmtPct(rec.owRate) + '<small>%</small>';
     inRate.className = "v" + (rec.status === "hit" ? " green" : rec.status === "miss" ? " red" : rec.status === "progress" ? " amber" : "");
     renderOwStat(rec);
     renderInCheer(cur, rec);
@@ -3015,7 +3070,7 @@
              + '<td>' + (w + 1) + '주</td>'
              + '<td>' + periodText(w) + '</td>'
              + '<td>' + fmtKm(r.sum) + 'km</td>'
-             + '<td>' + fmtPct(r.rate) + '%</td>'
+             + '<td>' + dualRateText(r.rate, r.owRate) + '</td>'
              + '<td>' + si.text + '</td>'
              + '<td class="money ' + mcls + '">' + pi.text + '</td>'
              + '</tr>';
@@ -3030,7 +3085,7 @@
         + '<div class="pstrip">' + tiles + '</div>'
         + '<details class="pdet"><summary>1~13주차 상세 내역</summary>'
         +   '<div class="dtabwrap"><table class="dtab"><thead><tr>'
-        +   '<th>주차</th><th>기간</th><th>합계</th><th>달성률</th><th>상태</th><th>벌금</th>'
+        +   '<th>주차</th><th>기간</th><th>합계</th><th>달성률(거리·오운완)</th><th>상태</th><th>벌금</th>'
         +   '</tr></thead><tbody>' + rows + '</tbody></table></div>'
         + '</details>'
         + '</div>';
@@ -3103,7 +3158,7 @@
         + '<span class="hname">' + d.name + '</span>'
         + '<span class="htrack"><i data-state="' + st + '" style="width:' + w.toFixed(2) + '%"></i>'
         +   '<em class="hgoal" style="left:' + goalX.toFixed(2) + '%"></em></span>'
-        + '<span class="hval ' + st + '">' + pctText(d.rate, d.phase) + '</span>'
+        + '<span class="hval ' + st + '">' + pctText(d.rate, d.phase) + (d.phase !== "future" && typeof d.owRate === "number" ? '<small> 오운완 ' + pctText(d.owRate, d.phase) + '</small>' : '') + '</span>'
         + '</div>';
     }
     return html + '</div>';
@@ -3116,7 +3171,7 @@
       rec = weekRecord(w, p);
       data.push({
         label: "W" + (w + 1), rate: rec.rate, phase: rec.phase,
-        title: (w + 1) + "주차 " + periodText(w) + " · " + fmtKm(rec.sum) + "km / " + fmtKm(t) + "km · " + statusInfo(rec).text
+        title: (w + 1) + "주차 " + periodText(w) + " · " + fmtKm(rec.sum) + "km / " + fmtKm(t) + "km · " + dualRateText(rec.rate, rec.owRate) + " · " + statusInfo(rec).text
       });
       rates.push(rec.phase === "future" ? 0 : rec.rate);
     }
@@ -3131,8 +3186,8 @@
     for (p = 0; p < PEOPLE.length; p++){
       rec = weekRecord(cur, p);
       rows.push({
-        name: PEOPLE[p], rate: rec.rate, phase: rec.phase,
-        title: PEOPLE[p] + " · " + fmtKm(rec.sum) + "km / " + fmtKm(state.target) + "km · " + statusInfo(rec).text
+        name: PEOPLE[p], rate: rec.rate, owRate: rec.owRate, phase: rec.phase,
+        title: PEOPLE[p] + " · " + fmtKm(rec.sum) + "km / " + fmtKm(state.target) + "km · " + dualRateText(rec.rate, rec.owRate) + " · " + statusInfo(rec).text
       });
       rates.push(rec.rate);
     }
@@ -3162,24 +3217,24 @@
     for (p = 0; p < PEOPLE.length; p++){
       rec = weekRecord(cur, p);
       wk.push({
-        name: PEOPLE[p], rate: rec.rate, phase: rec.phase,
-        title: PEOPLE[p] + " · " + fmtKm(rec.sum) + "km / " + fmtKm(t) + "km · " + statusInfo(rec).text
+        name: PEOPLE[p], rate: rec.rate, owRate: rec.owRate, phase: rec.phase,
+        title: PEOPLE[p] + " · " + fmtKm(rec.sum) + "km / " + fmtKm(t) + "km · " + dualRateText(rec.rate, rec.owRate) + " · " + statusInfo(rec).text
       });
       r1.push(rec.rate);
       s = personPen(p);
       cumPhase = ew > 0 ? "past" : "future";
       cum.push({
-        name: PEOPLE[p], rate: s.rate, phase: cumPhase,
-        title: PEOPLE[p] + " 누적 " + fmtKm(s.km) + "km / " + fmtKm(t * ew) + "km (" + ew + "주 페이스)"
+        name: PEOPLE[p], rate: s.rate, owRate: s.owRate, phase: cumPhase,
+        title: PEOPLE[p] + " 누적 " + fmtKm(s.km) + "km / " + fmtKm(t * ew) + "km (" + ew + "주 페이스) · " + dualRateText(s.rate, s.owRate)
       });
       r2.push(cumPhase === "future" ? 0 : s.rate);
     }
     dashPctWeekTitle.textContent = (cur + 1) + "주차";
     var dsub = document.getElementById("dashPctSub");
-    if (dsub) dsub.textContent = PEOPLE.length + "명 · 주간(선택 주차)과 누적(경과 페이스) · 점선 = 목표 100%";
+    if (dsub) dsub.textContent = PEOPLE.length + "명 · 주간(선택 주차)과 누적(진행 주차 포함 페이스) · 점선 = 목표 100%";
     dashPctWeekMeta.textContent = periodText(cur) + " · 목표 " + fmtKm(t) + "km";
     dashPctWeek.innerHTML = hChartHtml(wk, pctScale(r1));
-    dashPctCumTitle.textContent = "경과 " + ew + "주";
+    dashPctCumTitle.textContent = progressWeekText();
     dashPctCumMeta.textContent = "목표 " + fmtKm(t * ew) + "km (주 " + fmtKm(t) + " × " + ew + ")";
     dashPctCum.innerHTML = hChartHtml(cum, pctScale(r2));
     dashPctLegend.innerHTML = pctLegendHtml();
@@ -3191,7 +3246,7 @@
       ph = weekPhase(w);
       h += '<button class="mchip" type="button" data-w="' + w + '" aria-current="' + (w === cur) + '"'
         + ' title="' + (w + 1) + '주차 ' + periodText(w) + '">' + (w + 1) + '주'
-        + (ph === "past" ? ' <span>🔒</span>' : ph === "now" ? ' <span>진행</span>' : '') + '</button>';
+        + (ph === "past" ? ' <span>⏱ 마감</span>' : ph === "now" ? ' <span>진행</span>' : '') + '</button>';
     }
     dashWeekChips.innerHTML = h;
     var a = dashWeekChips.querySelector('[aria-current="true"]');
@@ -3210,10 +3265,10 @@
   function renderDash(){
     var t = teamPen();
     dKm.innerHTML = fmtKm(t.km) + '<small>km</small>';
-    document.getElementById("dKmSub").textContent = "입력 " + t.entered + "칸 · 경과 " + elapsedWeeks() + "주";
+    document.getElementById("dKmSub").textContent = "입력 " + t.entered + "칸 · " + progressWeekText();
     dPen.textContent = fmtWon(t.expected);
     document.getElementById("dPenSub").textContent = "확정 예정 " + fmtWon(t.expectedConfirmed) + " · 확정 " + fmtWon(t.confirmed);
-    dRate.innerHTML = fmtPct(t.rate) + '<small>%</small>';
+    dRate.innerHTML = fmtPct(t.rate) + '<small>%</small> · ' + fmtPct(t.owRate) + '<small>%</small>';
     dHit.innerHTML = t.hits + '<small>/ ' + t.misses + '주</small>';
     renderRank();
     renderChart();
@@ -3237,7 +3292,7 @@
         + '<div class="rankname">' + PEOPLE[s.p] + '</div>'
         + '<div class="rkbar"><i style="width:' + w + '%"></i></div>'
         + '<div class="rkkm">' + fmtKm(s.km) + '<small style="font-size:10px;color:#64748B">km</small>'
-        + '<em>' + fmtPct(s.rate) + '%</em></div>'
+        + '<em>' + dualRateText(s.rate, s.owRate) + '</em></div>'
         + '<div class="rkcount">달성 <b>' + s.hits + '</b> · 미달 <b>' + s.misses + '</b>'
         + '<br>예상 <b style="color:' + (s.expected > 0 ? "#B45309" : "#64748B") + '">' + fmtWon(s.expected) + '</b>'
         + ' · 확정 <b style="color:' + (s.confirmed > 0 ? "#B91C1C" : "#64748B") + '">' + fmtWon(s.confirmed) + '</b></div>'
@@ -3287,7 +3342,7 @@
     var html = '<table class="matrix"><thead><tr><th style="text-align:left;padding-left:6px">이름</th>';
     for (var w = 0; w < WEEK_COUNT; w++){
       var ph = weekPhase(w);
-      html += '<th class="' + (ph === "past" ? "past" : "") + '">' + (w + 1) + '주<small>' + md(weekStart(w)) + (ph === "past" ? " 🔒" : "") + '</small></th>';
+      html += '<th class="' + (ph === "past" ? "past" : "") + '">' + (w + 1) + '주<small>' + md(weekStart(w)) + (ph === "past" ? " ⏱" : "") + '</small></th>';
     }
     html += '<th>누적</th></tr></thead><tbody>';
     for (var p = 0; p < PEOPLE.length; p++){
@@ -3329,7 +3384,7 @@
     var sub = document.getElementById("heroSub");
     if (sub) sub.textContent = "2026.11.30(월) ~ 2027.02.28(일) · " + PEOPLE.length + "명 · " + PEOPLE.join(" · ");
     document.getElementById("hsKm").innerHTML = fmtKm(t.km) + '<small>km</small>';
-    document.getElementById("hsPace").textContent = "경과 " + elapsedWeeks() + "주 · " + fmtPct(t.rate) + "%";
+    document.getElementById("hsPace").textContent = progressWeekText() + " · " + dualRateText(t.rate, t.owRate);
     document.getElementById("hsPen").textContent = fmtWon(t.expected);
     document.getElementById("hsPenSub").textContent = "확정 예정 " + fmtWon(t.expectedConfirmed) + " · 확정 " + fmtWon(t.confirmed);
     var pillPen = document.getElementById("pillPen");
@@ -3371,7 +3426,7 @@
     if (k !== lastDayKey){
       lastDayKey = k;
       /* 자정 통과: 잠금 상태가 바뀌었으니 새로고침 없이 전체 갱신 */
-      toast("자정이 지나 어제 기록이 🔒 마감되었습니다");
+      toast("자정이 지나 어제 기록이 ⏱ 마감되었습니다");
       refresh();
       renderView();
       renderMonthCheer();
@@ -3406,7 +3461,8 @@
     if (it.timer) clearTimeout(it.timer);
     it.timer = setTimeout(function(){ it.timer = null; sendSave(key); }, SAVE_DEBOUNCE_MS);
     setSyncState("ing", "저장 중 …");
-    saveStateEl.textContent = "저장 중 …";
+    saveStateEl.textContent = "저장 대기 · " + PEOPLE[p] + " " + md(dateOf(w, d)) + " "
+      + (value === null || value === undefined ? "빈 칸" : fmtKm(value) + "km") + (ow ? " · 오운완 1회" : "");
   }
   function flushSave(w, p, d){
     var key = w + ":" + p + ":" + d;
@@ -3443,7 +3499,7 @@
       delete pendingCelebrate[w + ":" + p];
       if (cur === w && sel === p && !isCrossSport(sport)){
         var el = dayList.querySelector('[data-d="' + d + '"]');
-        if (el) el.value = (back === null ? "" : back);
+        if (el) el.value = (back === null ? "" : fmtKm(back));
       }
       renderNavs(); renderHero(); updateInputSummary(); renderChips();
     }
@@ -3489,8 +3545,8 @@
         popCelebrate = weekComplete(w, p);
       }
       if (savingCount === 0){
-        touchSynced();
-        toast("저장 완료 · " + (res.value === null || res.value === undefined ? "칸을 비웠습니다"
+        touchSynced(null, true);
+        toast("저장 완료 · " + PEOPLE[p] + " " + md(dateOf(w, d)) + " · " + (res.value === null || res.value === undefined ? "칸을 비웠습니다"
           : (res.value === 0 ? "기타운동 인증 · 0km · 오운완 1회" : fmtKm(res.value) + "km")), "ok");
       }
       if (popCelebrate) celebrateWeek(w, p);
@@ -3530,7 +3586,7 @@
         }
         state.target = res.target;
         state.penalty = res.penalty;
-        touchSynced();
+        touchSynced(null, true);
         renderAll({ skipInput: isTyping() });
         toast("설정 저장 완료 · 주 " + fmtKm(state.target) + "km / " + fmtWon(state.penalty), "ok");
       }, function(){
@@ -3670,7 +3726,7 @@
     renderNavs();
     renderHero();
     renderView();
-    touchSynced(res && res.serverTimeText);
+    touchSynced(res && res.serverTimeText, true);
   }
   function submitAddPerson(){
     if (addingPerson) return;
