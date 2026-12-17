@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#EEF2F6">
-<title>오사카챌린지 · 13주 일별 기록 대시보드</title>
+<meta name="color-scheme" content="light">
+<title>오사카 챌린지</title>
 <style>
   :root{
     --navy:#0F172A; --navy2:#1E3A8A; --blue:#2563EB; --blue-soft:#EFF6FF;
@@ -20,7 +21,7 @@
   html,body{margin:0;padding:0}
   body{
     background:var(--bg); color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,sans-serif;
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
     -webkit-font-smoothing:antialiased; line-height:1.45;
     padding-bottom:calc(28px + env(safe-area-inset-bottom));
   }
@@ -75,7 +76,6 @@
   .tabs button[aria-selected="true"]{background:var(--card);color:var(--blue);box-shadow:0 1px 3px rgba(15,23,42,.12)}
   @media (min-width:700px){.tabs button{font-size:13.5px;padding:11px 12px}}
   @media (max-width:400px){.tabs{gap:3px;padding:3px}.tabs button{font-size:11px;padding:9px 1px;letter-spacing:-.045em}}
-  @media (min-width:960px){#monthList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;align-items:start}}
 
   /* ── cards ────────────────────────────── */
   .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;border:1px solid rgba(226,232,240,.7)}
@@ -104,6 +104,8 @@
   .wchip[aria-current="true"]{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.28)}
   .wchip[aria-current="true"] span{color:#DBEAFE}
   .wchip[aria-current="true"] .dot{background:#fff}
+
+  /* ── 주차 점 범례 (달성 · 진행 · 마감 · 예정) ── */
   .navlegend{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;font-weight:700;color:var(--muted);margin:-8px 2px 12px}
   .navlegend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
 
@@ -652,15 +654,42 @@
   #toast.ing{background:#1E3A8A}
 
   .hidden{display:none !important}
-  /* ── 초기 로딩 오버레이 (가짜 0값 노출 방지) ── */
+
+  /* ── 초기 로딩 베일 (데이터 도착 전 가짜 0값 노출 방지) ── */
   .loadveil{position:fixed;inset:0;z-index:200;background:rgba(241,245,249,.96);display:grid;place-items:center;padding:20px}
   .loadveil .lv-box{text-align:center;color:var(--ink2)}
   .loadveil .lv-spin{width:34px;height:34px;margin:0 auto 12px;border-radius:50%;border:4px solid #CBD5E1;border-top-color:var(--blue);animation:lvspin .8s linear infinite}
   @keyframes lvspin{to{transform:rotate(360deg)}}
+  .loadveil.error .lv-spin{animation:none;border-color:#FCA5A5;border-top-color:#B91C1C}
+  .loadveil.error .lv-t{color:#B91C1C}
   .loadveil .lv-t{font-size:14px;font-weight:800}
   .loadveil .lv-s{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:5px;line-height:1.5}
   .loadveil .lv-btn{appearance:none;border:0;background:var(--blue);color:#fff;font:inherit;font-size:12.5px;font-weight:800;
     padding:10px 16px;border-radius:11px;cursor:pointer;margin-top:14px}
+
+  /* ── 시트 연결 실패 안내 (인라인 배너) ───────────────── */
+  .netalert{margin-top:10px;border:1px solid rgba(248,113,113,.45);background:rgba(248,113,113,.14);
+    border-radius:12px;padding:9px 11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .netalert b{font-size:11.5px;font-weight:800;color:#FCA5A5;letter-spacing:-.01em}
+  .netalert span{flex:1 1 160px;font-size:10.5px;font-weight:600;color:#CBD5E1;line-height:1.5;word-break:break-word}
+  .netalert button{appearance:none;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#E2E8F0;
+    font:inherit;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+
+  /* ── 넓은 화면: 카드 2열 ─────────────────────────────── */
+  @media (min-width:960px){
+    .wrap{max-width:1180px}
+    #view-input,#view-week,#view-penalty,#view-dash,#view-month{
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:start}
+    #monthList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;align-items:start}
+    #view-input > .weeknav,#view-week > .weeknav,
+    #view-input > .navlegend,#view-week > .navlegend,
+    #view-input > .card:first-of-type,
+    #view-penalty > .statgrid,#view-penalty > .card,
+    #view-dash > .statgrid,
+    #view-dash > .card.wide,
+    #view-month > .card{grid-column:1 / -1}
+    #view-input > .card, #view-week > .card, #view-penalty > .card, #view-dash > .card, #view-month > .card{min-width:0}
+  }
 
   /* ── 인원 추가 버튼 · 모달 ─────────────── */
   .addbtn{appearance:none;border:1px dashed #93C5FD;background:var(--blue-soft);color:#1D4ED8;font:inherit;
@@ -676,6 +705,10 @@
   .modal-card input{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;font:inherit;
     font-size:15px;font-weight:700;outline:none}
   .modal-card input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .modal-card textarea{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 11px;font:inherit;
+    font-size:11px;font-weight:600;line-height:1.45;color:var(--ink2);background:#F8FAFC;outline:none;resize:vertical;
+    white-space:pre;overflow:auto;-webkit-user-select:text;user-select:text}
+  .modal-card textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
   .modal-err{font-size:11.5px;font-weight:700;color:#B91C1C;min-height:16px;margin-top:7px;line-height:1.4}
   .modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
   @media print{
@@ -684,6 +717,1140 @@
     .card,.stat,.hero{box-shadow:none;border:1px solid #ddd}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
+/* ===== GEMINI REDESIGN OVERRIDE (Part 1-3) — appended 2026-12-16, original rules above unchanged ===== */
+/* ═══════════════════════════════════════════════════════════
+   REDESIGN PART 1 — Tokens · Hero · Sync · Tabs · Cards · Summary
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --navy: #141E33;
+  --navy2: #1E293B;
+  --blue: #1D4ED8;
+  --blue-soft: #EFF6FF;
+  --ink: #111827;
+  --ink2: #374151;
+  --muted: #525B6B;
+  --line: #E5E7EB;
+  --bg: #F6F7F9;
+  --card: #FFFFFF;
+  --green: #047857;
+  --green-soft: #ECFDF5;
+  --amber: #B45309;
+  --amber-soft: #FFFBEB;
+  --red: #B91C1C;
+  --red-soft: #FEF2F2;
+  --gray-soft: #F9FAFB;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(17, 24, 39, .05);
+}
+
+body {
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -.01em;
+}
+
+.wrap {
+  padding: 0 16px;
+}
+
+/* ── Hero Header ─────────────────────────────────────────── */
+.hero {
+  background: var(--navy);
+  padding: 20px 0 18px;
+  border-radius: 0 0 20px 20px;
+  box-shadow: none;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.hero-top {
+  gap: 6px 8px;
+}
+
+.hero h1 {
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  width: 100%;
+  margin-bottom: 2px;
+}
+
+.pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  background: rgba(255, 255, 255, .10);
+  border-color: rgba(255, 255, 255, .16);
+  color: #E5E7EB;
+}
+
+.hero p {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #D1D5DB;
+}
+
+.clockline {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #CBD5E1;
+}
+
+.clockline .clock {
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.hero-stats {
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.hs {
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(255, 255, 255, .12);
+  border-radius: 12px;
+  padding: 11px 10px;
+}
+
+.hs .k {
+  font-size: 11px;
+  color: #CBD5E1;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.hs .v {
+  font-size: 18px;
+  line-height: 1.2;
+  margin-top: 4px;
+  color: #FFFFFF;
+}
+
+.hs .v small {
+  font-size: 11.5px;
+  color: #D1D5DB;
+}
+
+.hs .s {
+  font-size: 11px;
+  font-weight: 600;
+  color: #CBD5E1;
+  margin-top: 3px;
+}
+
+/* ── Sync Bar & Alerts ───────────────────────────────────── */
+.syncbar {
+  margin-top: 14px;
+  gap: 8px;
+}
+
+.syncbtn {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, .12);
+  border-color: rgba(255, 255, 255, .24);
+}
+
+.syncmeta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #CBD5E1;
+}
+
+.modebadge,
+.netalert {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.netalert button {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+/* ── Navigation Tabs (44px+ Touch Target) ────────────────── */
+.tabs {
+  gap: 4px;
+  background: #E5E7EB;
+  padding: 4px;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+
+.tabs button {
+  min-height: 44px;
+  padding: 8px 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink2);
+  border-radius: 9px;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--card);
+  color: var(--blue);
+  font-weight: 800;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, .10);
+}
+
+@media (max-width: 400px) {
+  .tabs {
+    gap: 2px;
+    padding: 3px;
+  }
+  .tabs button {
+    font-size: 11.5px;
+    padding: 8px 2px;
+    letter-spacing: -.04em;
+  }
+}
+
+/* ── Base Card & Dashboard Stat Cards ────────────────────── */
+.card {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  padding: 18px 16px;
+  margin-bottom: 16px;
+}
+
+.card h2,
+.card h3 {
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+
+.card .sub {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.chead {
+  gap: 12px;
+}
+
+.statgrid {
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  padding: 14px;
+}
+
+.stat .k {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.stat .v {
+  font-size: 20px;
+  line-height: 1.2;
+  margin-top: 5px;
+  color: var(--ink);
+}
+
+.stat .v small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stat .s {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+/* ── Summary Grid & Progress ─────────────────────────────── */
+.sumgrid {
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.sg {
+  background: var(--gray-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.sg .k {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sg .v {
+  font-size: 18px;
+  line-height: 1.2;
+  margin-top: 4px;
+  color: var(--ink);
+}
+
+.sg .v.won {
+  font-size: 16px;
+}
+
+.sg .v.red { color: var(--red); }
+.sg .v.amber { color: var(--amber); }
+.sg .v.green { color: var(--green); }
+
+.prog {
+  height: 8px;
+  background: #E5E7EB;
+  margin-top: 12px;
+}
+
+.prog i { background: var(--blue); }
+.prog.hit i { background: var(--green); }
+.prog.miss i { background: var(--red); }
+.prog.prog i { background: var(--amber); }
+
+.note {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.wbtns {
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn {
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 13px;
+  border-radius: 11px;
+  border-color: var(--line);
+  color: var(--ink2);
+}
+
+.btn.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #FFFFFF;
+}
+
+.btn.primary:hover {
+  background: #1E40AF;
+  border-color: #1E40AF;
+}
+/* ═══════════════════════════════════════════════════════════
+   REDESIGN PART 2 — Charts · Bars · Legends · Matrix · 1st Badge
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 대시보드 개인별 누적 순위 ──────────────────────────── */
+.rankrow {
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rk {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--navy2);
+  font-size: 12px;
+}
+
+.rk.g1 {
+  background: var(--amber);
+}
+
+.rankname {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.rkbar {
+  height: 8px;
+  background: #E5E7EB;
+}
+
+.rkbar i {
+  background: var(--blue);
+}
+
+.rkkm {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.rkkm em {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.rkcount {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* ── 범례 & 세로 달성률(%) 막대그래프 ────────────────────── */
+.vlegend {
+  gap: 8px 12px;
+  margin-top: 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.vlegend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.vlegend i.dash {
+  width: 14px;
+  border-top: 2px dashed var(--red);
+}
+
+.vplot {
+  height: 148px;
+  border-bottom: 1px solid var(--line);
+}
+
+.vmid {
+  border-top: 1px solid #F3F4F6;
+}
+
+.vbar {
+  border-radius: 4px 4px 1px 1px;
+  background: #E5E7EB;
+}
+
+.vcol[data-state="hit"] .vbar { background: var(--green); }
+.vcol[data-state="mid"] .vbar { background: var(--amber); }
+.vcol[data-state="low"] .vbar { background: var(--red); }
+.vcol[data-state="fut"] .vbar { background: #D1D5DB; }
+
+.vline {
+  border-top: 1.5px dashed var(--red);
+}
+
+.vline span {
+  top: -15px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--red);
+  background: var(--card);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.vlabels {
+  margin-top: 8px;
+}
+
+.vl b {
+  font-size: 10px;
+  color: var(--ink2);
+}
+
+.vl span {
+  font-size: 9.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.vl.now b,
+.vl.now span {
+  color: var(--blue);
+}
+
+.vl.fut b,
+.vl.fut span {
+  color: #6B7280;
+}
+
+/* ── 가로 달성률(%) 막대그래프 & 주차 선택 칩 ───────────── */
+.psec {
+  margin-top: 18px;
+}
+
+.psec-h {
+  font-size: 12.5px;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.psec-h b {
+  font-size: 13px;
+  color: var(--blue);
+}
+
+.psec-h em {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.hchart {
+  gap: 10px;
+}
+
+.hrow {
+  grid-template-columns: 60px minmax(0, 1fr) 54px;
+  gap: 10px;
+}
+
+.hname {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.htrack {
+  height: 12px;
+  background: #E5E7EB;
+}
+
+.htrack i[data-state="hit"] { background: var(--green); }
+.htrack i[data-state="mid"] { background: var(--amber); }
+.htrack i[data-state="low"] { background: var(--red); }
+
+.htrack .hgoal {
+  top: -3px;
+  bottom: -3px;
+  border-left: 1.5px dashed var(--red);
+  opacity: 1;
+}
+
+.hval {
+  font-size: 12.5px;
+}
+
+.hval.hit { color: var(--green); }
+.hval.mid { color: var(--amber); }
+.hval.low { color: var(--red); }
+.hval.fut { color: #6B7280; }
+
+.mchips {
+  gap: 6px;
+  padding: 2px 0 8px;
+}
+
+.mchip {
+  min-height: 44px;
+  min-width: 48px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 10px;
+  border-color: var(--line);
+  color: var(--ink2);
+}
+
+.mchip[aria-current="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+/* ── 13주 매트릭스 & 안내 문구 ───────────────────────────── */
+table.matrix {
+  font-size: 12px;
+}
+
+table.matrix th,
+table.matrix td {
+  padding: 9px 6px;
+}
+
+table.matrix thead th {
+  font-size: 11px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+table.matrix thead th small,
+table.matrix thead th.past {
+  color: #6B7280;
+}
+
+table.matrix tbody th {
+  font-size: 12.5px;
+  color: var(--ink);
+  border-right: 1px solid var(--line);
+}
+
+td.c-hit { background: var(--green-soft); color: var(--green); }
+td.c-mid { background: var(--amber-soft); color: var(--amber); }
+td.c-low { background: var(--red-soft); color: var(--red); }
+td.c-off { background: var(--gray-soft); color: #6B7280; }
+
+.hint {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+/* ── 1등 엠블럼(주간 월계관 · 월간 왕관) 주변 톤 정돈 ──── */
+.trow.lead {
+  background: #FFFDF5;
+  border: 1px solid #FDE68A;
+  padding: 24px 10px 14px;
+  margin-bottom: 6px;
+}
+
+.trow.lead .dc {
+  background: rgba(255, 255, 255, .82);
+  border-color: rgba(229, 231, 235, .85);
+}
+
+.mrow.lead {
+  background: #FFFDF5;
+  border: 1px solid #FDE68A;
+  padding: 10px 8px 12px;
+}
+
+.mrow.lead .mrank {
+  background: #FFFFFF;
+  color: var(--amber);
+  box-shadow: 0 0 0 1px #F59E0B;
+}
+
+.mrow.lead .mbar i {
+  background: var(--amber);
+}
+
+.mrow.lead .mkm {
+  background: #FFFFFF;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px #FDE68A;
+}/* ═══════════════════════════════════════════════════════════
+   REDESIGN PART 3 — Nav · Chips · Inputs · PIN · Penalty · Month · Modals
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 주차 이동 버튼 (44px+ 터치 영역) ───────────────────── */
+.weeknav {
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.wchip {
+  min-width: 52px;
+  min-height: 48px;
+  padding: 8px 6px;
+  border-radius: 11px;
+  border-color: var(--line);
+  color: var(--ink2);
+}
+
+.wchip b { font-size: 13.5px; }
+.wchip span { font-size: 10.5px; color: var(--muted); }
+
+.wchip[aria-current="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+/* ── 개인 선택 칩 & 인원 추가 버튼 ──────────────────────── */
+.pchips { gap: 8px; margin-top: 14px; }
+
+.pchip {
+  min-height: 76px;
+  padding: 10px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink2);
+}
+
+.pchip .av {
+  width: 28px;
+  height: 28px;
+  background: #E5E7EB;
+  color: var(--ink2);
+}
+
+.pchip .nm { font-size: 13px; color: var(--ink); }
+.pchip .pen { font-size: 10.5px; color: var(--muted); }
+.pchip .pen .exp { color: var(--amber); }
+
+.pchip.on {
+  border: 1.5px solid var(--blue);
+  background: var(--blue-soft);
+  box-shadow: none;
+}
+
+.pchip.on .nm,
+.pchip.on .pen,
+.pchip.on .pen .exp { color: var(--blue); }
+
+.inmeta {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.addbtn {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border-radius: 10px;
+  border-color: #93C5FD;
+  color: var(--blue);
+}
+
+/* ── PIN 잠금 게이트 · 상태 배지 ────────────────────────── */
+.hdright { gap: 6px; }
+
+.pinchip,
+.phase {
+  font-size: 11.5px;
+  padding: 5px 10px;
+}
+
+.lockbtn {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: 10px;
+  border-color: var(--line);
+  color: var(--ink2);
+}
+
+.pingate {
+  background: var(--blue-soft);
+  border: 1px solid #BFDBFE;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+}
+
+.pingate .pg-h { font-size: 13.5px; color: var(--blue); }
+.pingate .pg-sub { font-size: 12px; color: var(--ink2); margin-top: 4px; }
+
+.pingate input,
+.pingate .pg-btn {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.pingate .pg-btn {
+  font-size: 13px;
+  padding: 0 16px;
+}
+
+.pingate .pg-err { font-size: 12px; color: var(--red); }
+
+.pinnote {
+  font-size: 12px;
+  color: var(--amber);
+  padding: 10px 12px;
+  border-radius: 11px;
+  margin: 12px 0;
+}
+
+/* ── 운동 종류 선택기 & 환산 박스 ───────────────────────── */
+.sportsel {
+  background: var(--gray-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+}
+
+.sportsel .ss-t { font-size: 13px; color: var(--ink); }
+.sportsel .ss-note { font-size: 11.5px; color: var(--muted); }
+.sportopts { gap: 8px; margin-top: 10px; }
+
+.sopt {
+  min-height: 48px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink2);
+}
+
+.sopt b { font-size: 12.5px; }
+.sopt em { font-size: 10.5px; color: var(--muted); }
+
+.sopt.on {
+  border: 1.5px solid var(--blue);
+  background: var(--blue-soft);
+  box-shadow: none;
+}
+
+.sopt.on b,
+.sopt.on em { color: var(--blue); }
+
+.convbox {
+  border-radius: 11px;
+  padding: 11px 12px;
+}
+
+.convbox .cv-h { font-size: 12px; }
+.convbox .cv-l { font-size: 11.5px; }
+
+/* ── 일별 입력 행 (44px+ 입력 필드) ─────────────────────── */
+.days { margin-top: 10px; }
+
+.drow {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.drow.locked { background: var(--gray-soft); border-color: var(--line); }
+.drow.today {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+  box-shadow: none;
+}
+
+.dname b { font-size: 13.5px; color: var(--ink); }
+.dname span { font-size: 11.5px; color: var(--muted); }
+
+.dinput input {
+  min-height: 44px;
+  border: 1.5px solid #D1D5DB;
+  background: #FFFFFF;
+  border-radius: 10px;
+  padding: 8px 34px 8px 12px;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.dinput input.min { border-color: #93C5FD; background: #FFFFFF; }
+.dinput input:disabled {
+  background: #F3F4F6;
+  border-color: var(--line);
+  color: #6B7280;
+  -webkit-text-fill-color: #6B7280;
+}
+
+.dinput .unit { right: 11px; font-size: 11.5px; color: var(--muted); }
+.lb { font-size: 11px; padding: 4px 8px; }
+.ow-stamp { font-size: 10.5px; border-width: 1.5px; transform: rotate(-4deg); }
+
+.cheer {
+  background: var(--green-soft);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.cheer.month { background: #EEF2FF; }
+
+/* ── 월간 현황 카드 ─────────────────────────────────────── */
+.mcard {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-top: 12px;
+}
+
+.mcard.now {
+  background: #FFFFFF;
+  border-color: #93C5FD;
+}
+
+.mhead b { font-size: 16px; color: var(--ink); }
+.mhead .mper { font-size: 11.5px; color: var(--muted); }
+.mtot { font-size: 13px; color: var(--ink); }
+.mrow { padding: 10px 4px; border-bottom-color: var(--line); }
+.mrank { width: 24px; height: 24px; font-size: 11px; color: var(--ink2); }
+.mname { font-size: 13.5px; color: var(--ink); }
+.mbar { height: 7px; background: #E5E7EB; }
+.mbar i { background: var(--blue); }
+.mkm { font-size: 14.5px; color: var(--ink); }
+.mempty { font-size: 12.5px; color: var(--muted); }
+
+/* ── 벌금 현황 카드 · 상세 표 ───────────────────────────── */
+.penblk {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 14px;
+  margin-bottom: 12px;
+}
+
+.penhead .who { font-size: 15px; color: var(--ink); }
+.penhead .cnt { font-size: 12px; color: var(--muted); line-height: 1.45; }
+.penamt .big { font-size: 18px; color: var(--red); }
+.penamt .big.zero { color: var(--green); }
+.penamt .sm { font-size: 12px; color: var(--amber); }
+.penamt .sm.zero { color: var(--muted); }
+.ptile { border-radius: 9px; padding: 7px 4px; }
+.ptile b { font-size: 10.5px; }
+.ptile span { font-size: 11px; }
+
+.pdet summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--blue);
+}
+
+table.dtab { font-size: 12px; }
+table.dtab th,
+table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
+
+/* ── 설정 · CSV 내보내기 · 모달 · 토스트 ────────────────── */
+.field label { font-size: 12.5px; color: var(--ink2); }
+
+.field input {
+  min-height: 44px;
+  border-color: var(--line);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.actions { gap: 8px; }
+.meta { font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+
+.modal-card,
+.cel-card {
+  border-radius: 16px;
+  padding: 20px 18px;
+  box-shadow: 0 12px 32px rgba(17, 24, 39, .22);
+}
+
+.modal-card h3 { font-size: 17px; color: var(--ink); }
+.modal-sub { font-size: 12.5px; color: var(--muted); margin: 6px 0 14px; }
+
+.modal-card input {
+  min-height: 44px;
+  border-color: var(--line);
+  font-size: 15px;
+}
+
+.modal-card textarea {
+  font-size: 12px;
+  border-color: var(--line);
+  background: var(--gray-soft);
+}
+
+.modal-btns { gap: 8px; margin-top: 12px; }
+
+#toast {
+  background: var(--navy);
+  font-size: 13px;
+  padding: 12px 18px;
+  box-shadow: 0 6px 18px rgba(17, 24, 39, .22);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GEMINI UI/UX 3-PROPOSAL — 1st Gold Glow · 5-Stamp · Rule Accordion
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 1. 1등 전용 골드 그라데이션 테두리 · 글로우 · Shimmer ── */
+.trow.lead,
+.mrow.lead {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(180deg, #FFFEF8 0%, #FFF9DF 58%, #FFF4C4 100%) padding-box,
+    linear-gradient(135deg, #FFD700 0%, #FFA500 34%, #FFE875 50%, #FFA500 66%, #D97706 100%) border-box;
+  box-shadow: 0 8px 20px rgba(245, 158, 11, .18), 0 0 0 1px rgba(253, 230, 138, .40);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+@media (hover: hover) {
+  .trow.lead:hover,
+  .mrow.lead:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(245, 158, 11, .24), 0 0 0 1px rgba(253, 230, 138, .55);
+  }
+}
+.trow.lead::after,
+.mrow.lead::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .65), transparent);
+  animation: goldShimmer 3.2s infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes goldShimmer {
+  0% { left: -100%; }
+  45%, 100% { left: 150%; }
+}
+.leader-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -.01em;
+  color: #92400E;
+  background: #FDE68A;
+  border: 1px solid #F59E0B;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, .25);
+  white-space: nowrap;
+  position: relative;
+  z-index: 1;
+}
+.leader-gap {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #B45309;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 3px #fff, 0 0 6px rgba(255, 255, 255, .9);
+}
+.mlead-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 3px;
+}
+
+/* ── 2. 25km + 오운완 5회 이중 달성 5칸 스탬프 UI ── */
+.stamp-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+.stamp-group .stamp-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  margin-right: 1px;
+}
+.stamp-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  background: #E5E7EB;
+  color: #9CA3AF;
+}
+.stamp-dot.done {
+  background: #10B981;
+  color: #FFFFFF;
+  box-shadow: 0 2px 4px rgba(16, 185, 129, .30);
+}
+.stamp-group.sm { gap: 3px; }
+.stamp-group.sm .stamp-dot { width: 14px; height: 14px; font-size: 8.5px; }
+.stamp-group.lg .stamp-dot { width: 20px; height: 20px; font-size: 11px; }
+.rkbar-cell { min-width: 0; }
+.rkstamp { margin-top: 4px; }
+.pen-stamp { margin-top: 5px; }
+@media (max-width: 640px) {
+  .rkbar-cell { grid-area: bar; }
+  /* 10.5px nowrap 이던 우측 요약이 70px 열을 넘어 페이지를 가로로 밀던 문제 보정 */
+  .rkcount { white-space: normal; line-height: 1.45; overflow-wrap: anywhere; }
+}
+.ptile .stamp-group {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 3px;
+}
+.ptile .stamp-group .stamp-dot {
+  width: 7px;
+  height: 7px;
+  font-size: 0;
+  color: transparent;
+  box-shadow: none;
+}
+.ptile .stamp-group .stamp-dot.done {
+  background: #10B981;
+}
+.sg .owdots .stamp-group { margin-top: 0; }
+
+/* ── 3. 장황한 규칙 텍스트 접기 — <details class="rule-accordion"> ── */
+.rule-accordion {
+  background: #F8FAFC;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 2px 14px 10px;
+  margin: 12px 0 0;
+  font-size: 12.5px;
+}
+.rule-accordion summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink2);
+}
+.rule-accordion summary::-webkit-details-marker { display: none; }
+.rule-accordion summary::marker { content: ""; }
+.rule-accordion .ra-sum { min-width: 0; }
+.rule-accordion .ra-more {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--blue);
+  white-space: nowrap;
+}
+.rule-accordion .ra-arrow { display: inline-block; transition: transform .15s ease; }
+.rule-accordion[open] .ra-arrow { transform: rotate(180deg); }
+.rule-accordion[open] summary {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+}
+.rule-accordion .hint,
+.rule-accordion ul {
+  margin: 0;
+  padding-left: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.rule-accordion ul { padding-left: 18px; }
+.rule-accordion .hint b { color: var(--ink2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .trow.lead::after,
+  .mrow.lead::after { animation: none; display: none; }
+  .trow.lead, .mrow.lead { transition: none; }
+}
+@media (prefers-color-scheme: dark) {
+  .trow.lead::after,
+  .mrow.lead::after { opacity: .55; }
+}
 </style>
 <style id="osaka-theme-b">
 /* ══════════════════════════════════════════════════════════════════════
@@ -1401,7 +2568,7 @@
   <div class="lv-box">
     <div class="lv-spin" aria-hidden="true"></div>
     <div class="lv-t" id="loadVeilTitle">데이터를 불러오는 중입니다</div>
-    <div class="lv-s" id="loadVeilSub">서버 기록을 확인한 뒤 화면을 표시합니다.</div>
+    <div class="lv-s" id="loadVeilSub">시트 기록을 확인한 뒤 화면을 표시합니다.</div>
     <button class="lv-btn hidden" id="btnLoadRetry" type="button">다시 불러오기</button>
   </div>
 </div>
@@ -1426,10 +2593,11 @@
       <div class="hs"><div class="k">오늘 입력</div><div class="v" id="hsToday">0<small>/–</small></div><div class="s" id="hsTodaySub">–</div></div>
     </div>
     <div class="syncbar">
-      <button class="syncbtn" id="btnSync" type="button" aria-label="서버에서 최신 데이터 새로고침">↻ 새로고침</button>
+      <button class="syncbtn" id="btnSync" type="button" aria-label="서버(구글 시트)에서 최신 데이터 새로고침">↻ 새로고침</button>
       <span class="syncdot" id="syncDot" aria-hidden="true"></span>
-      <span class="syncmeta" id="syncMeta">서버 연결 중 …</span>
+      <span class="syncmeta" id="syncMeta">시트 연결 중 …</span>
     </div>
+    <div class="netalert hidden" id="netAlert" role="alert"></div>
   </div>
 </header>
 
@@ -1527,8 +2695,14 @@
 
     <div class="card">
       <h3>입력 규칙</h3>
-      <p class="hint">
+      <details class="rule-accordion">
+        <summary>
+          <span class="ra-sum">📌 <strong>핵심 규칙:</strong> <span class="rule-sum">주 25km + 오운완 5회 = 벌금 ₩0 / 미달 시 ₩10,000</span></span>
+          <span class="ra-more">상세 보기 <span class="ra-arrow">▾</span></span>
+        </summary>
+        <div class="hint">
         · 각 날짜 칸은 <b>그 날짜 23:59:59</b>(한국 시간)가 지나면 자동으로 <b>⏱ 마감</b> 처리되고 수정할 수 없습니다. (🔒는 PIN 잠금, ⏱는 시간 마감 표시입니다.)<br>
+        · <b>미래 날짜</b>는 아직 입력할 수 없습니다 — 그 날짜 당일(KST)에만 입력됩니다.<br>
         · <b>입력·수정은 본인만</b>: 이름을 누른 뒤 그 사람의 <b>4자리 PIN</b>을 처음 한 번 설정하면, 그 다음부터는 그 기기에서 바로 입력됩니다. 조회(누적·차트·벌금)는 누구나 볼 수 있습니다. 공용 기기라면 <b>🔒 잠금</b>을 눌러 이 기기에 기억된 PIN을 지우세요.<br>
         · 아직 마감 전인 날짜는 <b>23:59 마감</b> 표시와 남은 시간이 1초 단위로 갱신됩니다.<br>
         · <b>운동 종류</b>: <b>달리기</b>는 거리(km), <b>기타운동(계단오르기 · 천국의계단 · 실내자전거)</b>은 시간(분)을 입력합니다. 기타운동은 <b>30분 이상 인증 시 거리 0km + 오운완 1회</b>(30분 미만은 미인정, 주간 25km 누적에는 0km로 반영)로 저장되고, 입력하는 즉시 결과가 표시됩니다.<br>
@@ -1543,7 +2717,8 @@
         · 잠금은 <b>서버(Apps Script) 시간</b>으로 한 번 더 검증합니다. 브라우저 시간을 바꾸거나 요청을 조작해도 마감된 날짜는 저장되지 않습니다.</span>
         <span id="ruleLocal" class="hidden">· 지금은 <b>로컬 미리보기</b> 모드입니다 — 기록은 <b>이 브라우저에만</b> 저장되고 다른 사람과 공유되지 않습니다.<br>
         · 상단 <b>GAS_API_URL</b> 을 채우면 자동으로 서버(구글 시트) 모드로 바뀌고, 마감도 서버 시간으로 다시 검증합니다.</span>
-      </p>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1566,7 +2741,17 @@
         <div class="sg"><div class="k">달성 인원</div><div class="v" id="wkHit">0<small>/–</small></div></div>
         <div class="sg"><div class="k">이번 주 벌금</div><div class="v won" id="wkPen">₩0</div></div>
       </div>
-      <p class="hint">이름 행을 누르면 그 사람의 <b>개인 입력</b> 화면으로 이동합니다. <b>확정</b>은 마감된 주차, <b>예상</b>은 진행 중인 주차의 벌금입니다.</p>
+      <details class="rule-accordion">
+        <summary>
+          <span class="ra-sum">📌 <strong>핵심 규칙:</strong> <span class="rule-sum">주 25km + 오운완 5회 = 벌금 ₩0 / 미달 시 ₩10,000</span></span>
+          <span class="ra-more">상세 보기 <span class="ra-arrow">▾</span></span>
+        </summary>
+        <div class="hint">
+          · 이름 행을 누르면 그 사람의 <b>개인 입력</b> 화면으로 이동합니다. <b>확정</b>은 마감된 주차, <b>예상</b>은 진행 중인 주차의 벌금입니다.<br>
+          · 가로 막대 길이는 그 주 <b>주간 목표 대비 달성률</b>입니다. 점선(100%)을 넘고 <b>오운완 5회</b>까지 채우면 그 주 벌금은 없습니다. 100%를 넘어도 오운완이 5회 미만이면 달성이 아닙니다.<br>
+          · <b>오운완 1회</b>: 달리기 <b>0km 초과</b>(거리 무관) 또는 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>30분 이상</b>(거리 <b>0km</b> · 주간 25km 누적 제외) — 그 날짜에 <b>오운완 도장</b>이 찍힙니다.
+        </div>
+      </details>
     </div>
 
     <div class="card">
@@ -1578,7 +2763,6 @@
       </div>
       <div id="weekPctChart" style="margin-top:13px"></div>
       <div id="weekPctLegend"></div>
-      <p class="hint">가로 막대 길이는 그 주 <b>주간 목표 대비 거리 달성률</b>이고, 오른쪽에 <b>오운완 달성률</b>을 함께 표시합니다. 점선(100%)을 넘고 <b>오운완 5회</b>까지 채우면 그 주 벌금은 없습니다. 100%를 넘어도 오운완이 5회 미만이면 달성이 아닙니다.</p>
     </div>
   </section>
 
@@ -1593,11 +2777,17 @@
         <span class="phase now" id="mPhase">–</span>
       </div>
       <div id="monthList"></div>
-      <p class="hint">
-        · <b>월간 1등</b>은 달력 한 달(1일~말일) 누적 km가 가장 많은 참가자입니다. <b>0km인 달</b>에는 왕관을 표시하지 않습니다.<br>
-        · 같은 km면 <b>공동 1등</b>으로 모두 왕관을 받습니다. 막대 길이는 그 달 1위 기록 대비 비율입니다.<br>
-        · 1주차 시작일 <b>11/30</b>은 11월이라 월간 순위에서 빠집니다(주차 현황에는 들어갑니다).
-      </p>
+      <details class="rule-accordion">
+        <summary>
+          <span class="ra-sum">📌 <strong>핵심 규칙:</strong> <span class="rule-sum">주 25km + 오운완 5회 = 벌금 ₩0 / 미달 시 ₩10,000</span></span>
+          <span class="ra-more">상세 보기 <span class="ra-arrow">▾</span></span>
+        </summary>
+        <div class="hint">
+          · <b>월간 1등</b>은 달력 한 달(1일~말일) 누적 km가 가장 많은 참가자입니다. <b>0km인 달</b>에는 왕관을 표시하지 않습니다.<br>
+          · 같은 km면 <b>공동 1등</b>으로 모두 왕관을 받습니다. 막대 길이는 그 달 1위 기록 대비 비율입니다.<br>
+          · 1주차 시작일 <b>11/30</b>은 11월이라 월간 순위에서 빠집니다(주차 현황에는 들어갑니다).
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1618,13 +2808,19 @@
         </div>
       </div>
       <div id="penList" style="margin-top:12px"></div>
-      <p class="hint" id="penRule">
+      <details class="rule-accordion">
+        <summary>
+          <span class="ra-sum">📌 <strong>핵심 규칙:</strong> <span class="rule-sum">주 25km + 오운완 5회 = 벌금 ₩0 / 미달 시 ₩10,000</span></span>
+          <span class="ra-more">상세 보기 <span class="ra-arrow">▾</span></span>
+        </summary>
+        <div class="hint" id="penRule">
         · <b>달성(벌금 ₩0)</b>: 주간 누적 <b>25km 이상</b>과 <b>오운완 5회 이상</b>을 모두 채워야 합니다<br>
         · <b>확정 벌금 ₩10,000</b>: 주 마감(일요일 23:59) 때 둘 중 하나라도 미달이면 <b>₩10,000 전액</b> — 25km를 채웠어도 오운완이 5회 미만이면 전액입니다 (빨강)<br>
         · <b>예상 벌금</b>: <b>진행 중인 주에만</b> 적용 — 둘 다 채우면 ₩0, 아니면 기본 ₩10,000에서 그 주 <b>오운완 1회당 ₩2,000</b> 차감 → 1회 ₩8,000 · 2회 ₩6,000 · 3회 ₩4,000 · 4회 ₩2,000 · 5회 이상 ₩0 (노랑)<br>
         · <b>오운완 1회</b>: 달리기 <b>거리 무관(0km 초과)</b> 또는 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>30분 이상</b>(거리 <b>0km</b> · 주간 25km 누적 제외) — 5km 미만 달리기도 오운완으로 인정됩니다<br>
         · <b>–</b>: 아직 시작하지 않은 주 (회색)
-      </p>
+        </div>
+      </details>
     </div>
   </section>
 
@@ -1669,7 +2865,7 @@
       <p class="hint">주간 = 해당 주 <b>주간 목표</b> 대비, 누적 = <b>진행·마감 주차 × 주간 목표</b> 대비. 막대는 거리 달성률, 오른쪽 숫자는 오운완 달성률 병기입니다. 둘 다 100%면 페이스 유지입니다.</p>
     </div>
 
-    <div class="card">
+    <div class="card wide">
       <h3>13주 매트릭스</h3>
       <div class="sub">주간 합계(km) · 셀을 누르면 해당 인원의 그 주 입력 화면으로 이동</div>
       <div class="mwrap" id="matrix" style="margin-top:10px"></div>
@@ -1689,7 +2885,7 @@
     <h3>저장 · 내보내기</h3>
     <div class="sub" id="saveSub">입력값은 Google 스프레드시트에 저장되고 참가자 모두가 함께 봅니다</div>
     <div class="actions" style="margin-top:12px">
-      <button class="btn primary" id="btnCopyCsv">📋 CSV 복사</button>
+      <button class="btn" id="btnCopyCsv">📋 CSV 복사</button>
       <button class="btn" id="btnDlCsv">⬇️ CSV 다운로드</button>
       <button class="btn" id="btnDlJson">⬇️ JSON 백업</button>
     </div>
@@ -1701,6 +2897,28 @@
 </main>
 
 <div id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-card">
+    <h3 id="confirmTitle">입력 값을 확인하세요</h3>
+    <p class="modal-sub" id="confirmMsg"></p>
+    <div class="modal-btns">
+      <button class="btn" id="btnConfirmCancel" type="button">취소</button>
+      <button class="btn primary" id="btnConfirmOk" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="copyModal" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+  <div class="modal-card">
+    <h3 id="copyTitle">CSV 텍스트 (탭 구분)</h3>
+    <p class="modal-sub">아래 글을 길게 눌러 전체 선택한 뒤 복사해 구글 시트에 붙여넣으세요. 참가자 5명 × 13주 일별 기록입니다.</p>
+    <textarea id="copyArea" rows="10" readonly aria-label="CSV 텍스트" spellcheck="false"></textarea>
+    <div class="modal-btns" style="grid-template-columns:1fr;margin-top:10px">
+      <button class="btn primary" id="btnCopyClose" type="button">닫기</button>
+    </div>
+  </div>
+</div>
 
 <div id="celebrate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="celH">
   <div class="cel-card">
@@ -1728,6 +2946,42 @@
 <script>
 (function(){
   "use strict";
+
+  /* ═══════════════════════ 환경 설정 (ENV) ═══════════════════════ */
+  /* 이 블록만 피클 미니앱본과 GitHub Pages 웹앱본이 다르다.
+     나머지 화면·기능·규칙·스킨은 두 파일이 바이트까지 같다 (build.py 가 이 블록만 바꿔 넣는다).
+       · 동기화 경로: 미니앱 = 같은 폴더 app.py 의 api/...  /  웹앱 = Apps Script /exec 직접 호출
+       · 기기 저장소: 미니앱의 localStorage 는 함께 쓰는 사람 모두가 보는 공유 저장소라
+         이 기기에만 남아야 하는 값(PIN 기억·운동 종류·입력 초안·선택 주차/사람)은 sessionStorage 에 둔다.
+         웹앱은 브라우저별 localStorage 가 곧 이 기기 저장소다. */
+  /* ── GitHub Pages 웹앱: Apps Script 웹앱의 /exec 주소를 직접 부른다 ──
+     주소를 비워 두면 로컬 미리보기(이 브라우저 저장)로 동작한다. */
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycby0rr5Xu4ONmMbA6IqwAlvf9I9I3G0sW8mit0h2YOKk54j5SuWtaRcwBkpPWdSNcHZC/exec";
+  var API_KEY = "";              /* Apps Script 쪽 API_KEY 를 채웠다면 같은 값 (비우면 검사 없음) */
+  var hasServer = !!GAS_API_URL;
+  var store = window.localStorage;   /* 웹앱은 브라우저별 저장소가 곧 이 기기 저장소다 */
+  /* 브라우저는 클립보드 API 를 쓸 수 있다 (권한 거부 시 onFail 로 떨어진다) */
+  function copyToClipboard(text, onOk, onFail){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(onOk, onFail);
+      return;
+    }
+    if (onFail) onFail();
+  }
+  function apiGetUrl(){
+    return GAS_API_URL + (GAS_API_URL.indexOf("?") >= 0 ? "&" : "?") + "action=get&_=" + (new Date().getTime());
+  }
+  /* POST 는 반드시 text/plain — 브라우저 CORS preflight(OPTIONS)가 없어야 Apps Script 가 받는다 */
+  function apiPost(payload){
+    if (API_KEY) payload.key = API_KEY;
+    return fetch(GAS_API_URL, {
+      method: "POST",
+      cache: "no-store",
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+  }
 
   /* ═══════════════════════ 상수 ═══════════════════════ */
   /* 기본 참가자 — 서버(웹앱_일별데이터 시트)가 people 을 주면 그 목록으로 바뀐다.
@@ -1770,24 +3024,19 @@
   var OWUNWAN_GOAL = 5;         /* 주간 오운완 목표 횟수 */
 
   var sport = "run";
-  try{ if (SPORTS[localStorage.getItem(SPORT_SEL_KEY)]) sport = localStorage.getItem(SPORT_SEL_KEY); }catch(err){}
+  try{ if (SPORTS[store.getItem(SPORT_SEL_KEY)]) sport = store.getItem(SPORT_SEL_KEY); }catch(err){}
   /* 분 입력 초안 — "w:p:d" → 입력 중인 문자열 (화면을 다시 그려도 유지) */
   var sportDraft = {};
   /* 어느 기타운동으로 몇 분 인증했는지 — "w:p:d" → {sport, min, km, ow} (진실 소스는 서버의 km 0 + 오운완 표시) */
   var sportLog = {};
   try{
-    var slRaw = localStorage.getItem(SPORT_LOG_KEY);
+    var slRaw = store.getItem(SPORT_LOG_KEY);
     if (slRaw){ var slObj = JSON.parse(slRaw); if (slObj && typeof slObj === "object") sportLog = slObj; }
   }catch(err2){ sportLog = {}; }
 
   /* ═══════════════════════ 연동 설정 ═══════════════════════ */
-  /* 배포한 Apps Script 웹앱의 /exec 주소를 넣으면 구글 시트와 연결된다.
-     예) const GAS_API_URL = "https://script.google.com/macros/s/AKfy…/exec";
-     비워 두면 로컬 미리보기(이 브라우저 저장)로 동작한다. */
-  const GAS_API_URL = "https://script.google.com/macros/s/AKfycby0rr5Xu4ONmMbA6IqwAlvf9I9I3G0sW8mit0h2YOKk54j5SuWtaRcwBkpPWdSNcHZC/exec";
-  /* Apps Script 쪽 API_KEY 를 채웠다면 같은 값을 넣는다 (비우면 검사 없음) */
-  var API_KEY = "";
-  /* 로컬 미리보기 저장 키 */
+  /* 동기화 주소(API_BASE / GAS_API_URL)와 store 는 맨 위 ENV 블록에서 정한다. */
+  /* 예전 로컬 미리보기 저장 키 (지금은 쓰지 않는다) */
   var LOCAL_KEY = "osaka-challenge-local-v1";
 
   /* ── 서버 연동 설정 ── */
@@ -1825,6 +3074,7 @@
   function isLocked(w, d){ return nowMs() > lockAt(dateOf(w, d)).getTime(); }
   /* 미래 날짜(오늘 이후, KST 기준) — 입력 불가. 입력 가능한 날은 오늘뿐이다 */
   function isFutureDay(w, d){ return dateOf(w, d).getTime() > today().getTime(); }
+  /* 입력 가능한 날 수 = 오늘까지만 (과거는 마감, 미래는 예정) */
   function weekOpenDays(w){
     var c = 0;
     for (var d = 0; d < DAYS; d++) if (!isLocked(w, d) && !isFutureDay(w, d)) c++;
@@ -1907,7 +3157,6 @@
       + parts.join(' · ') + ' · 5회 이상 ' + fmtWon(0) + ' (노랑)<br>'
       + '· 예상은 오운완 횟수만으로 계산합니다. <b>확정 예정액</b>은 지금 마감될 때 확정 규칙(둘 다 채워야 ₩0)으로 부과될 금액이며, 예상과 다를 수 있습니다<br>'
       + '· <b>오운완 1회</b>: 그날 <b>0km 초과</b> 달리기 기록이 있으면 1회(<b>거리 무관</b> · 5km 미만도 인정), 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>' + SPORT_MIN_MINUTES + '분 이상</b>도 1회 — 그 날짜에 <b>오운완 도장</b>이 찍힙니다'
-      + '<br>· <b>같은 날 중복</b>: 하루 한 칸이라 마지막 저장만 남습니다 — 달리기 저장 시 기타운동 인증 삭제, 기타운동 30분 이상 저장 시 거리 0km로 덮어씀. 하루 최대 오운완 1회, 30분 미만은 미저장(기존 기록 유지)'
       + '<br>· <b>기타운동 거리</b>: 30분 이상 인증해도 거리는 <b>0km</b> — <b>주간 25km 누적에 더하지 않고</b> 오운완 1회와 예상 벌금 차감(' + fmtWon(fineStep()) + ')에만 들어갑니다'
       + '<br>· <b>–</b>: 아직 시작하지 않은 주 (회색)';
   }
@@ -1940,7 +3189,7 @@
   }
   /* ── 기타운동 인증 표시 보조 기록 ──
      서버(Code.gs)가 아직 오운완 표시(ow)를 돌려주지 않는 동안에도 기타운동 30분 이상 인증이
-     화면에서 사라지지 않도록 이 브라우저(localStorage)에 하루치씩 따로 남긴다.
+     화면에서 사라지지 않도록 미니앱 공유 저장소(localStorage)에 하루치씩 따로 남긴다.
        키  "osaka_cross_v1:{주}:{사람}:{요일}"   값  {"sport":"stairs","min":35,...}
      그 칸이 0km 기록일 때만 오운완 1회로 센다 — 다른 값(달리기 km·빈칸)으로 바뀌면 서버 값이 진실이다. */
   var CROSS_KEY_PREFIX = "osaka_cross_v1:";
@@ -1970,7 +3219,7 @@
   }
   function sportEntry(w, p, d){ return sportLog[sportKeyOf(w, p, d)] || null; }
   function writeSportLog(){
-    try{ localStorage.setItem(SPORT_LOG_KEY, JSON.stringify(sportLog)); }catch(err){}
+    try{ store.setItem(SPORT_LOG_KEY, JSON.stringify(sportLog)); }catch(err){}
   }
   function setSportEntry(w, p, d, entry){
     var key = sportKeyOf(w, p, d);
@@ -1996,7 +3245,7 @@
     if (note){
       note.textContent = isCrossSport(sport)
         ? (sportDef(sport).name + " = 분 입력 · " + SPORT_MIN_MINUTES + "분 이상 인증 시 거리 0km · 오운완 1회")
-        : ("달리기 = km 입력 (0km 초과면 오운완 1회 · 거리 무관) · 기타운동 = 분 입력 (" + SPORT_MIN_MINUTES + "분 이상 → 거리 0km · 오운완 1회) · 같은 날은 마지막 저장만 남음");
+        : ("달리기 = km 입력 (0km 초과면 오운완 1회 · 거리 무관) · 기타운동 = 분 입력 (" + SPORT_MIN_MINUTES + "분 이상 → 거리 0km · 오운완 1회)");
     }
   }
   /* 한 날짜 칸의 오른쪽 상태 칩 (마감 / PIN / 환산 / 저장됨) */
@@ -2201,25 +3450,10 @@
   var serverDaily = emptyDaily();   /* 서버가 마지막으로 확인해 준 값 — 저장 거부 시 되돌림 */
   var serverOw = emptyOw(PEOPLE.length);   /* 서버가 마지막으로 확인해 준 오운완 표시 */
 
-  /* ═══════════════════════ API 연동 (fetch · Apps Script 웹앱) ═══════════════════════ */
-  var hasServer = !!GAS_API_URL;
+  /* ═══════════════════════ API 연동 (fetch · app.py · Apps Script) ═══════════════════════ */
+  var hasServer = true;
   var loadingData = false;
   var lastSyncMs = 0;
-
-  function apiGetUrl(){
-    return GAS_API_URL + (GAS_API_URL.indexOf("?") >= 0 ? "&" : "?") + "action=get&_=" + (new Date().getTime());
-  }
-  /* POST 는 반드시 text/plain — 브라우저 CORS preflight(OPTIONS)가 없어야 Apps Script 가 받는다 */
-  function apiPost(payload){
-    if (API_KEY) payload.key = API_KEY;
-    return fetch(GAS_API_URL, {
-      method: "POST",
-      cache: "no-store",
-      redirect: "follow",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-  }
 
   function callServer(fn, args, onOk, onFail){
     if (!hasServer){ localCall(fn, args, onOk, onFail); return; }
@@ -2354,7 +3588,7 @@
   }
   function loadLocal(){
     var raw = null;
-    try{ raw = localStorage.getItem(LOCAL_KEY); }catch(err){ raw = null; }
+    try{ raw = store.getItem(LOCAL_KEY); }catch(err){ raw = null; }
     var o = null;
     if (raw){ try{ o = JSON.parse(raw); }catch(err2){ o = null; } }
     if (!o || !o.daily){ seedLocal(); return; }
@@ -2432,7 +3666,7 @@
     state.penalty = (typeof res.penalty === "number" && res.penalty >= 0) ? res.penalty : 10000;
     state.daily = normalizeDaily(res.daily);
     /* ow(오운완 표시)는 새 Code.gs 만 내려준다. 없으면(version 2) 0km 초과 달리기 기록과
-       이 브라우저에 남긴 기타운동 인증 기록으로 판정한다 — 거리는 어느 쪽이든 0km 그대로다. */
+       이 미니앱에 남긴 기타운동 인증 기록으로 판정한다 — 거리는 어느 쪽이든 0km 그대로다. */
     state.owSupported = !!(res.ow || res.owSupported === true);
     state.ow = normalizeOw(res.ow, state.daily);
     /* pinSet 이 없으면 = PIN 을 모르는 구버전 서버 (잠금 UI 를 켜지 않고 재배포 안내만) */
@@ -2473,12 +3707,12 @@
   function pinSetFor(p){ return !!(state.pinSet && state.pinSet[p]); }
   function pinStoreAll(){
     var raw = null, o = null;
-    try{ raw = localStorage.getItem(PIN_KEY); }catch(err){ raw = null; }
+    try{ raw = store.getItem(PIN_KEY); }catch(err){ raw = null; }
     if (raw){ try{ o = JSON.parse(raw); }catch(err2){ o = null; } }
     return (o && typeof o === "object") ? o : {};
   }
   function pinStoreWrite(map){
-    try{ localStorage.setItem(PIN_KEY, JSON.stringify(map)); }catch(err){}
+    try{ store.setItem(PIN_KEY, JSON.stringify(map)); }catch(err){}
   }
   function savedPin(name){
     var v = pinStoreAll()[personKey(name)];
@@ -2497,11 +3731,11 @@
   /* 로컬 미리보기 전용 간이 해시 — 서버 없이 같은 화면 동작을 보여주기 위한 표식 */
   function localPinMap(){
     var raw = null, o = null;
-    try{ raw = localStorage.getItem(PIN_LOCAL_KEY); }catch(err){ raw = null; }
+    try{ raw = store.getItem(PIN_LOCAL_KEY); }catch(err){ raw = null; }
     if (raw){ try{ o = JSON.parse(raw); }catch(err2){ o = null; } }
     return (o && typeof o === "object") ? o : {};
   }
-  function localPinWrite(map){ try{ localStorage.setItem(PIN_LOCAL_KEY, JSON.stringify(map)); }catch(err){} }
+  function localPinWrite(map){ try{ store.setItem(PIN_LOCAL_KEY, JSON.stringify(map)); }catch(err){} }
   function localPinHash(name, pin){
     var s = "osaka-pin-v1:" + personKey(name) + ":" + pin, h = 2166136261, i;
     for (i = 0; i < s.length; i++){ h = (h ^ s.charCodeAt(i)) >>> 0; h = (h * 16777619) >>> 0; }
@@ -2542,47 +3776,75 @@
     else if (kind === "err" && text.indexOf("동기화 실패") !== 0 && text.indexOf("연결 실패") < 0) text = "동기화 실패 · " + text;
     syncMeta.textContent = text;
   }
+
+  /* 시트 연결 실패를 화면 상단에 그대로 보여 준다 (alert 대신 인라인 배너) */
+  var netAlertEl = document.getElementById("netAlert");
+  function setNetAlert(msg){
+    if (!netAlertEl) return;
+    netAlertEl.innerHTML = "";
+    if (!msg){ netAlertEl.classList.add("hidden"); return; }
+    var b = document.createElement("b");
+    b.textContent = "⚠️ 구글 시트에 연결하지 못했습니다";
+    var sp = document.createElement("span");
+    sp.textContent = String(msg);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "다시 시도";
+    btn.addEventListener("click", function(){ fetchAll(true); });
+    netAlertEl.appendChild(b); netAlertEl.appendChild(sp); netAlertEl.appendChild(btn);
+    netAlertEl.classList.remove("hidden");
+  }
+
   function touchSynced(serverText, saved){
     lastSyncMs = nowMs();
     var t = hms(new Date(lastSyncMs));
     if (!hasServer){
-      setSyncState("ok", "로컬 저장 " + t + " KST · 브라우저에만 보관");
+      setSyncState("ok", "로컬 저장 " + t + " · 브라우저에만 보관");
       saveStateEl.textContent = "로컬 저장 완료 · " + t;
       return;
     }
-    setSyncState("ok", "마지막 동기화 " + t + " KST" + (serverText ? " · 서버 " + String(serverText).slice(11) + " KST" : ""));
+    setNetAlert("");
+    setSyncState("ok", "마지막 동기화 " + t + " KST" + (serverText ? " · 시트 " + String(serverText).slice(11) + " KST" : ""));
     /* 조회만 한 경우 저장 완료로 오표시하지 않는다 */
-    saveStateEl.textContent = saved ? ("서버 저장 완료 · " + t + " KST") : ("서버 조회 완료 · " + t + " KST");
+    saveStateEl.textContent = saved ? ("시트 저장 완료 · " + t + " KST") : ("시트 조회 완료 · " + t + " KST");
   }
 
-  /* 초기 로딩 오버레이 — 데이터가 오기 전 가짜 0값·벌금이 실제처럼 보이지 않게 가린다 */
+  /* 초기 로딩 베일 — 데이터가 오기 전 가짜 0값·벌금이 실제처럼 보이지 않게 가린다 */
   function hideLoadVeil(){
     var v = document.getElementById("loadVeil");
     if (v) v.classList.add("hidden");
   }
   function showLoadVeilError(msg){
     if (state.loaded) return;   /* 이미 불러온 뒤의 동기화 실패는 기존 화면 유지 */
+    var v = document.getElementById("loadVeil");
     var t = document.getElementById("loadVeilTitle");
     var sub = document.getElementById("loadVeilSub");
     var btn = document.getElementById("btnLoadRetry");
+    /* 브라우저 영문 오류(Failed to fetch 등)는 그대로 보여주지 않고 한국어 안내로 바꿉니다 */
+    var raw = String(msg || "");
+    var human = (/Failed to fetch|NetworkError|Load failed|Network error|HTTP \d+/i.test(raw) || !raw)
+      ? "시트에 연결하지 못했습니다." : raw;
+    if (v) v.classList.add("error");
     if (t) t.textContent = "데이터를 불러오지 못했습니다";
-    if (sub) sub.textContent = (msg || "서버 연결을 확인한 뒤 다시 시도하세요.") + " 불러오기 전에는 기록·벌금을 표시하지 않습니다.";
+    if (sub) sub.textContent = human + " 불러오기 전에는 기록·벌금을 표시하지 않습니다. 연결을 확인한 뒤 다시 시도하세요.";
     if (btn) btn.classList.remove("hidden");
   }
 
-  /* 서버에서 전체 데이터 다시 불러오기 */
+  /* 시트에서 전체 데이터 다시 불러오기 (app.py GET api/data) */
   function fetchAll(manual){
     if (loadingData) return;
     loadingData = true;
-    setSyncState("ing", hasServer ? "서버에서 불러오는 중 …" : "로컬 데이터 불러오는 중 …");
+    setSyncState("ing", hasServer ? "시트에서 불러오는 중 …" : "로컬 데이터 불러오는 중 …");
     var t0 = new Date().getTime();
     callServer("getData", [], function(res){
       loadingData = false;
       var t1 = new Date().getTime();
       if (!res || !res.ok){
-        showLoadVeilError(res && res.error ? String(res.error) : "");
-        setSyncState("err", "동기화 실패" + (res && res.error ? " · " + res.error : ""));
-        if (manual) toast("불러오지 못했습니다 · " + (res && res.error ? res.error : "서버 오류"), "err");
+        var m = (res && res.error) ? String(res.error) : "시트 응답 오류";
+        showLoadVeilError(m);
+        setSyncState("err", "동기화 실패 · " + m);
+        setNetAlert(m);
+        if (manual) toast("불러오지 못했습니다 · " + m, "err");
         return;
       }
       if (typeof res.serverTime === "number") clockOffset = res.serverTime - Math.round((t0 + t1) / 2);
@@ -2593,9 +3855,11 @@
       if (manual) toast("최신 데이터로 동기화했습니다", "ok");
     }, function(err){
       loadingData = false;
-      showLoadVeilError(err && err.message ? String(err.message) : "");
-      setSyncState("err", "서버 연결 실패" + (err && err.message ? " · " + err.message : ""));
-      if (manual) toast("서버 연결에 실패했습니다", "err");
+      var m = (err && err.message) ? err.message : "네트워크 오류";
+      showLoadVeilError(m);
+      setSyncState("err", "시트 연결 실패 · " + m);
+      setNetAlert(m);
+      if (manual) toast("시트 연결에 실패했습니다", "err");
     });
   }
 
@@ -2623,6 +3887,36 @@
     if (!(max > 0)) return out;
     for (p = 0; p < PEOPLE.length; p++) if (weekSum(w, p) === max) out.push(p);
     return out;
+  }
+  /* 1등 필 뱃지 문구 — 단독 1위 / 공동 1위 */
+  function leaderPillText(leaders){ return leaders.length > 1 ? "👑 공동 1위" : "🔥 1위 질주 중"; }
+  /* 1등과 2위(다음 최댓값)의 격차 문구 — 전원 공동 1위면 문구 대체 */
+  function leaderGapText(top, leaders, getter, n){
+    if (leaders.length >= n) return "전원 공동 1위";
+    var second = 0;
+    for (var p = 0; p < n; p++){
+      if (leaders.indexOf(p) >= 0) continue;
+      var v = getter(p);
+      if (v > second) second = v;
+    }
+    var gap = Math.round((top - second) * 10) / 10;
+    if (!(gap > 0)) gap = 0;
+    return "2위와 +" + gap.toFixed(1) + "km";
+  }
+  /* 오운완 5회 목표 5칸 스탬프 — 실제 ow 횟수만큼 .stamp-dot.done */
+  function stampGroupHtml(ow, label, cls){
+    var n = (typeof ow === "number" && isFinite(ow)) ? Math.max(0, ow) : 0;
+    var done = Math.max(0, Math.min(OWUNWAN_GOAL, Math.round(n)));
+    var full = n >= OWUNWAN_GOAL;
+    var aria = (label ? label + " " : "오운완 ") + n + "/" + OWUNWAN_GOAL + "회" + (full ? " 달성" : "");
+    var h = '<span class="stamp-group' + (cls ? " " + cls : "") + '" title="' + aria + '" role="img" aria-label="' + aria + '">';
+    if (label) h += '<span class="stamp-label">' + label + '</span>';
+    for (var i = 0; i < OWUNWAN_GOAL; i++){
+      var on = i < done;
+      h += '<span class="stamp-dot' + (on ? " done" : "") + '">' + (on ? "✓" : String(i + 1)) + '</span>';
+    }
+    h += '</span>';
+    return h;
   }
   /* 오운완 횟수 — 그 주에서 0km 초과 기록된 날 수 (달리기 거리 무관) */
   /* 진행 중인 주의 예상 벌금 — 둘 다(목표 km · 오운완 5회) 채우지 못했으면 기본 벌금 − (오운완 횟수, 최대 5회) × (기본 벌금/5) */
@@ -2740,7 +4034,7 @@
   var cur = Math.max(0, currentWeekIdx());
   var sel = 0;
   try{
-    var sv = parseInt(localStorage.getItem(SEL_KEY), 10);
+    var sv = parseInt(store.getItem(SEL_KEY), 10);
     if (isFinite(sv) && sv >= 0 && sv < PEOPLE.length) sel = sv;
   }catch(e){}
 
@@ -2816,8 +4110,7 @@
     for (var w = 0; w < WEEK_COUNT; w++){
       var st = mode === "person" ? chipStatePerson(w, sel) : chipStateTeam(w);
       html += '<button class="wchip" data-w="' + w + '" data-state="' + st + '"'
-            + ' aria-current="' + (w === cur) + '" aria-label="' + (w + 1) + '주차 ' + periodText(w)
-            + (weekPhase(w) === "future" ? ' 예정' : st === "all" ? ' 달성' : st === "miss" ? ' 마감 미달' : st === "some" ? ' 진행·입력 중' : ' 기록 없음') + '">"'
+            + ' aria-current="' + (w === cur) + '" aria-label="' + (w + 1) + '주차 ' + periodText(w) + '">'
             + '<span class="dot"></span><b>' + (w + 1) + '</b>'
             + '<span>' + md(weekStart(w)) + '</span></button>';
     }
@@ -2887,7 +4180,7 @@
     var p = parseInt(b.getAttribute("data-p"), 10);
     if (!isFinite(p) || p === sel) return;
     sel = p;
-    try{ localStorage.setItem(SEL_KEY, String(sel)); }catch(err){}
+    try{ store.setItem(SEL_KEY, String(sel)); }catch(err){}
     renderChips();
     renderNavs();
     renderInput(true);
@@ -2936,9 +4229,7 @@
     inOwEl.innerHTML = rec.ow + '<small>/' + OWUNWAN_GOAL + '회</small>';
     inOwEl.className = "v" + (rec.ow >= OWUNWAN_GOAL ? " green" : rec.ow > 0 ? " amber" : "");
     if (inOwDotsEl){
-      var h = "";
-      for (var i = 0; i < OWUNWAN_GOAL; i++) h += '<i' + (i < rec.ow ? ' class="on"' : '') + '></i>';
-      inOwDotsEl.innerHTML = h;
+      inOwDotsEl.innerHTML = stampGroupHtml(rec.ow, "", "lg");
     }
   }
   /* 주간 완료 축하 + 다음 주 응원 배너 (25km + 오운완 5회를 모두 채운 주차) */
@@ -3050,9 +4341,9 @@
     for (var d = 0; d < DAYS; d++){
       var dt = dateOf(w, d);
       var locked = isLocked(w, d);
+      var future = isFutureDay(w, d);
       var isToday = sameDay(dt, today());
       var v = state.daily[w][p][d];
-      var future = isFutureDay(w, d);
       var cls = "drow";
       if (locked || future) cls += " locked";
       if (isToday && !locked) cls += " today";
@@ -3065,8 +4356,8 @@
           if (savedMin) draft = String(savedMin);
         }
         draft = (draft === null || draft === undefined) ? "" : String(draft).replace(/"/g, "&quot;");
-        inp = '<div class="dinput"><input class="min" type="number" inputmode="numeric" min="0" step="1" data-d="' + d + '"'
-          + ' data-unit="min" max="' + SPORT_MAX_MINUTES + '" value="' + draft + '" placeholder="예: 35"' + dis
+        inp = '<div class="dinput"><input class="min" type="number" inputmode="numeric" min="0" max="' + SPORT_MAX_MINUTES + '" step="1" data-d="' + d + '"'
+          + ' data-unit="min" value="' + draft + '" placeholder="예: 35"' + dis
           + ' aria-label="' + PEOPLE[p] + ' ' + (w + 1) + '주차 ' + DOW[d] + '요일 ' + sd.name + ' 시간(분)">'
           + '<span class="unit">분</span></div>';
       } else {
@@ -3329,22 +4620,55 @@
     var v = state.daily[cur][sel][d];
     /* 하루 50km 초과는 저장 전 확인 — 취소하면 서버 값으로 되돌린다 */
     if (typeof v === "number" && v > CONFIRM_DAY_KM && v !== serverDaily[cur][sel][d]){
-      var okBig = true;
-      try{ okBig = window.confirm(PEOPLE[sel] + " 님 " + md(dateOf(cur, d)) + " 기록 " + fmtKm(v) + "km가 맞습니까?\n하루 " + CONFIRM_DAY_KM + "km를 넘는 입력입니다."); }catch(err){ okBig = true; }
-      if (!okBig){
-        var back = serverDaily[cur][sel][d];
-        state.daily[cur][sel][d] = back;
-        state.ow[cur][sel][d] = !!serverOw[cur][sel][d];
-        queueSave(cur, sel, d, back, !!serverOw[cur][sel][d]);
-        inp.value = (back === null || back === undefined) ? "" : fmtKm(back);
-        renderNavs(); renderHero(); updateInputSummary(); renderChips(); refreshDayStat(d);
-        toast("입력을 취소하고 이전 값으로 되돌렸습니다", "err");
-        return;
-      }
+      cancelSave(cur, sel, d);   /* 확인을 받기 전에는 서버로 보내지 않는다 */
+      askConfirm(PEOPLE[sel] + " 님 " + md(dateOf(cur, d)) + " 기록 " + fmtKm(v) + "km가 맞습니까? 하루 " + CONFIRM_DAY_KM + "km를 넘는 입력입니다.",
+        function(){   /* 확인 — 저장 */
+          queueSave(cur, sel, d, v, false);
+          flushSave(cur, sel, d);
+          if (inp) inp.value = fmtKm(v);
+        },
+        function(){   /* 취소 — 보내지 않고 서버 값으로 되돌린다 */
+          var back = serverDaily[cur][sel][d];
+          state.daily[cur][sel][d] = back;
+          state.ow[cur][sel][d] = !!serverOw[cur][sel][d];
+          if (inp) inp.value = (back === null || back === undefined) ? "" : fmtKm(back);
+          renderNavs(); renderHero(); updateInputSummary(); renderChips(); refreshDayStat(d);
+          toast("입력을 취소하고 이전 값으로 되돌렸습니다", "err");
+        });
+      return;
     }
     flushSave(cur, sel, d);
     inp.value = (v === null || v === undefined) ? "" : fmtKm(v);   /* 반올림된 값으로 표시 (긴 소수 노출 방지) */
   }, true);
+
+  /* 확인 모달 — alert/confirm 은 미니앱 화면에 뜨지 않으므로 페이지 안 모달로 확인한다 */
+  var confirmModalEl = document.getElementById("confirmModal");
+  var confirmMsgEl = document.getElementById("confirmMsg");
+  var btnConfirmOkEl = document.getElementById("btnConfirmOk");
+  var btnConfirmCancelEl = document.getElementById("btnConfirmCancel");
+  var confirmCb = null;
+  function askConfirm(msg, onOk, onCancel){
+    if (!confirmModalEl || !confirmMsgEl){
+      /* 모달을 못 찾으면 데이터를 잃지 않도록 그대로 저장한다 */
+      if (onOk) onOk();
+      return;
+    }
+    confirmMsgEl.textContent = msg;
+    confirmCb = { ok: onOk, no: onCancel };
+    confirmModalEl.classList.remove("hidden");
+    if (btnConfirmOkEl && btnConfirmOkEl.focus) btnConfirmOkEl.focus();
+  }
+  function closeConfirm(ok){
+    if (confirmModalEl) confirmModalEl.classList.add("hidden");
+    var cb = confirmCb;
+    confirmCb = null;
+    if (!cb) return;
+    if (ok && cb.ok) cb.ok();
+    else if (!ok && cb.no) cb.no();
+  }
+  if (btnConfirmOkEl) btnConfirmOkEl.addEventListener("click", function(){ closeConfirm(true); });
+  if (btnConfirmCancelEl) btnConfirmCancelEl.addEventListener("click", function(){ closeConfirm(false); });
+  if (confirmModalEl) confirmModalEl.addEventListener("click", function(e){ if (e.target === confirmModalEl) closeConfirm(false); });
 
   /* 입력칸을 현재 모드에 맞는 값으로 되돌린다 (PIN 잠금·마감) */
   function restoreDayInput(inp, d){
@@ -3418,7 +4742,7 @@
       var k = node.getAttribute("data-sport");
       if (!SPORTS[k] || k === sport) return;
       sport = k;
-      try{ localStorage.setItem(SPORT_SEL_KEY, sport); }catch(err){}
+      try{ store.setItem(SPORT_SEL_KEY, sport); }catch(err){}
       renderInput(false);
     });
   }
@@ -3581,6 +4905,9 @@
 
     var html = "";
     var leaders = weekLeaders(w);
+    var leadTop = leaders.length ? weekSum(w, leaders[0]) : 0;
+    var leadPill = leaders.length ? leaderPillText(leaders) : "";
+    var leadGap = leaders.length ? leaderGapText(leadTop, leaders, function(pp){ return weekSum(w, pp); }, PEOPLE.length) : "";
     for (var p = 0; p < PEOPLE.length; p++){
       var rec = weekRecord(w, p);
       var isLeader = leaders.indexOf(p) >= 0;
@@ -3607,8 +4934,11 @@
         + '</div>'
         + '<div class="tsum ' + rec.status + '"><b>' + fmtKm(rec.sum) + '</b><small>km</small><em>' + fmtPct(rec.rate) + '%</em></div>'
         + '<div class="tdays">' + cells + '</div>'
-        + '<div class="tmeta"><span class="badge ' + si.cls + '">' + si.text + '</span>'
+        + '<div class="tmeta">'
+        + (isLeader ? '<span class="leader-pill">' + leadPill + '</span><span class="leader-gap">' + leadGap + '</span>' : '')
+        + '<span class="badge ' + si.cls + '">' + si.text + '</span>'
         + '<span class="trun">오운완 ' + rec.ow + '회</span>'
+        + stampGroupHtml(rec.ow, "", "tstamp")
         + '<span class="tpen ' + pi.cls + '">' + pi.text + '</span></div>'
         + '</div>';
     }
@@ -3628,7 +4958,7 @@
     var p = parseInt(row.getAttribute("data-p"), 10);
     if (!isFinite(p)) return;
     sel = p;
-    try{ localStorage.setItem(SEL_KEY, String(sel)); }catch(err){}
+    try{ store.setItem(SEL_KEY, String(sel)); }catch(err){}
     setView("input");
     renderChips();
     renderNavs();
@@ -3704,6 +5034,8 @@
       }
       total = Math.round(total * 100) / 100;
       var leaders = monthLeaders(y, m);
+      var leadPill = leaders.length ? leaderPillText(leaders) : "";
+      var leadGap = leaders.length ? leaderGapText(max, leaders, function(pp){ return sums[pp]; }, PEOPLE.length) : "";
       var order = [], k;
       for (p = 0; p < PEOPLE.length; p++) order.push(p);
       order.sort(function(a, b){ return (sums[b] - sums[a]) || (a - b); });
@@ -3726,6 +5058,7 @@
           + (isLead ? crownMarkup() : '')
           + '<span class="mrank">' + (isLead ? "1" : (k + 1)) + '</span>'
           + '<div class="mbody"><span class="mname">' + PEOPLE[p] + '</span>'
+          + (isLead ? '<div class="mlead-row"><span class="leader-pill">' + leadPill + '</span><span class="leader-gap">' + leadGap + '</span></div>' : '')
           + '<div class="mbar"><i style="width:' + bw + '%"></i></div></div>'
           + '<span class="mkm">' + fmtKm(sums[p]) + '<small>km</small></span>'
           + '</div>';
@@ -3758,6 +5091,7 @@
     pMiss.innerHTML = t.misses + '<small>주</small>';
 
     var html = "";
+    var cw = currentWeekIdx();
     for (var p = 0; p < PEOPLE.length; p++){
       var s = personPen(p);
       var tiles = "";
@@ -3772,7 +5106,8 @@
         else if (r.status === "hit"){ cls = "hit"; txt = "₩0"; }
         else { cls = "fut"; txt = "–"; }
         tiles += '<div class="ptile ' + cls + '" title="' + (w + 1) + '주차 ' + periodText(w) + ' · ' + fmtKm(r.sum) + 'km · 오운완 '
-              + r.ow + '회 · ' + statusInfo(r).text + '"><b>' + (w + 1) + '</b><span>' + txt + '</span></div>';
+              + r.ow + '회 · ' + statusInfo(r).text + '"><b>' + (w + 1) + '</b><span>' + txt + '</span>'
+              + stampGroupHtml(r.ow, "", "xs") + '</div>';
 
         var si = statusInfo(r), pi = penInfo(r);
         var mcls = pi.cls === "conf" ? "c" : pi.cls === "exp" ? "e" : pi.cls === "zero" ? "z" : "n";
@@ -3788,7 +5123,8 @@
       html += '<div class="penblk">'
         + '<div class="penhead">'
         +   '<div><div class="who">' + PEOPLE[p] + '</div>'
-        +   '<div class="cnt">누적 <b>' + fmtKm(s.km) + 'km</b> · 오운완 <b>' + totRun + '</b>회 · 달성 <b>' + s.hits + '</b> · 미달 <b>' + s.misses + '</b> · 진행중 <b>' + s.active + '</b> · 예정 <b>' + s.future + '</b></div></div>'
+        +   '<div class="cnt">누적 <b>' + fmtKm(s.km) + 'km</b> · 오운완 <b>' + totRun + '</b>회 · 달성 <b>' + s.hits + '</b> · 미달 <b>' + s.misses + '</b> · 진행중 <b>' + s.active + '</b> · 예정 <b>' + s.future + '</b></div>'
+        +   (cw >= 0 ? '<div class="pen-stamp">' + stampGroupHtml(s.recs[cw].ow, (cw + 1) + '주차 오운완', 'sm') + '</div>' : '') + '</div>'
         +   '<div class="penamt"><div class="big' + (s.expected === 0 ? " zero" : "") + '">예상(오운완 기준) ' + fmtWon(s.expected) + '</div>'
         +   '<div class="sm' + (s.confirmed === 0 ? " zero" : "") + '">확정 예정 ' + fmtWon(s.expectedConfirmed) + ' · 확정 ' + fmtWon(s.confirmed) + '</div></div>'
         + '</div>'
@@ -3969,6 +5305,7 @@
     if (!isFinite(w) || w === cur) return;
     cur = w;
     renderNavs();
+    renderRank();
     renderDashPct();
   });
 
@@ -3997,10 +5334,12 @@
     var html = "";
     rows.forEach(function(s, i){
       var w = maxKm > 0 ? Math.max(0, Math.min(100, (s.km / maxKm) * 100)) : 0;
+      var rw = weekRecord(cur, s.p);
       html += '<div class="rankrow">'
         + '<div class="rk' + (i === 0 && s.km > 0 ? " g1" : "") + '">' + (i + 1) + '</div>'
         + '<div class="rankname">' + PEOPLE[s.p] + '</div>'
-        + '<div class="rkbar"><i style="width:' + w + '%"></i></div>'
+        + '<div class="rkbar-cell"><div class="rkbar"><i style="width:' + w + '%"></i></div>'
+        + '<div class="rkstamp">' + stampGroupHtml(rw.ow, (cur + 1) + '주차 오운완', 'sm') + '</div></div>'
         + '<div class="rkkm">' + fmtKm(s.km) + '<small style="font-size:10px;color:#64748B">km</small>'
         + '<em>' + dualRateText(s.rate, s.owRate) + '</em></div>'
         + '<div class="rkcount">달성 <b>' + s.hits + '</b> · 미달 <b>' + s.misses + '</b>'
@@ -4079,7 +5418,7 @@
       tds[i].addEventListener("click", function(){
         cur = parseInt(this.getAttribute("data-w"), 10);
         sel = parseInt(this.getAttribute("data-p"), 10);
-        try{ localStorage.setItem(SEL_KEY, String(sel)); }catch(err){}
+        try{ store.setItem(SEL_KEY, String(sel)); }catch(err){}
         setView("input");
         renderChips();
         renderNavs();
@@ -4101,6 +5440,10 @@
     if (pillPen) pillPen.textContent = "주 " + fmtKm(state.target) + "km + 오운완 " + OWUNWAN_GOAL + "회 달성 → " + fmtWon(0);
     var pillDeduct = document.getElementById("pillDeduct");
     if (pillDeduct) pillDeduct.textContent = "미달 시 오운완 1회당 " + fmtWon(fineStep()) + " 차감";
+    var ruleSums = document.querySelectorAll(".rule-sum");
+    for (var ri = 0; ri < ruleSums.length; ri++){
+      ruleSums[ri].textContent = "주 " + fmtKm(state.target) + "km + 오운완 " + OWUNWAN_GOAL + "회 = 벌금 " + fmtWon(0) + " / 미달 시 " + fmtWon(state.penalty);
+    }
     var rulePenEl = document.getElementById("rulePen");
     if (rulePenEl) rulePenEl.innerHTML = penRuleText();
     var curD = dayIndexInWeek();
@@ -4173,6 +5516,15 @@
     setSyncState("ing", "저장 중 …");
     saveStateEl.textContent = "저장 대기 · " + PEOPLE[p] + " " + md(dateOf(w, d)) + " "
       + (value === null || value === undefined ? "빈 칸" : fmtKm(value) + "km") + (ow ? " · 오운완 1회" : "");
+  }
+  /* 50km 초과 확인에서 취소하면 대기 중인 저장을 버린다 (서버는 이미 이전 값을 갖고 있다) */
+  function cancelSave(w, p, d){
+    var key = w + ":" + p + ":" + d;
+    var it = saveQueue[key];
+    if (!it || it.inFlight) return;
+    if (it.timer) clearTimeout(it.timer);
+    delete saveQueue[key];
+    if (savingCount === 0) setSyncState("ok", "마지막 동기화 " + hms(new Date(lastSyncMs)) + " KST");
   }
   function flushSave(w, p, d){
     var key = w + ":" + p + ":" + d;
@@ -4376,24 +5728,25 @@
     download("osaka-challenge-" + stamp() + ".csv", "\ufeff" + csvText(","), "text/csv");
     toast("CSV 파일을 내려받았습니다 (일별 " + (WEEK_COUNT * PEOPLE.length) + "행)");
   });
+  var copyModalEl = document.getElementById("copyModal");
+  var copyAreaEl = document.getElementById("copyArea");
+  /* 클립보드를 쓸 수 있는 화면이면 바로 복사, 아니면 글자 그대로 보여 주고 길게 눌러 복사하게 한다 */
   document.getElementById("btnCopyCsv").addEventListener("click", function(){
     var tsv = csvText("\t");
     function fallback(){
-      var ta = document.createElement("textarea");
-      ta.value = tsv;
-      ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.focus(); ta.select();
-      var ok = false;
-      try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
-      document.body.removeChild(ta);
-      toast(ok ? "CSV(탭 구분)를 복사했습니다 · 시트에 붙여넣기" : "복사 실패 · CSV 다운로드를 이용하세요");
+      if (!copyModalEl || !copyAreaEl){ toast("CSV 다운로드를 이용하세요"); return; }
+      copyAreaEl.value = tsv;
+      copyModalEl.classList.remove("hidden");
+      try{ copyAreaEl.focus(); copyAreaEl.select(); }catch(errSel){}
+      toast("아래 글을 길게 눌러 복사한 뒤 시트에 붙여넣으세요");
     }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(tsv).then(function(){
-        toast("CSV(탭 구분)를 복사했습니다 · 시트에 붙여넣기");
-      }, fallback);
-    } else fallback();
+    copyToClipboard(tsv, function(){
+      toast("CSV(탭 구분)를 복사했습니다 · 시트에 붙여넣기");
+    }, fallback);
   });
+  var btnCopyCloseEl = document.getElementById("btnCopyClose");
+  if (btnCopyCloseEl) btnCopyCloseEl.addEventListener("click", function(){ copyModalEl.classList.add("hidden"); });
+  if (copyModalEl) copyModalEl.addEventListener("click", function(e){ if (e.target === copyModalEl) copyModalEl.classList.add("hidden"); });
   document.getElementById("btnDlJson").addEventListener("click", function(){
     download("osaka-challenge-" + stamp() + ".json", JSON.stringify(state, null, 2), "application/json");
     toast("JSON 백업 파일을 내려받았습니다");
@@ -4430,7 +5783,7 @@
     else if (res && res.people && res.people.length) applyPeople(res.people);
     var idx = (typeof res.personIdx === "number") ? res.personIdx : PEOPLE.length - 1;
     sel = (idx >= 0 && idx < PEOPLE.length) ? idx : 0;
-    try{ localStorage.setItem(SEL_KEY, String(sel)); }catch(errSel){}
+    try{ store.setItem(SEL_KEY, String(sel)); }catch(errSel){}
     closeAddPerson();
     renderChips();
     renderNavs();
@@ -4480,6 +5833,16 @@
   });
 
   /* ═══════════════════════ 시작 ═══════════════════════ */
+  /* 피클 앱은 화면을 열 때 GET api/load 의 결과를 window.initialData 로 먼저 넣어 준다.
+     그 값으로 첫 화면을 바로 그리고, 없거나 오류일 때만 직접 한 번 불러온다. */
+  var BOOT = (window.initialData && typeof window.initialData === "object") ? window.initialData : null;
+  var bootOk = !!(BOOT && BOOT.ok);
+  if (bootOk){
+    if (typeof BOOT.serverTime === "number") clockOffset = BOOT.serverTime - Math.round(new Date().getTime());
+    applyServerData(BOOT);
+    cur = Math.max(0, Math.min(WEEK_COUNT - 1, currentWeekIdx()));
+  }
+
   syncSettingsInputs();
   renderChips();
   renderNavs();
@@ -4490,19 +5853,26 @@
   tick();
   setInterval(tick, 1000);
 
-  /* 연동 시작 — 서버 모드면 fetch 동기화, 로컬 모드면 브라우저 저장 */
+  /* 연동 시작 — 초기 데이터가 있으면 바로 보여 주고, ↻ 새로고침·탭 복귀 시 최신화한다 */
   showModeBadge();
   document.getElementById("btnSync").addEventListener("click", function(){ fetchAll(true); });
   var btnLoadRetry = document.getElementById("btnLoadRetry");
   if (btnLoadRetry) btnLoadRetry.addEventListener("click", function(){ fetchAll(true); });
-  fetchAll(false);
-  if (hasServer){
-    /* 1분마다 자동 동기화 — 입력 중이거나 저장 대기 중이면 건너뛴다 */
-    setInterval(function(){
-      if (loadingData || hasPendingSaves() || settingsTimer || isTyping()) return;
-      fetchAll(false);
-    }, AUTO_SYNC_MS);
+  if (bootOk){
+    hideLoadVeil();
+    touchSynced(BOOT.serverTimeText, false);
+  } else {
+    if (BOOT && BOOT.error){
+      setSyncState("err", "초기 데이터 오류 · " + String(BOOT.error));
+      setNetAlert(String(BOOT.error));
+    }
+    fetchAll(false);
   }
+  /* 1분마다 자동 동기화 — 화면이 보이고 입력 중이 아니며 저장 대기가 없을 때만 */
+  setInterval(function(){
+    if (document.hidden || loadingData || hasPendingSaves() || settingsTimer || isTyping()) return;
+    fetchAll(false);
+  }, AUTO_SYNC_MS);
 })();
 </script>
 </body>
