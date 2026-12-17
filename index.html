@@ -2561,6 +2561,18 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     }
   }
 }
+
+  /* ── 모바일(390px) 점검: 가로 넘침 방지 · 터치 영역 44px ── */
+  @media (max-width:480px){
+    html,body{overflow-x:hidden}
+    img,svg{max-width:100%}
+    .tabs button,.wchip,.pchip,.btn,.addbtn,.syncbtn,.lockbtn,.sopt,.mchip,
+    .pingate .pg-btn,.netalert button,.loadveil .lv-btn{min-height:44px}
+    .wchip{min-width:56px}
+    .actions{grid-template-columns:1fr}
+    .hero-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .clockline{overflow-wrap:anywhere}
+  }
 </style>
 </head>
 <body>
@@ -2619,7 +2631,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
           <h2>내 기록 입력</h2>
           <div class="sub">이름을 고른 뒤 운동 종류를 선택하고 거리(km) 또는 기타운동 시간(분)을 입력하세요</div>
         </div>
-        <button class="addbtn" id="btnAddPerson" type="button" aria-haspopup="dialog" aria-controls="addPersonModal">＋ 인원 추가</button>
+        <button class="addbtn hidden" id="btnAddPerson" type="button" aria-haspopup="dialog" aria-controls="addPersonModal">＋ 인원 추가</button>
       </div>
       <div class="pchips" id="personChips"></div>
       <div class="inmeta" id="inMeta"></div>
@@ -2884,14 +2896,14 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   <div class="card">
     <h3>저장 · 내보내기</h3>
     <div class="sub" id="saveSub">입력값은 Google 스프레드시트에 저장되고 참가자 모두가 함께 봅니다</div>
-    <div class="actions" style="margin-top:12px">
+    <div class="actions hidden" id="exportActions" style="margin-top:12px">
       <button class="btn" id="btnCopyCsv">📋 CSV 복사</button>
       <button class="btn" id="btnDlCsv">⬇️ CSV 다운로드</button>
       <button class="btn" id="btnDlJson">⬇️ JSON 백업</button>
     </div>
+    <p class="hint" id="exportGateNote">내보내기(CSV·JSON)는 본인 PIN 인증 후 사용할 수 있습니다. 개인 입력에서 본인 이름을 선택해 인증하세요.</p>
     <div class="meta">
       <span id="saveState">서버 연결 중 …</span>
-      <span id="seedInfo">1주차 11/30 시드값 반영 · 김연아 2.22 / 박금숙 8.64 / 안주형 5.11 / 임나은 8.43 / 한승철 5.1</span>
     </div>
   </div>
 </main>
@@ -3728,6 +3740,32 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   }
   function pinLockedFor(p){ return pinActive() && (!pinSetFor(p) || !savedPin(PEOPLE[p])); }
 
+  /* 내보내기·인원 추가는 인증된 참가자에게만 노출한다(프론트 게이트).
+     실제 권한 강제는 서버(Apps Script)에서 인증 토큰을 검증해야 한다. */
+  function adminAuthed(){
+    if (!pinActive()) return false;
+    for (var i = 0; i < PEOPLE.length; i++){
+      if (pinSetFor(i) && savedPin(PEOPLE[i])) return true;
+    }
+    return false;
+  }
+  function refreshAdminGate(){
+    var on = adminAuthed();
+    var ids = ["btnAddPerson", "exportActions"], i, el;
+    for (i = 0; i < ids.length; i++){
+      el = document.getElementById(ids[i]);
+      if (el) el.classList.toggle("hidden", !on);
+    }
+    var note = document.getElementById("exportGateNote");
+    if (note) note.classList.toggle("hidden", on);
+    return on;
+  }
+  function requireAdmin(){
+    if (refreshAdminGate()) return true;
+    toast("본인 PIN 인증 후 사용할 수 있습니다", "err");
+    return false;
+  }
+
   /* 로컬 미리보기 전용 간이 해시 — 서버 없이 같은 화면 동작을 보여주기 위한 표식 */
   function localPinMap(){
     var raw = null, o = null;
@@ -3754,6 +3792,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
 
   function renderAll(opts){
     opts = opts || {};
+    refreshAdminGate();
     syncSettingsInputs();
     renderChips();
     renderNavs();
@@ -4431,6 +4470,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   /* ═══════════════════════ PIN 잠금 게이트 ═══════════════════════ */
   /* 인원을 고를 때마다: 미설정 → 설정 안내 / 잠김 → 해제 안내 / 이 기기 인증됨 → 입력칸 */
   function renderPinGate(p){
+    refreshAdminGate();
     var on = pinActive();
     if (pinNoticeEl) pinNoticeEl.classList.toggle("hidden", !(hasServer && state.pinSupported === false));
     if (!pinStateChipEl) return;
@@ -5725,6 +5765,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   }
 
   document.getElementById("btnDlCsv").addEventListener("click", function(){
+    if (!requireAdmin()) return;
     download("osaka-challenge-" + stamp() + ".csv", "\ufeff" + csvText(","), "text/csv");
     toast("CSV 파일을 내려받았습니다 (일별 " + (WEEK_COUNT * PEOPLE.length) + "행)");
   });
@@ -5732,6 +5773,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   var copyAreaEl = document.getElementById("copyArea");
   /* 클립보드를 쓸 수 있는 화면이면 바로 복사, 아니면 글자 그대로 보여 주고 길게 눌러 복사하게 한다 */
   document.getElementById("btnCopyCsv").addEventListener("click", function(){
+    if (!requireAdmin()) return;
     var tsv = csvText("\t");
     function fallback(){
       if (!copyModalEl || !copyAreaEl){ toast("CSV 다운로드를 이용하세요"); return; }
@@ -5748,6 +5790,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   if (btnCopyCloseEl) btnCopyCloseEl.addEventListener("click", function(){ copyModalEl.classList.add("hidden"); });
   if (copyModalEl) copyModalEl.addEventListener("click", function(e){ if (e.target === copyModalEl) copyModalEl.classList.add("hidden"); });
   document.getElementById("btnDlJson").addEventListener("click", function(){
+    if (!requireAdmin()) return;
     download("osaka-challenge-" + stamp() + ".json", JSON.stringify(state, null, 2), "application/json");
     toast("JSON 백업 파일을 내려받았습니다");
   });
@@ -5765,6 +5808,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   var addingPerson = false;
 
   function openAddPerson(){
+    if (!requireAdmin()) return;
     if (addErrEl) addErrEl.textContent = "";
     if (addNameEl) addNameEl.value = "";
     if (addModal) addModal.classList.remove("hidden");
@@ -5793,6 +5837,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   }
   function submitAddPerson(){
     if (addingPerson) return;
+    if (!requireAdmin()) return;
     var name = cleanName(addNameEl && addNameEl.value ? addNameEl.value : "");
     var problem = nameProblem(name);
     if (problem){ showAddError(problem); return; }
