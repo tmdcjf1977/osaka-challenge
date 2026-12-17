@@ -5524,7 +5524,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     if (!it || it.inFlight) return;
     if (it.timer) clearTimeout(it.timer);
     delete saveQueue[key];
-    if (savingCount === 0) setSyncState("ok", "마지막 동기화 " + hms(new Date(lastSyncMs)) + " KST");
+    if (savingCount === 0 && lastSyncMs) setSyncState("ok", "마지막 동기화 " + hms(new Date(lastSyncMs)) + " KST");
   }
   function flushSave(w, p, d){
     var key = w + ":" + p + ":" + d;
