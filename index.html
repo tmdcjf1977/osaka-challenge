@@ -2173,6 +2173,8 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   /* 인원 칩의 벌금 문구(웹앱은 '확정 예정' 병기로 길다)가 칩 밖으로 넘치지 않게 칩 안에서 줄바꿈 */
   .pchip .pen { color: #7A8CA3; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
   .pchip .pen .exp { color: #B45309; }
+  .pchip .pen .conf .cf { white-space: nowrap; }
+  .pchip .pen .conf .cft { color: #B42318; font-weight: 900; }
   .pchip.on {
     border: 1.5px solid #1E3A5F;
     background: #F4F8FC;
@@ -2181,6 +2183,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   .pchip.on .av { background: #1E3A5F; color: #FFFFFF; }
   .pchip.on .nm, .pchip.on .pen { color: #1E3A5F; }
   .pchip.on .pen .exp { color: #1E3A5F; }
+  .pchip.on .pen .conf .cft { color: #B42318; }
   .inmeta { color: #6B7C91; font-size: 12px; }
   .inmeta b { color: #14253A; }
   .addbtn {
@@ -4412,8 +4415,10 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     var html = "";
     for (var p = 0; p < PEOPLE.length; p++){
       var s = personPen(p);
+      var confTotal = s.confirmed + dailyFinePerson(p);
       var penTxt = '<span class="exp">예상(오운완) ' + fmtWon(s.expected) + '</span>'
-                 + '<span class="conf"><small>확정 예정 ' + fmtWon(s.expectedConfirmed) + ' · 확정 ' + fmtWon(s.confirmed) + '</small></span>';
+                 + '<span class="conf"><small>확정 예정 ' + fmtWon(s.expectedConfirmed) + ' · <span class="cf">확정 '
+                 + (confTotal > 0 ? '<b class="cft">' + fmtWon(confTotal) + '</b>' : fmtWon(confTotal)) + '</span></small></span>';
       var mark = "", markCls = "", markTitle = "";
       if (pinActive()){
         if (!state.pinSet[p]){ mark = "🔓"; markTitle = "PIN 미설정"; }
@@ -4588,8 +4593,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     inTitle.textContent = (w + 1) + "주차";
     inPeriod.textContent = periodText(w) + " · " + PEOPLE[p];
     phaseBadge(inPhase, w);
-    inMeta.innerHTML = PEOPLE[p] + ' 누적 <b>' + fmtKm(s.km) + 'km</b> · 예상 벌금(오운완 기준) <b>' + fmtWon(s.expected) + '</b> · 확정 예정 <b>' + fmtWon(s.expectedConfirmed) + '</b> · 확정 벌금 <b>' + fmtWon(s.confirmed) + '</b>'
-      + ' · 일일 확정 벌금(별도) <b>' + fmtWon(dailyFinePerson(p)) + '</b>';
+    inMeta.innerHTML = PEOPLE[p] + ' 누적 <b>' + fmtKm(s.km) + 'km</b> · 예상 벌금(오운완 기준) <b>' + fmtWon(s.expected) + '</b> · 확정 예정 <b>' + fmtWon(s.expectedConfirmed) + '</b> · 확정 벌금 <b>' + fmtWon(s.confirmed + dailyFinePerson(p)) + '</b> (주간 ' + fmtWon(s.confirmed) + ' + 일일 확정 벌금(별도) ' + fmtWon(dailyFinePerson(p)) + ')';
     renderPinGate(p);
     renderPassBox();
 
@@ -5152,8 +5156,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     inProg.className = "prog" + (rec.status === "hit" ? " hit" : rec.status === "miss" ? " miss" : rec.status === "progress" ? " prog" : "");
     inBar.style.width = Math.max(0, Math.min(100, rec.rate * 100)) + "%";
     var s = personPen(sel);
-    inMeta.innerHTML = PEOPLE[sel] + ' 누적 <b>' + fmtKm(s.km) + 'km</b> · 예상 벌금(오운완 기준) <b>' + fmtWon(s.expected) + '</b> · 확정 예정 <b>' + fmtWon(s.expectedConfirmed) + '</b> · 확정 벌금 <b>' + fmtWon(s.confirmed) + '</b>'
-      + ' · 일일 확정 벌금(별도) <b>' + fmtWon(dailyFinePerson(sel)) + '</b>';
+    inMeta.innerHTML = PEOPLE[sel] + ' 누적 <b>' + fmtKm(s.km) + 'km</b> · 예상 벌금(오운완 기준) <b>' + fmtWon(s.expected) + '</b> · 확정 예정 <b>' + fmtWon(s.expectedConfirmed) + '</b> · 확정 벌금 <b>' + fmtWon(s.confirmed + dailyFinePerson(sel)) + '</b> (주간 ' + fmtWon(s.confirmed) + ' + 일일 확정 벌금(별도) ' + fmtWon(dailyFinePerson(sel)) + ')';
     renderPassBox();
     var openDays = weekOpenDays(cur);   /* 입력 가능 = 오늘만 */
     if (rec.phase === "now"){
@@ -5475,9 +5478,9 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     var t = teamPen();
     var ruleEl = document.getElementById("penRule");
     if (ruleEl) ruleEl.innerHTML = penRuleHtml();
-    pConf.textContent = fmtWon(t.confirmed);
+    pConf.textContent = fmtWon(t.confirmed + dailyFineTeam());
     var pConfSub = document.getElementById("pConfSub");
-    if (pConfSub) pConfSub.textContent = "마감된 주차 기준 · 팀 일일 확정 벌금(별도) " + fmtWon(dailyFineTeam());
+    if (pConfSub) pConfSub.textContent = "마감된 주차 기준 · 주간 확정 " + fmtWon(t.confirmed) + " · 팀 일일 확정 벌금(별도) " + fmtWon(dailyFineTeam());
     pExp.textContent = fmtWon(t.expected);
     var pExpSub = document.getElementById("pExpSub");
     if (pExpSub) pExpSub.textContent = "진행 중인 주차 · 확정 예정 " + fmtWon(t.expectedConfirmed);
@@ -5520,8 +5523,8 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
         +   '<div class="cnt">누적 <b>' + fmtKm(s.km) + 'km</b> · 오운완 <b>' + totRun + '</b>회 · 달성 <b>' + s.hits + '</b> · 미달 <b>' + s.misses + '</b> · 진행중 <b>' + s.active + '</b> · 예정 <b>' + s.future + '</b></div>'
         +   (cw >= 0 ? '<div class="pen-stamp">' + stampGroupHtml(s.recs[cw].ow, (cw + 1) + '주차 오운완', 'sm') + '</div>' : '') + '</div>'
         +   '<div class="penamt"><div class="big' + (s.expected === 0 ? " zero" : "") + '">예상(오운완 기준) ' + fmtWon(s.expected) + '</div>'
-        +   '<div class="sm' + (s.confirmed === 0 ? " zero" : "") + '">확정 예정 ' + fmtWon(s.expectedConfirmed) + ' · 확정 ' + fmtWon(s.confirmed)
-        +   ' · 일일 확정(별도) ' + fmtWon(dailyFinePerson(p)) + '</div></div>'
+        +   '<div class="sm' + (s.confirmed + dailyFinePerson(p) === 0 ? " zero" : "") + '">확정 예정 ' + fmtWon(s.expectedConfirmed) + ' · 확정 ' + fmtWon(s.confirmed + dailyFinePerson(p))
+        +   ' (주간 ' + fmtWon(s.confirmed) + ' + 일일 확정(별도) ' + fmtWon(dailyFinePerson(p)) + ')</div></div>'
         + '</div>'
         + '<div class="pstrip">' + tiles + '</div>'
         + '<details class="pdet"><summary>1~13주차 상세 내역</summary>'
@@ -5709,7 +5712,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     dKm.innerHTML = fmtKm(t.km) + '<small>km</small>';
     document.getElementById("dKmSub").textContent = "입력 " + t.entered + "칸 · " + progressWeekText();
     dPen.textContent = fmtWon(t.expected);
-    document.getElementById("dPenSub").textContent = "확정 예정 " + fmtWon(t.expectedConfirmed) + " · 확정 " + fmtWon(t.confirmed);
+    document.getElementById("dPenSub").textContent = "확정 예정 " + fmtWon(t.expectedConfirmed) + " · 확정 " + fmtWon(t.confirmed + dailyFineTeam());
     dRate.innerHTML = fmtPct(t.rate) + '<small>%</small> · ' + fmtPct(t.owRate) + '<small>%</small>';
     dHit.innerHTML = t.hits + '<small>/ ' + t.misses + '주</small>';
     renderRank();
@@ -5730,6 +5733,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     rows.forEach(function(s, i){
       var w = maxKm > 0 ? Math.max(0, Math.min(100, (s.km / maxKm) * 100)) : 0;
       var rw = weekRecord(cur, s.p);
+      var rankConf = s.confirmed + dailyFinePerson(s.p);
       html += '<div class="rankrow">'
         + '<div class="rk' + (i === 0 && s.km > 0 ? " g1" : "") + '">' + (i + 1) + '</div>'
         + '<div class="rankname">' + PEOPLE[s.p] + '</div>'
@@ -5739,7 +5743,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
         + '<em>' + dualRateText(s.rate, s.owRate) + '</em></div>'
         + '<div class="rkcount">달성 <b>' + s.hits + '</b> · 미달 <b>' + s.misses + '</b>'
         + '<br>예상 <b style="color:' + (s.expected > 0 ? "#B45309" : "#64748B") + '">' + fmtWon(s.expected) + '</b>'
-        + ' · 확정 <b style="color:' + (s.confirmed > 0 ? "#B91C1C" : "#64748B") + '">' + fmtWon(s.confirmed) + '</b></div>'
+        + ' · 확정 <b style="color:' + (rankConf > 0 ? "#B91C1C" : "#64748B") + '">' + fmtWon(rankConf) + '</b></div>'
         + '</div>';
     });
     document.getElementById("rankList").innerHTML = html;
@@ -5830,7 +5834,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     document.getElementById("hsKm").innerHTML = fmtKm(t.km) + '<small>km</small>';
     document.getElementById("hsPace").textContent = progressWeekText() + " · " + dualRateText(t.rate, t.owRate);
     document.getElementById("hsPen").textContent = fmtWon(t.expected);
-    document.getElementById("hsPenSub").textContent = "확정 예정 " + fmtWon(t.expectedConfirmed) + " · 확정 " + fmtWon(t.confirmed);
+    document.getElementById("hsPenSub").textContent = "확정 예정 " + fmtWon(t.expectedConfirmed) + " · 확정 " + fmtWon(t.confirmed + dailyFineTeam());
     var pillPen = document.getElementById("pillPen");
     if (pillPen) pillPen.textContent = "주 " + fmtKm(state.target) + "km + 오운완 " + OWUNWAN_GOAL + "회 달성 → " + fmtWon(0);
     var pillDeduct = document.getElementById("pillDeduct");
