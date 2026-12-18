@@ -244,9 +244,6 @@
   .passbox.bad .ps-h{color:#B91C1C}
   .passbox .ps-l{font-size:11.5px;font-weight:700;color:#334155;margin-top:4px;line-height:1.6;font-variant-numeric:tabular-nums}
   .passbox .ps-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-  .passbtn{appearance:none;border:1px solid var(--blue);background:var(--blue);color:#fff;font:inherit;
-    font-size:13px;font-weight:900;border-radius:10px;padding:0 18px;min-height:44px;cursor:pointer}
-  .passbtn:disabled{background:#E2E8F0;border-color:#CBD5E1;color:#94A3B8;cursor:not-allowed}
   /* ── PASS 버튼 (당일 거리 입력창 바로 아래) ── */
   .passrow{grid-area:pass;display:flex;align-items:center;min-height:0;margin-top:-1px}
   .prow-btn{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:44px;padding:5px 16px;
@@ -3000,7 +2997,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
 
   /* ═══════════════════════ 환경 설정 (ENV) ═══════════════════════ */
   /* 이 블록만 피클 미니앱본과 GitHub Pages 웹앱본이 다르다.
-     나머지 화면·기능·규칙·스킨은 두 파일이 바이트까지 같다 (build.py 가 이 블록만 바꿔 넣는다).
+     나머지 화면·기능·규칙·스킨은 두 파일이 바이트까지 같다 (scripts/osaka_env_sync.py 가 이 블록만 바꿔 넣는다).
        · 동기화 경로: 미니앱 = 같은 폴더 app.py 의 api/...  /  웹앱 = Apps Script /exec 직접 호출
        · 기기 저장소: 미니앱의 localStorage 는 함께 쓰는 사람 모두가 보는 공유 저장소라
          이 기기에만 남아야 하는 값(PIN 기억·운동 종류·입력 초안·선택 주차/사람)은 sessionStorage 에 둔다.
@@ -3366,7 +3363,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
      서버(Apps Script) usePass + get 응답 pass 필드 추가가 필요하다. */
   function localPassMap(){
     var raw = null, o = null;
-    try{ raw = localStorage.getItem(PASS_KEY); }catch(err){ raw = null; }
+    try{ raw = store.getItem(PASS_KEY); }catch(err){ raw = null; }
     if (raw){ try{ o = JSON.parse(raw); }catch(err2){ o = null; } }
     return (o && typeof o === "object") ? o : {};
   }
@@ -3591,6 +3588,31 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
         for (var d = 0; d < DAYS; d++) out[w][p][d] = !!(src[w][p][d]);
     return out;
   }
+  /* PASS 사용 표시(13×N×7) — 서버 '웹앱_PASS' 시트를 옮긴 값. 그 날 PASS 를 썼으면 true */
+  function emptyPass(n){
+    var out = [], w, p, d, pw, dd;
+    for (w = 0; w < WEEK_COUNT; w++){
+      pw = [];
+      for (p = 0; p < n; p++){ dd = []; for (d = 0; d < DAYS; d++) dd.push(false); pw.push(dd); }
+      out.push(pw);
+    }
+    return out;
+  }
+  function normalizePass(src){
+    var out = emptyPass(PEOPLE.length);
+    for (var w = 0; w < WEEK_COUNT; w++)
+      for (var p = 0; p < PEOPLE.length; p++)
+        for (var d = 0; d < DAYS; d++) out[w][p][d] = !!(src && src[w] && src[w][p] ? src[w][p][d] : false);
+    return out;
+  }
+  function resizePass(src, n){
+    var out = emptyPass(n);
+    if (!src) return out;
+    for (var w = 0; w < WEEK_COUNT; w++)
+      for (var p = 0; p < n && p < src[w].length; p++)
+        for (var d = 0; d < DAYS; d++) out[w][p][d] = !!(src[w][p] ? src[w][p][d] : false);
+    return out;
+  }
   /* 서버가 준 pinSet(길이·타입 보정) — people 순서와 같은 boolean 배열 */
   function normalizePinSet(src, n){
     var out = [], p;
@@ -3600,7 +3622,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   function emptyState(){
     return { version: 2, target: 25, penalty: 10000, people: PEOPLE.slice(), daily: emptyDaily(),
              ow: emptyOw(PEOPLE.length), owSupported: null,
-             pass: emptyOw(PEOPLE.length), passSupported: null,
+             pass: emptyPass(PEOPLE.length), passSupported: null,
              pinSet: emptyFlags(PEOPLE.length), pinSupported: null, loaded: false };
   }
   function numOrNull(v){
@@ -3872,9 +3894,9 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     /* pinSet 이 없으면 = PIN 을 모르는 구버전 서버 (잠금 UI 를 켜지 않고 재배포 안내만) */
     state.pinSupported = !!(res.pinSet && res.pinSet.length === PEOPLE.length);
     state.pinSet = normalizePinSet(res.pinSet, PEOPLE.length);
-    /* pass 표시는 새 Code.gs 만 내려준다. 없으면 이 기기 기록(PASS_KEY)으로 판정한다. */
-    state.passSupported = !!res.pass;
-    state.pass = normalizeOw(res.pass, null);
+    /* PASS(13×N×7)는 Code.gs v4 부터 내려준다 — 없으면 이 기기 기록(PASS_KEY)으로 판정한다 */
+    state.passSupported = !!(res.pass || res.passSupported === true);
+    state.pass = normalizePass(res.pass);
     state.loaded = true;
     serverDaily = copyDaily(state.daily);
     serverOw = copyOw(state.ow);
@@ -3893,7 +3915,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     state.daily = resizeDaily(state.daily, PEOPLE.length);
     serverDaily = resizeDaily(serverDaily, PEOPLE.length);
     state.ow = resizeOw(state.ow, PEOPLE.length);
-    state.pass = resizeOw(state.pass, PEOPLE.length);
+    state.pass = resizePass(state.pass, PEOPLE.length);
     serverOw = resizeOw(serverOw, PEOPLE.length);
     state.pinSet = normalizePinSet(state.pinSet, PEOPLE.length);
     if (!(sel >= 0 && sel < PEOPLE.length)) sel = 0;
@@ -4769,7 +4791,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   function saveLocalPass(w, p, d){
     var map = localPassMap();
     map[passKeyOf(w, p, d)] = { at: new Date().getTime() };
-    try{ localStorage.setItem(PASS_KEY, JSON.stringify(map)); }catch(err){}
+    try{ store.setItem(PASS_KEY, JSON.stringify(map)); }catch(err){}
     if (state.pass && state.pass[w] && state.pass[w][p]) state.pass[w][p][d] = true;
   }
   function usePassToday(){
