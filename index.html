@@ -3438,7 +3438,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     if (!state.loaded) return "";
     var dt = dateOf(w, d);
     if (dt.getTime() < PASS_RULE_START.getTime()) return "";
-    return '<div class="passrow" data-passrow="' + d + '">' + passRowButtonHtml(w, p, d) + '</div>';
+    return '<div class="passrow" data-passrow="' + d + '" data-state="' + passRowStateKey(w, p, d) + '">' + passRowButtonHtml(w, p, d) + '</div>';
   }
   function passRowButtonHtml(w, p, d){
     var dt = dateOf(w, d);
@@ -3460,14 +3460,21 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       + '<span class="pb-cd">11:59 마감<span class="cd" data-lock="' + passDeadlineAt(dt).getTime() + '"></span></span>'
       + '</button>';
   }
-  /* 1초 tick 마다: 11:59:59 를 넘기면 버튼을 마감 상태로 바꾼다(바뀔 때만 다시 그린다) */
+  /* 1초 tick 마다: 11:59:59 를 넘기면 버튼을 마감 상태로 바꾼다(상태가 바뀔 때만 다시 그린다 —
+     카운트다운 글자는 updateCountdowns 가 채우므로 통째로 다시 그리면 매초 깜박인다) */
+  function passRowStateKey(w, p, d){
+    return [isPassDay(w, p, d) ? 1 : 0, isOwunwanDay(w, p, d) ? 1 : 0, weekPassCount(w, p),
+            nowMs() <= passDeadlineAt(dateOf(w, d)).getTime() ? 1 : 0, pinLockedFor(p) ? 1 : 0].join("|");
+  }
   function refreshPassRow(){
     var host = dayList.querySelector(".passrow[data-passrow]");
     if (!host) return;
     var d = parseInt(host.getAttribute("data-passrow"), 10);
     if (!isFinite(d)) return;
-    var next = passRowButtonHtml(cur, sel, d);
-    if (host.innerHTML !== next) host.innerHTML = next;
+    var k = passRowStateKey(cur, sel, d);
+    if (host.getAttribute("data-state") === k) return;
+    host.setAttribute("data-state", k);
+    host.innerHTML = passRowButtonHtml(cur, sel, d);
   }
   /* 날짜 칸 하나만 다시 그린다 (입력 중 포커스를 잃지 않도록) */
   function refreshDayStat(d){
