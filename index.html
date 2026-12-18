@@ -170,6 +170,7 @@
   .days{margin-top:6px}
   .drow{
     display:grid;grid-template-columns:60px minmax(88px,132px) 1fr;align-items:center;gap:10px;
+    grid-template-areas:"name input stat" "name pass pass";
     padding:8px 10px;border:1px solid var(--line);border-radius:13px;background:#fff;margin-bottom:7px;transition:.15s;
   }
   .drow:last-child{margin-bottom:0}
@@ -189,7 +190,9 @@
   .dinput input::-webkit-outer-spin-button,.dinput input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .dinput input[type=number]{-moz-appearance:textfield}
   .dinput .unit{position:absolute;right:9px;font-size:10.5px;color:var(--muted);font-weight:700;pointer-events:none}
-  .dstat{text-align:right;min-width:0}
+  .dname{grid-area:name}
+  .dinput{grid-area:input}
+  .dstat{grid-area:stat;text-align:right;min-width:0}
   .lb{display:inline-block;font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
   .lb.lock{background:#EEF2F7;color:#64748B;border:1px solid #E2E8F0}
   .lb.live{background:var(--red-soft);color:#B91C1C;border:1px solid #FECACA}
@@ -200,10 +203,12 @@
   .dstat .lb.cv-ok{margin-top:2px;background:var(--green-soft);color:#047857;border:1px solid #A7F3D0}
   .dstat .lb.cv-no{margin-top:2px;background:var(--amber-soft);color:#B45309;border:1px solid #FDE68A}
   @media (max-width:420px){
-    .drow{grid-template-columns:56px minmax(78px,1fr);grid-template-areas:"name input" "stat stat";row-gap:5px}
+    .drow{grid-template-columns:56px minmax(78px,1fr);grid-template-areas:"name input" "pass pass" "stat stat";row-gap:5px}
     .dname{grid-area:name}
     .dinput{grid-area:input}
     .dstat{grid-area:stat;text-align:left}
+    .passrow{margin-top:2px}
+    .prow-btn.ready{width:100%}
     .dname .tday{display:none}
   }
 
@@ -242,6 +247,23 @@
   .passbtn{appearance:none;border:1px solid var(--blue);background:var(--blue);color:#fff;font:inherit;
     font-size:13px;font-weight:900;border-radius:10px;padding:0 18px;min-height:44px;cursor:pointer}
   .passbtn:disabled{background:#E2E8F0;border-color:#CBD5E1;color:#94A3B8;cursor:not-allowed}
+  /* ── PASS 버튼 (당일 거리 입력창 바로 아래) ── */
+  .passrow{grid-area:pass;display:flex;align-items:center;min-height:0;margin-top:-1px}
+  .prow-btn{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:44px;padding:5px 16px;
+    border:1px solid transparent;border-radius:12px;font:inherit;font-weight:800;letter-spacing:-.01em;
+    text-align:center;max-width:100%;transition:.15s;cursor:pointer}
+  .prow-btn.ready{border-color:#1E3A5F;background:linear-gradient(180deg,#26466E,#1B3252);color:#fff;
+    box-shadow:0 6px 16px rgba(18,44,74,.22),inset 0 1px 0 rgba(255,255,255,.14)}
+  .prow-btn.ready:hover{background:linear-gradient(180deg,#2B4F7C,#1E3A5F)}
+  .prow-btn.ready:active{transform:scale(.98)}
+  .prow-btn.ready:focus-visible{outline:3px solid rgba(37,99,235,.28);outline-offset:2px}
+  .prow-btn .pb-t{display:block;font-size:12.5px;line-height:1.15;white-space:nowrap}
+  .prow-btn .pb-t em{font-style:normal;font-size:11px;color:#BFD3E8;margin-left:2px}
+  .prow-btn .pb-cd{display:block;font-size:9.5px;font-weight:700;color:#A8C0D8;line-height:1.2;font-variant-numeric:tabular-nums}
+  .prow-btn.off{cursor:default;flex-direction:row;min-height:36px;padding:6px 13px;border-radius:999px;font-size:11.5px;
+    letter-spacing:-.02em;background:#EFF3F8;border-color:#E3EAF2;color:#7C8CA0;white-space:nowrap}
+  .prow-btn.off.done,.prow-btn.off.ow{background:#E8F4EE;border-color:#A9D6BF;color:#146C4A}
+  .prow-btn.off.limit,.prow-btn.off.closed{background:#FDF3E7;border-color:#F3D9B5;color:#8A5A17}
   .dstat .lb.pass{margin-top:2px;background:var(--blue-soft);color:#1D4ED8;border:1px solid #BFDBFE}
   .dstat .lb.dfine{margin-top:2px;background:var(--red-soft);color:#B91C1C;border:1px solid #FECACA}
   .dinput input.min{border-color:#BFDBFE;background:#F8FBFF}
@@ -3408,6 +3430,45 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   /* 주간 달성 = 주간 누적 목표 이상 AND 오운완 5회 이상 */
   function weekAchieved(sum, ow){ return sum >= state.target && ow >= OWUNWAN_GOAL; }
   function weekComplete(w, p){ return weekAchieved(weekSum(w, p), weekOwunwan(w, p)); }
+  /* ── PASS 버튼 (당일 거리 입력창 바로 아래) ──
+     판정·확인 모달·서버 호출은 이미 있는 passTodayInfo / usePassToday 를 그대로 쓴다.
+     PASS 박스는 정보 표시만 하고, 누르는 버튼은 이 당일 행 하나로 모은다. */
+  function passRowCellHtml(w, p, d, isToday, locked, future){
+    if (!isToday || future || locked) return "";
+    if (!state.loaded) return "";
+    var dt = dateOf(w, d);
+    if (dt.getTime() < PASS_RULE_START.getTime()) return "";
+    return '<div class="passrow" data-passrow="' + d + '">' + passRowButtonHtml(w, p, d) + '</div>';
+  }
+  function passRowButtonHtml(w, p, d){
+    var dt = dateOf(w, d);
+    var used = weekPassCount(w, p), left = Math.max(0, PASS_WEEK_LIMIT - used);
+    var passed = isPassDay(w, p, d), ow = isOwunwanDay(w, p, d);
+    var beforeDeadline = nowMs() <= passDeadlineAt(dt).getTime();
+    var kind, label;
+    if (passed){ kind = "done"; label = "✓ PASS 완료 · 남은 " + left + "/" + PASS_WEEK_LIMIT; }
+    else if (ow){ kind = "ow"; label = "✓ 오운완 완료 · PASS 불필요"; }
+    else if (left <= 0){ kind = "limit"; label = "주간 PASS 소진 (" + used + "/" + PASS_WEEK_LIMIT + ")"; }
+    else if (!beforeDeadline){ kind = "closed"; label = "PASS 마감 (11:59)"; }
+    if (kind){
+      return '<span class="prow-btn off ' + kind + '" role="status" aria-disabled="true" data-passrow-state="' + kind + '">'
+        + label + '</span>';
+    }
+    return '<button type="button" class="prow-btn ready" data-passday="' + d + '" data-passrow-state="ready"'
+      + ' aria-label="' + PEOPLE[p] + ' 오늘 PASS 사용하기 · 남은 ' + left + '회">'
+      + '<span class="pb-t">PASS 사용하기 <em>(남은 ' + left + '/' + PASS_WEEK_LIMIT + ')</em></span>'
+      + '<span class="pb-cd">11:59 마감<span class="cd" data-lock="' + passDeadlineAt(dt).getTime() + '"></span></span>'
+      + '</button>';
+  }
+  /* 1초 tick 마다: 11:59:59 를 넘기면 버튼을 마감 상태로 바꾼다(바뀔 때만 다시 그린다) */
+  function refreshPassRow(){
+    var host = dayList.querySelector(".passrow[data-passrow]");
+    if (!host) return;
+    var d = parseInt(host.getAttribute("data-passrow"), 10);
+    if (!isFinite(d)) return;
+    var next = passRowButtonHtml(cur, sel, d);
+    if (host.innerHTML !== next) host.innerHTML = next;
+  }
   /* 날짜 칸 하나만 다시 그린다 (입력 중 포커스를 잃지 않도록) */
   function refreshDayStat(d){
     var el = dayList.querySelector('[data-stat="' + d + '"]');
@@ -4532,9 +4593,12 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
           + '<span class="unit">km</span></div>';
       }
 
+      var passCell = passRowCellHtml(w, p, d, isToday, locked, future);
+
       html += '<div class="' + cls + '">'
         + '<div class="dname"><b>' + DOW[d] + '</b><span>' + md(dt) + (isToday && !locked ? ' <em class="tday">오늘</em>' : '') + '</span></div>'
         + inp
+        + passCell
         + '<div class="dstat" data-stat="' + d + '">' + dayStatHtml(w, p, d) + '</div>'
         + '</div>';
     }
@@ -4684,15 +4748,11 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       cls = "passbox bad";
       lines.push("<b>일일 벌금 " + fmtWon(info.fine) + " 확정 — 벌금 2천원을 모임 통장에 입금하세요.</b> (주간 벌금과 별도)");
     }
+    /* 버튼은 당일 거리 입력창 아래(.passrow)로 옮겼다 — 여기서는 안내만 보여 준다 */
     var btn = "";
-    if (!info.passed && !info.ow){
-      var dis = info.canUse && !passBusy ? "" : ' disabled aria-disabled="true"';
-      var label = !info.beforeDeadline ? "PASS 마감 (11:59:59 경과)"
-        : info.left <= 0 ? "이번 주 PASS 소진 (" + PASS_WEEK_LIMIT + "/" + PASS_WEEK_LIMIT + ")"
-        : "오늘 PASS 사용하기 (남은 " + info.left + "회)";
-      btn = '<div class="ps-row"><button class="passbtn" id="btnPass" type="button"' + dis + '>' + label + '</button>'
-        + (info.beforeDeadline ? '<span class="ps-l">PASS 마감까지<span class="cd" data-lock="' + passDeadlineAt(dateOf(info.w, info.d)).getTime() + '"></span></span>' : '')
-        + '</div>';
+    if (!info.passed && !info.ow && info.beforeDeadline){
+      btn = '<div class="ps-row"><span class="ps-l">PASS 버튼은 <b>오늘(금) 거리 입력창 아래</b>에 있습니다 · 마감까지'
+        + '<span class="cd" data-lock="' + passDeadlineAt(dateOf(info.w, info.d)).getTime() + '"></span></span></div>';
     }
     passBoxEl.className = cls;
     passBoxEl.innerHTML = '<div class="ps-h">' + head + '</div>'
@@ -4757,6 +4817,18 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       },
       function(){ renderPassBox(true); });
   }
+  /* 당일 행의 PASS 버튼 — 확인 모달·서버 호출은 usePassToday() 하나로 처리한다 */
+  dayList.addEventListener("click", function(e){
+    var t = e.target;
+    while (t && t !== dayList){
+      if (t.getAttribute && t.getAttribute("data-passday") !== null) break;
+      t = t.parentNode;
+    }
+    if (!t || t === dayList) return;
+    if (passBusy) return;
+    if (pinLockedFor(sel)) toast("본인 PIN 인증 후 PASS를 사용할 수 있습니다", "err");
+    usePassToday();
+  });
   if (passBoxEl) passBoxEl.addEventListener("click", function(e){
     var t = e.target;
     if (t && t.id === "btnPass" && !t.disabled) usePassToday();
@@ -5767,6 +5839,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     liveClock.textContent = (n.getMonth() + 1) + "/" + n.getDate() + "(" + ["일","월","화","수","목","금","토"][n.getDay()] + ") " + hms(n) + " KST";
     updateCountdowns();
     renderPassBox();
+    refreshPassRow();
     var k = ymd(today());
     if (k !== lastDayKey){
       lastDayKey = k;
