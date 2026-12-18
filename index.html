@@ -3076,10 +3076,13 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
      PASS 를 누르지 않은 날은 운동 마감 23:59:59 까지 오운완이 없으면 일일 벌금 2,000원 확정.
      일일 벌금은 기존 주간 벌금(예상/확정)과 별도 항목으로 표시한다(합산하지 않음).
      PASS 는 오운완 횟수에 들어가지 않는다.
-     규칙 도입일(2026-12-18) 이전 날짜에는 소급 적용하지 않는다(PASS 자체가 없었음). */
+     PASS 도입일은 2026-12-18 — 그 전 날짜에는 PASS 자체를 쓸 수 없다.
+     일일 벌금 적용 시작일은 2026-12-17 — 12/17(목) 오운완·PASS 미달분부터 적용하고
+     12/16 이전 날짜에는 소급하지 않는다(2026-12-18 사용자 확정: 박금숙·임나은 어제 PASS 미사용 ₩2,000). */
   var PASS_WEEK_LIMIT = 2;      /* 주당 PASS 사용 가능 횟수 */
   var PASS_DAILY_FINE = 2000;   /* 일일 벌금(원) */
-  var PASS_RULE_START = new Date(2026, 11, 18);  /* 2026-12-18 도입 — 이전 날짜 소급 없음 */
+  var PASS_RULE_START = new Date(2026, 11, 18);  /* PASS 도입일 2026-12-18 — 이전 날짜는 PASS 사용 불가 */
+  var DAILY_FINE_START = new Date(2026, 11, 17); /* 일일 벌금 적용 시작일 2026-12-17 — 12/16 이전 소급 없음 */
   var PASS_KEY = "osaka_pass_v1";  /* 이 기기 PASS 기록 { "이름키|YYYY-MM-DD": {at} } — 서버 미지원 시 폴백 */
 
   var sport = "run";
@@ -3384,7 +3387,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       && used < PASS_WEEK_LIMIT && !passed && !ow;
   }
   function dailyFineFor(date, now, ow, passed){
-    if (date.getTime() < PASS_RULE_START.getTime()) return 0;  /* 도입 전 소급 없음 */
+    if (date.getTime() < DAILY_FINE_START.getTime()) return 0;  /* 12/16 이전 소급 없음 */
     if (now <= lockAt(date).getTime()) return 0;               /* 23:59:59 전에는 미확정 */
     if (ow || passed) return 0;
     return PASS_DAILY_FINE;
