@@ -271,6 +271,13 @@
     border:2px solid #DC2626;border-radius:6px;padding:1px 6px;background:#FEF2F2;transform:rotate(-8deg);
     box-shadow:inset 0 0 0 1px rgba(220,38,38,.16);white-space:nowrap;margin-right:4px}
   .dc .ow-mini{display:block;font-size:8px;font-weight:900;color:#B91C1C;letter-spacing:-.06em;line-height:1.15;margin-top:1px}
+  /* 주차 현황 요일 칸 배지 — PASS 사용한 날(파랑) · 일일 벌금 확정된 날(빨강 꽝) */
+  .dc-pass,.dc-bang{display:inline-block;font-style:normal;font-size:8px;font-weight:900;line-height:1.15;letter-spacing:-.02em;padding:1px 4px;border-radius:999px;white-space:nowrap;vertical-align:middle}
+  .dc-pass{background:#E0F2FE;border:1px solid #7DD3FC;color:#075985}
+  .dc-bang{background:#FEE2E2;border:1px solid #FCA5A5;color:#B91C1C}
+  .dc-legend{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;margin-top:9px;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.4}
+  .dc-legend span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .dc-legend .ow-mini{font-size:8px;font-weight:900;color:#B91C1C;letter-spacing:-.06em;line-height:1.15}
   .sg .owdots{display:flex;gap:3px;margin-top:5px}
   .sg .owdots i{width:8px;height:8px;border-radius:50%;background:#E2E8F0;display:block}
   .sg .owdots i.on{background:#DC2626;box-shadow:0 0 0 1.5px rgba(220,38,38,.18)}
@@ -397,6 +404,9 @@
   .trow.lead .dc.locked{background:rgba(238,242,247,.68);border-color:rgba(232,237,243,.65)}
   .trow.lead .dc.today{background:rgba(239,246,255,.8);border-color:#93C5FD}
   .trow.lead .dc b,.trow.lead .dc span,.trow.lead .dc em{text-shadow:0 0 3px #fff,0 0 6px rgba(255,255,255,.92)}
+  .trow.lead .dc.passday{background:rgba(240,249,255,.88);border-color:#9FD3EE}
+  .trow.lead .dc.fineday{background:rgba(254,242,242,.9);border-color:#F3C5C0}
+  .trow.lead .dc .dc-pass,.trow.lead .dc .dc-bang{text-shadow:none}
   /* 1위 행 빈 날(0·–)은 반투명 카드 위에서 흐려지므로 한 단계 진하게 */
   .trow.lead .dc.empty span{color:#9AA8BC}
   /* 1위 행 이름·오운완 횟수·벌금 글자: 금빛 위에서도 읽히도록 흰 테두리 광택만 준다(자리 이동 없음) */
@@ -486,6 +496,9 @@
   .dc.today{border-color:#93C5FD;background:#EFF6FF}
   .dc.today b{color:#2563EB}
   .dc.empty span{color:#CBD5E1}
+  .dc .dc-pass,.dc .dc-bang{display:block;margin:2px auto 0;width:fit-content;max-width:100%;overflow:hidden}
+  .dc.passday{background:#F0F9FF;border-color:#BAE6FD}
+  .dc.fineday{background:#FEF2F2;border-color:#FECACA}
   .tsum{text-align:right;font-variant-numeric:tabular-nums}
   .tsum b{font-size:15px;font-weight:800;letter-spacing:-.01em}
   .tsum small{font-size:10.5px;color:var(--muted);font-weight:700;margin-left:1px}
@@ -2380,6 +2393,12 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   .dc.locked { background: #EFF3F8; border-color: #E9EFF6; }
   .dc.today { border-color: #9FC0DC; background: #F1F8FD; }
   .dc.today b { color: #1E3A5F; }
+  .dc .dc-pass { background: #E3F3FD; border-color: #9AD2EE; color: #0B5E86; }
+  .dc .dc-bang { background: #FDE9E7; border-color: #EFB4AE; color: #B42318; }
+  .dc.passday { background: #EFF8FE; border-color: #9AD2EE; }
+  .dc.fineday { background: #FEF4F3; border-color: #EFB4AE; }
+  .trow.lead .dc.passday { background: rgba(239, 248, 254, .92); border-color: #9AD2EE; }
+  .trow.lead .dc.fineday { background: rgba(254, 244, 243, .92); border-color: #EFB4AE; }
   .tpen.exp { color: #B45309; }
   .tpen.zero { color: #0B7A5B; }
   .trun { color: #6B7C91; }
@@ -2789,6 +2808,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
         <span class="phase now" id="wkPhase">진행 중</span>
       </div>
       <div id="weekRows"></div>
+      <div class="dc-legend" id="wkCellLegend" aria-label="요일 칸 표시 범례"><span><em class="dc-pass">PASS</em> PASS 사용한 날</span><span><em class="dc-bang">꽝</em> 일일 벌금 ₩2,000 확정</span><span><em class="ow-mini">오운완</em> 오운완 인증한 날</span></div>
       <div class="sumgrid">
         <div class="sg"><div class="k">주간 합계</div><div class="v" id="wkSum">0<small>km</small></div></div>
         <div class="sg"><div class="k">달성 인원</div><div class="v" id="wkHit">0<small>/–</small></div></div>
@@ -2802,7 +2822,8 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
         <div class="hint">
           · 이름 행을 누르면 그 사람의 <b>개인 입력</b> 화면으로 이동합니다. <b>확정</b>은 마감된 주차, <b>예상</b>은 진행 중인 주차의 벌금입니다.<br>
           · 가로 막대 길이는 그 주 <b>주간 목표 대비 달성률</b>입니다. 점선(100%)을 넘고 <b>오운완 5회</b>까지 채우면 그 주 벌금은 없습니다. 100%를 넘어도 오운완이 5회 미만이면 달성이 아닙니다.<br>
-          · <b>오운완 1회</b>: 달리기 <b>0km 초과</b>(거리 무관) 또는 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>30분 이상</b>(거리 <b>0km</b> · 주간 25km 누적 제외) — 그 날짜에 <b>오운완 도장</b>이 찍힙니다.
+          · <b>오운완 1회</b>: 달리기 <b>0km 초과</b>(거리 무관) 또는 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>30분 이상</b>(거리 <b>0km</b> · 주간 25km 누적 제외) — 그 날짜에 <b>오운완 도장</b>이 찍힙니다.<br>
+          · <b>요일 칸 표시</b>: <b>PASS</b>(파란 알약) = 그날 PASS를 사용해 일일 벌금이 없는 날 · <b>꽝</b>(빨간 알약) = PASS·오운완 없이 마감되어 일일 벌금 <b>₩2,000</b>이 확정된 날입니다(주간 벌금과 별도).<br>
         </div>
       </details>
     </div>
@@ -5350,9 +5371,16 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
         if (locked) c += " locked";
         if (isToday) c += " today";
         if (typeof v === "number") c += " on"; else c += " empty";
-        cells += '<div class="' + c + '" title="' + md(dt) + ' ' + DOW[d] + '요일' + (locked ? ' · 마감' : (isFutureDay(w, d) ? ' · 예정' : '')) + '">'
+        var passDay = isPassDay(w, p, d);
+        var fineDay = dailyFineDay(w, p, d) > 0;
+        if (passDay) c += " passday";
+        if (fineDay) c += " fineday";
+        cells += '<div class="' + c + '" title="' + md(dt) + ' ' + DOW[d] + '요일' + (locked ? ' · 마감' : (isFutureDay(w, d) ? ' · 예정' : ''))
+              + (passDay ? ' · PASS 사용' : '') + (fineDay ? ' · 일일 벌금 ' + fmtWon(PASS_DAILY_FINE) + ' 확정' : '') + '">'
               + '<b>' + DOW[d] + '</b><span>' + (typeof v === "number" ? fmtKm(v) : (locked ? "0" : "–")) + '</span>'
-              + (isOwunwanDay(w, p, d) ? '<em class="ow-mini">오운완</em>' : '') + '</div>';
+              + (isOwunwanDay(w, p, d) ? '<em class="ow-mini">오운완</em>' : '')
+              + (passDay ? '<em class="dc-pass">PASS</em>' : '')
+              + (fineDay ? '<em class="dc-bang">꽝</em>' : '') + '</div>';
       }
       html += '<div class="trow' + (isLeader ? ' lead' : '') + '" data-p="' + p + '" role="button" tabindex="0" aria-label="' + PEOPLE[p] + ' ' + (w + 1) + '주차'
         + (isLeader ? ' 1위 ' + fmtKm(rec.sum) + 'km' : '') + ' 상세 입력으로 이동">'
