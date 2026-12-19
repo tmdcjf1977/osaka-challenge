@@ -259,10 +259,11 @@
   .prow-btn .pb-cd{display:block;font-size:9.5px;font-weight:700;color:#A8C0D8;line-height:1.2;font-variant-numeric:tabular-nums}
   .prow-btn.off{cursor:default;flex-direction:row;min-height:36px;padding:6px 13px;border-radius:999px;font-size:11.5px;
     letter-spacing:-.02em;background:#EFF3F8;border-color:#E3EAF2;color:#7C8CA0;white-space:nowrap}
-  .prow-btn.off.done,.prow-btn.off.ow{background:#E8F4EE;border-color:#A9D6BF;color:#146C4A}
+  .prow-btn.off.done,.prow-btn.off.ow,.prow-btn.off.goal{background:#E8F4EE;border-color:#A9D6BF;color:#146C4A}
   .prow-btn.off.limit,.prow-btn.off.closed{background:#FDF3E7;border-color:#F3D9B5;color:#8A5A17}
   .dstat .lb.pass{margin-top:2px;background:var(--blue-soft);color:#1D4ED8;border:1px solid #BFDBFE}
   .dstat .lb.dfine{margin-top:2px;background:var(--red-soft);color:#B91C1C;border:1px solid #FECACA}
+  .dstat .lb.exempt{margin-top:2px;background:#E8F4EE;color:#146C4A;border:1px solid #A9D6BF}
   .dinput input.min{border-color:#BFDBFE;background:#F8FBFF}
 
   /* ── 오운완 도장 (0km 초과 · 기타운동 30분 이상 = 1회) ── */
@@ -2764,6 +2765,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
         · <b>확정 벌금</b>: 주 마감(일요일 23:59) 때 둘 중 하나라도 미달이면 <b>₩10,000 전액</b> 부과 — 25km를 채웠어도 오운완이 5회 미만이면 전액입니다.<br>
         · <b>예상 벌금</b>: 진행 중인 주에만 적용 — 둘 다 채우면 ₩0, 아니면 기본 벌금에서 그 주 <b>오운완 1회당</b> 일정액을 차감한 금액입니다 — <span id="rulePen">확정 ₩10,000 (주 25km + 오운완 5회 둘 다 미달 시 전액) · 예상 기본 ₩10,000 − 오운완 1회당 ₩2,000 → 1회 ₩8,000 · 3회 ₩4,000 · 5회 이상 ₩0</span><br>
         · <b>PASS</b>: 주 <b>2회</b>까지, <b>당일 11:59:59(KST)</b>까지만 사용할 수 있고 그 이후에는 사용할 수 없습니다. PASS를 누르지 않은 날은 <b>23:59:59</b>까지 오운완이 없으면 <b>일일 벌금 ₩2,000</b>이 확정됩니다(주간 벌금과 별도 항목). PASS는 오운완 횟수에 들어가지 않습니다.<br>
+        · <b>일일 벌금 면제</b>: 그날까지 주간 <b>25km 이상 + 오운완 5회 이상</b>을 <b>모두 달성</b>하면, 그 이후(달성일 포함) 요일은 PASS를 누르지 않고 오운완이 없어도 일일 벌금이 면제됩니다. 달성 전 날의 일일 벌금은 소급 면제되지 않습니다.<br>
         <span id="ruleServer">· 거리는 <b>Google 스프레드시트</b>에 저장되고 참가자 모두가 <b>같은 데이터</b>를 봅니다. 상단 <b>↻ 새로고침</b> 또는 1분 자동 동기화로 다른 사람의 입력이 반영됩니다.<br>
         · 잠금은 <b>서버(Apps Script) 시간</b>으로 한 번 더 검증합니다. 브라우저 시간을 바꾸거나 요청을 조작해도 마감된 날짜는 저장되지 않습니다.</span>
         <span id="ruleLocal" class="hidden">· 지금은 <b>로컬 미리보기</b> 모드입니다 — 기록은 <b>이 브라우저에만</b> 저장되고 다른 사람과 공유되지 않습니다.<br>
@@ -3074,14 +3076,17 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
      0km · 빈칸은 오운완 횟수·도장에 들어가지 않는다. */
   var OWUNWAN_GOAL = 5;         /* 주간 오운완 목표 횟수 */
 
-  /* ── PASS · 일일 벌금 (2026-12-18 확정 규칙) ──
+  /* ── PASS · 일일 벌금 (2026-12-18 확정 / 2026-12-19 면제 규칙 추가) ──
      PASS 는 주 2회까지, 당일 11:59:59(KST)까지만 사용 가능하고 그 이후에는 비활성화된다.
      PASS 를 누르지 않은 날은 운동 마감 23:59:59 까지 오운완이 없으면 일일 벌금 2,000원 확정.
      일일 벌금은 기존 주간 벌금(예상/확정)과 별도 항목으로 표시한다(합산하지 않음).
      PASS 는 오운완 횟수에 들어가지 않는다.
      PASS 도입일은 2026-12-18 — 그 전 날짜에는 PASS 자체를 쓸 수 없다.
      일일 벌금 적용 시작일은 2026-12-17 — 12/17(목) 오운완·PASS 미달분부터 적용하고
-     12/16 이전 날짜에는 소급하지 않는다(2026-12-18 사용자 확정: 박금숙·임나은 어제 PASS 미사용 ₩2,000). */
+     12/16 이전 날짜에는 소급하지 않는다(2026-12-18 사용자 확정: 박금숙·임나은 어제 PASS 미사용 ₩2,000).
+     면제 규칙(2026-12-19 사용자 선택 "주간 25km + 오운완 5회 모두 완료 시에만 면제"):
+     그날 d 까지(0..d 누적) 주간 누적 거리 >= target AND 오운완 >= OWUNWAN_GOAL 이면
+     그날은 PASS·오운완이 없어도 일일 벌금 0. 달성 전 날은 소급 면제하지 않는다. */
   var PASS_WEEK_LIMIT = 2;      /* 주당 PASS 사용 가능 횟수 */
   var PASS_DAILY_FINE = 2000;   /* 일일 벌금(원) */
   var PASS_RULE_START = new Date(2026, 11, 18);  /* PASS 도입일 2026-12-18 — 이전 날짜는 PASS 사용 불가 */
@@ -3225,7 +3230,8 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       + '· 예상은 오운완 횟수만으로 계산합니다. <b>확정 예정액</b>은 지금 마감될 때 확정 규칙(둘 다 채워야 ₩0)으로 부과될 금액이며, 예상과 다를 수 있습니다<br>'
       + '· <b>오운완 1회</b>: 그날 <b>0km 초과</b> 달리기 기록이 있으면 1회(<b>거리 무관</b> · 5km 미만도 인정), 기타운동(계단오르기 · 천국의계단 · 실내자전거) <b>' + SPORT_MIN_MINUTES + '분 이상</b>도 1회 — 그 날짜에 <b>오운완 도장</b>이 찍힙니다'
       + '<br>· <b>기타운동 거리</b>: 30분 이상 인증해도 거리는 <b>0km</b> — <b>주간 25km 누적에 더하지 않고</b> 오운완 1회와 예상 벌금 차감(' + fmtWon(fineStep()) + ')에만 들어갑니다'
-      + '<br>· <b>PASS · 일일 벌금</b>: PASS는 주 ' + PASS_WEEK_LIMIT + '회까지 당일 11:59:59(KST)까지만 사용 가능. PASS 없이 23:59:59까지 오운완이 없으면 일일 벌금 ' + fmtWon(PASS_DAILY_FINE) + ' 확정 — 주간 벌금과 별도 항목으로 표시합니다'
+      + '<br>· <b>PASS · 일일 벌금</b>: PASS는 주 ' + PASS_WEEK_LIMIT + '회까지 당일 11:59:59(KST)까지만 사용 가능. PASS 없이 23:59:59까지 오운완이 없으면 일일 벌금 ' + fmtWon(PASS_DAILY_FINE) + ' 확정 — 주간 벌금과 별도 항목으로 표시합니다<br>'
+      + '&nbsp;&nbsp;· <b>일일 벌금 면제</b>: 그날까지 주간 <b>' + fmtKm(t) + 'km 이상 + 오운완 ' + OWUNWAN_GOAL + '회 이상</b>을 모두 달성하면 그 이후(달성일 포함) 요일은 PASS 없이도 일일 벌금이 면제됩니다(달성 전 날은 소급 면제 없음)'
       + '<br>· <b>–</b>: 아직 시작하지 않은 주 (회색)';
   }
 
@@ -3340,6 +3346,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     }
     if (isPassDay(w, p, d)) extra += '<span class="lb pass">PASS 사용</span>';
     else if (dailyFineDay(w, p, d) > 0) extra += '<span class="lb dfine">일일 벌금 ' + fmtWon(PASS_DAILY_FINE) + ' 확정</span>';
+    else if (!isFutureDay(w, d) && !isOwunwanDay(w, p, d) && weekGoalReachedBy(w, p, d)) extra += '<span class="lb exempt">주간 목표 달성 · 일일 벌금 면제</span>';
     var v = state.daily[w][p][d];
     if (typeof v === "number"){
       if (isOwunwanDay(w, p, d)){
@@ -3389,14 +3396,30 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       && now <= passDeadlineAt(date).getTime()
       && used < PASS_WEEK_LIMIT && !passed && !ow;
   }
-  function dailyFineFor(date, now, ow, passed){
+  /* 그날 d 까지(0..d 포함)의 주간 누적 거리·오운완 — 주간 목표 조기 달성(일일 벌금 면제) 판정용 */
+  function weekTotalsThrough(w, p, d){
+    var km = 0, ow = 0;
+    for (var k = 0; k <= d && k < DAYS; k++){
+      var v = state.daily[w][p][k];
+      if (typeof v === "number" && isFinite(v)) km += v;
+      if (isOwunwanDay(w, p, k)) ow++;
+    }
+    return { km: Math.round(km * 100) / 100, ow: ow };
+  }
+  /* d 요일까지 주간 25km + 오운완 5회를 모두 달성했는가 — 달성일과 그 이후 요일은 PASS 없이도 일일 벌금 면제 */
+  function weekGoalReachedBy(w, p, d){
+    var t = weekTotalsThrough(w, p, d);
+    return weekAchieved(t.km, t.ow);
+  }
+  function dailyFineFor(date, now, ow, passed, weekDone){
     if (date.getTime() < DAILY_FINE_START.getTime()) return 0;  /* 12/16 이전 소급 없음 */
     if (now <= lockAt(date).getTime()) return 0;               /* 23:59:59 전에는 미확정 */
     if (ow || passed) return 0;
+    if (weekDone) return 0;                                    /* 그날까지 주간 25km + 오운완 5회 모두 달성 → 면제 */
     return PASS_DAILY_FINE;
   }
   function dailyFineDay(w, p, d){
-    return dailyFineFor(dateOf(w, d), nowMs(), isOwunwanDay(w, p, d), isPassDay(w, p, d));
+    return dailyFineFor(dateOf(w, d), nowMs(), isOwunwanDay(w, p, d), isPassDay(w, p, d), weekGoalReachedBy(w, p, d));
   }
   function dailyFineWeek(w, p){
     var s = 0;
@@ -3419,14 +3442,16 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     if (!curD) return null;
     var w = curD.w, d = curD.d, dt = dateOf(w, d);
     var used = weekPassCount(w, p);
+    var goalDone = weekComplete(w, p);   /* 주간 25km + 오운완 5회 모두 달성 → PASS 불필요 */
     var info = {
       w: w, d: d, used: used, left: Math.max(0, PASS_WEEK_LIMIT - used),
       passed: isPassDay(w, p, d), ow: isOwunwanDay(w, p, d),
       beforeDeadline: nowMs() <= passDeadlineAt(dt).getTime(),
       ruleOn: dt.getTime() >= PASS_RULE_START.getTime(),
+      goalDone: goalDone,
       fine: dailyFinePerson(p)
     };
-    info.canUse = info.ruleOn && state.loaded && !pinLockedFor(p)
+    info.canUse = info.ruleOn && state.loaded && !pinLockedFor(p) && !goalDone
       && passUsableAt(dt, nowMs(), used, info.passed, info.ow);
     return info;
   }
@@ -3448,8 +3473,10 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     var used = weekPassCount(w, p), left = Math.max(0, PASS_WEEK_LIMIT - used);
     var passed = isPassDay(w, p, d), ow = isOwunwanDay(w, p, d);
     var beforeDeadline = nowMs() <= passDeadlineAt(dt).getTime();
+    var goalDone = weekComplete(w, p);   /* 주간 25km + 오운완 5회 모두 달성 → PASS 불필요 */
     var kind, label;
     if (passed){ kind = "done"; label = "✓ PASS 완료 · 남은 " + left + "/" + PASS_WEEK_LIMIT; }
+    else if (goalDone){ kind = "goal"; label = "✓ 주간 목표 달성 완료 · PASS 불필요"; }
     else if (ow){ kind = "ow"; label = "✓ 오운완 완료 · PASS 불필요"; }
     else if (left <= 0){ kind = "limit"; label = "주간 PASS 소진 (" + used + "/" + PASS_WEEK_LIMIT + ")"; }
     else if (!beforeDeadline){ kind = "closed"; label = "PASS 마감 (11:59)"; }
@@ -3467,7 +3494,8 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
      카운트다운 글자는 updateCountdowns 가 채우므로 통째로 다시 그리면 매초 깜박인다) */
   function passRowStateKey(w, p, d){
     return [isPassDay(w, p, d) ? 1 : 0, isOwunwanDay(w, p, d) ? 1 : 0, weekPassCount(w, p),
-            nowMs() <= passDeadlineAt(dateOf(w, d)).getTime() ? 1 : 0, pinLockedFor(p) ? 1 : 0].join("|");
+            nowMs() <= passDeadlineAt(dateOf(w, d)).getTime() ? 1 : 0, pinLockedFor(p) ? 1 : 0,
+            weekComplete(w, p) ? 1 : 0].join("|");
   }
   function refreshPassRow(){
     var host = dayList.querySelector(".passrow[data-passrow]");
@@ -4668,7 +4696,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
            + "<br>오입력이 있으면 운영자에게 정정을 요청하세요(이름·날짜·기존 값·정정 값·사유). 반영은 운영자 정정 후 동기화로 표시됩니다.";
     } else if (rec.phase === "now"){
       if (rec.status === "hit"){
-        note = fmtKm(t) + "km + 오운완 " + OWUNWAN_GOAL + "회를 <b>모두 채웠습니다</b>. 이번 주 벌금은 없습니다 — 남은 날짜 기록은 자유.";
+        note = fmtKm(t) + "km + 오운완 " + OWUNWAN_GOAL + "회를 <b>모두 채웠습니다</b>. 이번 주 벌금은 없습니다 — 남은 날짜는 PASS를 누르지 않고 오운완이 없어도 일일 벌금이 면제됩니다(남은 날짜 기록은 자유).";
       } else if (openDays > 0){
         note = "달성까지 <b>" + fmtKm(remainKm) + "km</b> · 오운완 <b>" + remainOw + "회</b> 남음 · 입력 가능 <b>" + openDays + "일</b>. "
              + "지금 이대로면 <b>예상 벌금(오운완 기준) " + fmtWon(rec.penalty) + "</b> (기본 " + fmtWon(state.penalty) + " − 오운완 " + rec.ow + "회 × " + fmtWon(fineStep()) + "). "
@@ -4755,13 +4783,17 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       return;
     }
     var key = [p, info.w, info.d, info.used, info.passed, info.ow, info.beforeDeadline,
-               info.canUse, info.fine, pinLockedFor(p)].join("|");
+               info.canUse, info.goalDone, info.fine, pinLockedFor(p)].join("|");
     if (!force && key === passBoxKey) return;
     passBoxKey = key;
     var cls = "passbox", head, lines = [];
     if (info.passed){
       head = "✓ 오늘 PASS 사용됨";
       lines.push("오늘은 오운완이 없어도 일일 벌금이 없습니다. 이번 주 PASS " + info.used + "/" + PASS_WEEK_LIMIT + "회 사용 · 남은 " + info.left + "회");
+    } else if (info.goalDone){
+      head = "✓ 주간 목표 달성 완료 — PASS 불필요";
+      lines.push("주간 " + fmtKm(state.target) + "km + 오운완 " + OWUNWAN_GOAL + "회를 모두 달성했습니다. 이번 주 남은 요일은 PASS를 누르지 않고 오운완이 없어도 일일 벌금이 면제됩니다.");
+      lines.push("이번 주 PASS " + info.used + "/" + PASS_WEEK_LIMIT + "회 사용 · 남은 " + info.left + "회");
     } else if (info.ow){
       head = "✓ 오늘 오운완 완료 — PASS 불필요";
       lines.push("이번 주 PASS " + info.used + "/" + PASS_WEEK_LIMIT + "회 사용 · 남은 " + info.left + "회");
@@ -4777,7 +4809,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       lines.push("오늘 23:59:59까지 오운완이 없으면 일일 벌금 " + fmtWon(PASS_DAILY_FINE) + "이 확정됩니다.");
       lines.push("이번 주 PASS " + info.used + "/" + PASS_WEEK_LIMIT + "회 사용 · 남은 " + info.left + "회");
     }
-    if (pinLockedFor(p) && !info.passed && !info.ow){
+    if (pinLockedFor(p) && !info.passed && !info.ow && !info.goalDone){
       lines.push("🔒 PASS 사용은 본인 PIN 인증 후 가능합니다.");
     }
     if (info.fine > 0){
@@ -4786,7 +4818,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     }
     /* 버튼은 당일 거리 입력창 아래(.passrow)로 옮겼다 — 여기서는 안내만 보여 준다 */
     var btn = "";
-    if (!info.passed && !info.ow && info.beforeDeadline){
+    if (!info.passed && !info.ow && !info.goalDone && info.beforeDeadline){
       btn = '<div class="ps-row"><span class="ps-l">PASS 버튼은 <b>오늘(금) 거리 입력창 아래</b>에 있습니다 · 마감까지'
         + '<span class="cd" data-lock="' + passDeadlineAt(dateOf(info.w, info.d)).getTime() + '"></span></span></div>';
     }
@@ -4807,7 +4839,8 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     var info = passTodayInfo(p);
     if (!info) return;
     if (!info.canUse){
-      toast(!info.beforeDeadline ? "PASS는 11:59:59까지만 사용할 수 있습니다"
+      toast(info.goalDone ? "주간 목표를 달성해 PASS가 필요 없습니다"
+        : !info.beforeDeadline ? "PASS는 11:59:59까지만 사용할 수 있습니다"
         : info.left <= 0 ? "이번 주 PASS " + PASS_WEEK_LIMIT + "회를 모두 사용했습니다"
         : pinLockedFor(p) ? "본인 PIN 인증 후 PASS를 사용할 수 있습니다"
         : "지금은 PASS를 사용할 수 없습니다", "err");
