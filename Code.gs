@@ -24,6 +24,13 @@
  *   자격증명이 왔는데 틀리면 거부한다. 프론트가 토큰을 보내기 시작하면
  *   REQUIRE_AUTH_FOR_ADMIN_ACTIONS 를 true 로 바꿔 미인증 호출까지 거부할 수 있다.
  *
+ * · 사진 전용 · 무료 OCR (v5): 참가자가 운동 화면 사진을 올리면 Google Drive 고급 서비스(Drive API)
+ *   OCR 로 글자를 읽어 km·분·날짜를 판독한다(비용 0원 · 별도 API 키 없음).
+ *   parsePhoto(사진 저장 + OCR + 후보 추출) → confirmPhotoDay(후보 확정 저장) 또는
+ *   flagPhotoReview(오인식 · 관리자 확인 요청). 사진 원본은 Drive 폴더 '오사카챌린지_인증사진' 에
+ *   비공개로 보관하고, 모든 판독·저장 이력은 '웹앱_사진인증로그' 시트에 남긴다.
+ *   PHOTO_ONLY_MODE = true 이면 직접 수동 저장(saveDay)을 거부한다(관리자 키 또는 photoId 예외).
+ *
  * ES5 문법만 사용합니다(Apps Script V8 / 구형 런타임 모두 호환).
  */
 
@@ -122,6 +129,20 @@ var PASS_RULE_START = { y: 2026, m: 12, d: 18 };   /* 도입일 — 이전 날�
 var PASS_HEADER = ['이름', '주차', '요일', '날짜', '사용일시(KST)'];
 var LOG_HEADER = ['일시(KST)', '이름', '주차', '날짜', '기존값(km)', '기존오운완', '정정값(km)', '정정오운완', '사유'];
 
+/* ── 사진 전용 · 무료 OCR (v5) ── */
+var PHOTO_ONLY_MODE = true;            /* true = 사진 인증만 허용(직접 km/분 입력 차단) */
+var SHEET_PHOTO_LOG = '웹앱_사진인증로그';
+var PHOTO_FOLDER_NAME = '오사카챌린지_인증사진';
+var PHOTO_MAX_BYTES = 1800000;         /* base64 문자열 길이 안전 상한 (~1.8MB) */
+var PHOTO_MIN_MINUTES = 30;            /* 기타운동 인정 최소 시간(분) */
+var PHOTO_MAX_MINUTES = 1440;          /* 기타운동 하루 최대(분) */
+var PHOTO_PENDING_PREFIX = 'osaka-photo-v1:';
+var PHOTO_PENDING_TTL_MS = 2 * 3600000;   /* 판독 결과 대기 유효 시간 2시간 */
+var PHOTO_LOG_HEADER = ['일시(KST)', '이름', '주차', '요일', '날짜', '운동종류', '저장값', 'photoId', '사진링크', '상태', 'OCR원문요약', '메모'];
+var PHOTO_MIME_ALLOWED = ['image/jpeg', 'image/png', 'image/webp'];
+var SPORT_NAMES_KO = { run: '달리기', stairs: '계단오르기', heaven: '천국의계단', bike: '실내자전거' };
+var SPORT_CROSS_KEYS = { stairs: true, heaven: true, bike: true };
+
 /* 이름 비교용 구분자 — 주차·이름 색인 키에 쓴다 */
 var KEY_SEP = '\u0000';
 
@@ -181,7 +202,23 @@ function handleAction_(req) {
   }
   if (action === 'saveDay' || action === 'saveDayDistance' || action === 'save') {
     var v = (typeof req.value === 'undefined') ? null : req.value;
+    if (PHOTO_ONLY_MODE && !adminAllowed_(req)) {
+      var photoGate = photoPendingForSave_(req);
+      if (!photoGate.ok) { return { action: 'saveDay', result: photoGate }; }
+      var photoSave = saveDayDistance(req.weekIdx, req.personIdx, req.dayIdx, v, req.pin, req.owunwan, req.token);
+      if (photoSave && photoSave.ok) { consumePhotoPending_(photoGate.photoId); }
+      return { action: 'saveDay', result: photoSave };
+    }
     return { action: 'saveDay', result: saveDayDistance(req.weekIdx, req.personIdx, req.dayIdx, v, req.pin, req.owunwan, req.token) };
+  }
+  if (action === 'parsePhoto') {
+    return { action: action, result: parsePhoto(req) };
+  }
+  if (action === 'confirmPhotoDay') {
+    return { action: action, result: confirmPhotoDay(req) };
+  }
+  if (action === 'flagPhotoReview') {
+    return { action: action, result: flagPhotoReview(req) };
   }
   if (action === 'setPin') {
     return { action: 'setPin', result: setPinFor_(req.name, req.p, req.pin) };
@@ -251,6 +288,9 @@ function mergeResult_(handled) {
     out.pinSet = st.pinSet;
     out.pass = st.pass;
     out.passSupported = st.passSupported;
+    out.ocrSupported = st.ocrSupported;
+    out.photoOnlyMode = st.photoOnlyMode;
+    out.driveServiceEnabled = st.driveServiceEnabled;
     out.state = {
       target: st.target,
       penalty: st.penalty,
@@ -261,6 +301,9 @@ function mergeResult_(handled) {
       pass: st.pass,
       passSupported: st.passSupported,
       pinSet: st.pinSet,
+      ocrSupported: st.ocrSupported,
+      photoOnlyMode: st.photoOnlyMode,
+      driveServiceEnabled: st.driveServiceEnabled,
       serverTime: st.serverTime,
       serverTimeText: st.serverTimeText
     };
@@ -388,7 +431,7 @@ function getData() {
     var now = new Date();
     return {
       ok: true,
-      version: 3,
+      version: 5,
       target: readTarget_(ctx.dash),
       penalty: readFine_(ctx.dash),
       people: ctx.people,
@@ -401,6 +444,10 @@ function getData() {
       passSupported: true,
       /* PIN 잠금 상태만 내보낸다 — 해시도 평문 PIN 도 응답에 담지 않는다 */
       pinSet: pinSetArray_(ctx.people, ctx.pins),
+      /* 사진 전용 · 무료 OCR(v5) — 프론트는 ocrSupported && photoOnlyMode 일 때 사진 전용 UI 를 켠다 */
+      ocrSupported: true,
+      photoOnlyMode: PHOTO_ONLY_MODE,
+      driveServiceEnabled: driveServiceEnabled_(),
       serverTime: now.getTime(),
       serverTimeText: Utilities.formatDate(now, TZ, 'yyyy-MM-dd HH:mm:ss')
     };
@@ -496,25 +543,8 @@ function saveDayDistance(weekIdx, personIdx, dayIdx, value, pin, owunwan, token)
       return { ok: false, error: '시트에서 해당 참가자 행을 찾지 못했습니다.' };
     }
 
-    var cell = ctx.daily.getRange(row, DAY_COL_START + d);
-    if (v === null) {
-      cell.clearContent();
-    } else {
-      cell.setValue(v);
-    }
-    /* 오운완 표시 — 기타운동 30분 이상만 1, 그 밖의 기록은 지운다(달리기는 0km 초과로 센다) */
-    var owCell = ctx.daily.getRange(row, COL_OW_START + d);
-    if (ow) {
-      owCell.setValue(OW_MARK);
-    } else {
-      owCell.clearContent();
-    }
-    ctx.daily.getRange(row, COL_UPDATED).setValue(Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'));
-
-    /* 주간 대시보드 실시간 동기화 */
-    var week = readWeekRow_(ctx.daily, row);
-    ctx.daily.getRange(row, COL_WEEK_SUM).setValue(week.any ? week.sum : '');
-    writeDashCell_(ctx, w, p, week);
+    /* 일별 셀·오운완 표시·최종수정·주간 대시보드 동기화 (confirmPhotoDay 와 공용) */
+    var week = writeDayRecord_(ctx, row, w, p, d, v, ow);
 
     return {
       ok: true,
@@ -535,6 +565,34 @@ function saveDayDistance(weekIdx, personIdx, dayIdx, value, pin, owunwan, token)
   } finally {
     try { lock.releaseLock(); } catch (e2) {}
   }
+}
+
+/**
+ * 하루 기록을 실제로 시트·대시보드에 쓴다 (saveDayDistance · confirmPhotoDay 공용 · 호출자가 잠금 보유).
+ *  v = null 이면 칸을 비운다. ow = true 이면 오운완 표시 열(기타운동 30분 이상)에 1을 적는다.
+ * @return {{sum:number, count:number, ow:number, any:boolean}}
+ */
+function writeDayRecord_(ctx, row, w, p, d, v, ow) {
+  var cell = ctx.daily.getRange(row, DAY_COL_START + d);
+  if (v === null) {
+    cell.clearContent();
+  } else {
+    cell.setValue(v);
+  }
+  /* 오운완 표시 — 기타운동 30분 이상만 1, 그 밖의 기록은 지운다(달리기는 0km 초과로 센다) */
+  var owCell = ctx.daily.getRange(row, COL_OW_START + d);
+  if (ow) {
+    owCell.setValue(OW_MARK);
+  } else {
+    owCell.clearContent();
+  }
+  ctx.daily.getRange(row, COL_UPDATED).setValue(Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'));
+
+  /* 주간 대시보드 실시간 동기화 */
+  var week = readWeekRow_(ctx.daily, row);
+  ctx.daily.getRange(row, COL_WEEK_SUM).setValue(week.any ? week.sum : '');
+  writeDashCell_(ctx, w, p, week);
+  return week;
 }
 
 /**
@@ -2117,3 +2175,662 @@ function correctDay(req) {
     try { lock.releaseLock(); } catch (e2) {}
   }
 }
+
+/* ═══════════════════════ 사진 전용 · 무료 OCR (v5) ═══════════════════════ */
+
+/** Google Drive 고급 서비스(Drive API) 사용 가능 여부 */
+function driveServiceEnabled_() {
+  try {
+    return !!(typeof Drive !== 'undefined' && Drive && Drive.Files);
+  } catch (e) {
+    return false;
+  }
+}
+
+/** Drive 폴더 '오사카챌린지_인증사진' 확보(없으면 생성). 공개 공유는 하지 않는다. */
+function getOrCreatePhotoFolder_() {
+  var it = DriveApp.getFoldersByName(PHOTO_FOLDER_NAME);
+  if (it.hasNext()) { return it.next(); }
+  return DriveApp.createFolder(PHOTO_FOLDER_NAME);
+}
+
+/** 사진 원본을 Drive 폴더에 저장(소유자 비공개 · 링크 공개 안 함) */
+function savePhotoToDrive_(bytes, mimeType, fileName) {
+  var folder = getOrCreatePhotoFolder_();
+  var blob = Utilities.newBlob(bytes, mimeType, fileName);
+  var file = folder.createFile(blob);
+  return { id: file.getId(), url: file.getUrl() };
+}
+
+/**
+ * Google Drive 고급 서비스로 이미지 → 임시 Google 문서 OCR → 텍스트 추출 → 임시 문서 휴지통.
+ * v2(Drive.Files.insert + ocr:true) / v3(Drive.Files.create) 둘 다 지원한다.
+ * 임시 문서는 성공·실패와 무관하게 finally 에서 반드시 휴지통으로 보낸다.
+ * @return {{ok:boolean, text:string, error:string}}
+ */
+function runDriveOcr_(blob, fileName) {
+  if (!driveServiceEnabled_()) {
+    return { ok: false, text: '', error: 'Google Drive 고급 서비스(Drive API)가 켜져 있지 않습니다. Apps Script 편집기 → 서비스에서 Drive API를 추가해 주세요.' };
+  }
+  var usedV2 = (typeof Drive.Files.insert === 'function');
+  var tempId = '';
+  var text = '';
+  try {
+    var resource = {
+      title: 'ocr-' + (fileName || 'photo'),
+      name: 'ocr-' + (fileName || 'photo'),
+      mimeType: 'application/vnd.google-apps.document'
+    };
+    var created;
+    if (usedV2) {
+      created = Drive.Files.insert(resource, blob, { ocr: true, ocrLanguage: 'ko' });
+    } else if (typeof Drive.Files.create === 'function') {
+      created = Drive.Files.create(resource, blob, { ocrLanguage: 'ko' });
+    } else {
+      return { ok: false, text: '', error: 'Google Drive 고급 서비스(Drive API)를 찾지 못했습니다.' };
+    }
+    tempId = (created && created.id) ? String(created.id) : '';
+    if (!tempId) {
+      return { ok: false, text: '', error: 'OCR 임시 문서를 만들지 못했습니다.' };
+    }
+    try {
+      text = DocumentApp.openById(tempId).getBody().getText() || '';
+    } catch (eRead) {
+      /* OCR 문서가 아직 준비되지 않은 경우 잠시 후 한 번 더 시도 */
+      Utilities.sleep(800);
+      text = DocumentApp.openById(tempId).getBody().getText() || '';
+    }
+    return { ok: true, text: String(text), error: '' };
+  } catch (e) {
+    return { ok: false, text: '', error: 'OCR 실패: ' + describe_(e) };
+  } finally {
+    if (tempId) {
+      try {
+        if (usedV2 && typeof Drive.Files.trash === 'function') { Drive.Files.trash(tempId); }
+        else if (typeof Drive.Files.update === 'function') { Drive.Files.update({ trashed: true }, tempId); }
+        else if (typeof Drive.Files.remove === 'function') { Drive.Files.remove(tempId); }
+        else if (typeof Drive.Files.trash === 'function') { Drive.Files.trash(tempId); }
+      } catch (eTrash) { /* 휴지통 실패는 무시 */ }
+    }
+  }
+}
+
+/* ── OCR 텍스트 판독 (순수 함수 · 순수 ES5 · GAS 의존 없음) ── */
+
+/** OCR 원문 정리 — 특수 공백·중복 공백·빈 줄 정리 */
+function ocrNormalizeText_(rawText) {
+  var s = String(rawText === null || rawText === undefined ? '' : rawText);
+  s = s.replace(/\u00a0/g, ' ');
+  s = s.replace(/\r\n?/g, '\n');
+  s = s.replace(/[ \t]+/g, ' ');
+  s = s.replace(/\n{2,}/g, '\n');
+  return s.replace(/^\s+|\s+$/g, '');
+}
+
+/** OCR 숫자 토큰 보정 — O/o → 0, I/l/| → 1, 쉼표 → 소수점. 숫자가 아니면 null */
+function ocrToNumber_(tok) {
+  var s = String(tok === null || tok === undefined ? '' : tok);
+  s = s.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/,/g, '.');
+  var parts = s.split('.');
+  if (parts.length > 2) { s = parts[0] + '.' + parts.slice(1).join(''); }
+  var n = Number(s);
+  return isFinite(n) ? n : null;
+}
+
+/** 후보 목록에 값 추가 — 같은 값은 더 높은 점수만 남긴다 */
+function ocrAddCandidate_(list, scoreOf, value, score) {
+  if (value === null || !isFinite(value)) { return; }
+  var rv = Math.round(value * 100) / 100;
+  var key = String(rv);
+  if (!scoreOf.hasOwnProperty(key)) {
+    scoreOf[key] = score;
+    list.push({ value: rv, score: score });
+    return;
+  }
+  if (score > scoreOf[key]) {
+    scoreOf[key] = score;
+    var i;
+    for (i = 0; i < list.length; i++) {
+      if (String(list[i].value) === key) { list[i].score = score; break; }
+    }
+  }
+}
+
+/** 후보 정렬 — 점수 높은 순, 같으면 값 오름차순 */
+function ocrSortCandidates_(list) {
+  list.sort(function (a, b) {
+    if (b.score !== a.score) { return b.score - a.score; }
+    return a.value - b.value;
+  });
+  return list;
+}
+
+/** 거리(km) 후보 추출 — '5.12 km' · '5,12km' · '거리 5.12' 등. 0 < km <= 200 */
+function ocrExtractKm_(text) {
+  var list = [], scoreOf = {}, m, n, score;
+  var reKm = /(\d[\dOoIl|]*(?:[.,]\d[\dOoIl|]*)?)\s*(?:km|kms|krn|k[mrn]|킬로미터|킬로|키로|kilometers?|kilometres?|kilo)(?![가-힣a-zA-Z])/gi;
+  while ((m = reKm.exec(text)) !== null) {
+    n = ocrToNumber_(m[1]);
+    if (n === null || !(n > 0) || n > 200) { continue; }
+    score = 3;
+    if (/[.,]/.test(m[1])) { score += 1; }
+    if (!/[OoIl|]/.test(m[1])) { score += 1; }
+    ocrAddCandidate_(list, scoreOf, n, score);
+  }
+  var reDist = /(?:거리|distance|dist\.?)\s*[:：]?\s*(\d[\dOoIl|]*(?:[.,]\d[\dOoIl|]*)?)/gi;
+  while ((m = reDist.exec(text)) !== null) {
+    n = ocrToNumber_(m[1]);
+    if (n === null || !(n > 0) || n > 200) { continue; }
+    score = 2;
+    if (/[.,]/.test(m[1])) { score += 1; }
+    ocrAddCandidate_(list, scoreOf, n, score);
+  }
+  return ocrSortCandidates_(list);
+}
+
+/** 운동 시간(분) 후보 추출 — '35분' · '1시간 5분' · '00:35:12' · '35 min' · '35m'. 1 <= min <= 600 */
+function ocrExtractMinutes_(text) {
+  var list = [], scoreOf = {}, m, v, h, mm, ss;
+  var reHm = /(\d[\dOoIl|]*)\s*(?:시간|hours?|hrs?)(?![가-힣a-zA-Z])\s*(\d[\dOoIl|]*)\s*(?:분|minutes?|mins?)(?![가-힣a-zA-Z])/gi;
+  while ((m = reHm.exec(text)) !== null) {
+    h = ocrToNumber_(m[1]); mm = ocrToNumber_(m[2]);
+    if (h === null || mm === null) { continue; }
+    v = h * 60 + mm;
+    if (v >= 1 && v <= 600) { ocrAddCandidate_(list, scoreOf, v, 4); }
+  }
+  var reH = /(\d[\dOoIl|]*)\s*(?:시간|hours?|hrs?)(?![가-힣a-zA-Z])/gi;
+  while ((m = reH.exec(text)) !== null) {
+    h = ocrToNumber_(m[1]);
+    if (h === null) { continue; }
+    v = h * 60;
+    if (v >= 1 && v <= 600) { ocrAddCandidate_(list, scoreOf, v, 2); }
+  }
+  var reMin = /(\d[\dOoIl|]*)\s*(?:분|minutes?|mins?|min)(?![가-힣a-zA-Z])/gi;
+  while ((m = reMin.exec(text)) !== null) {
+    v = ocrToNumber_(m[1]);
+    if (v === null) { continue; }
+    if (v >= 1 && v <= 600) { ocrAddCandidate_(list, scoreOf, Math.round(v), 3); }
+  }
+  var reM = /(\d[\dOoIl|]*)\s*m(?![가-힣a-zA-Z0-9])/gi;
+  while ((m = reM.exec(text)) !== null) {
+    v = ocrToNumber_(m[1]);
+    if (v === null) { continue; }
+    if (v >= 1 && v <= 600) { ocrAddCandidate_(list, scoreOf, Math.round(v), 2); }
+  }
+  var reHms = /(?:^|[^\d:])(\d{1,2}):(\d{2}):(\d{2})(?:[^\d:]|$)/g;
+  while ((m = reHms.exec(text)) !== null) {
+    h = Number(m[1]); mm = Number(m[2]); ss = Number(m[3]);
+    if (!(mm < 60 && ss < 60)) { continue; }
+    v = Math.round((h * 3600 + mm * 60 + ss) / 60);
+    if (v >= 1 && v <= 600) { ocrAddCandidate_(list, scoreOf, v, 3); }
+  }
+  var reMs = /(?:^|[^\d:])(\d{1,3}):(\d{2})(?:[^\d:]|$)/g;
+  while ((m = reMs.exec(text)) !== null) {
+    mm = Number(m[1]); ss = Number(m[2]);
+    if (!(ss < 60)) { continue; }
+    v = Math.round(mm + ss / 60);
+    if (v >= 1 && v <= 600) { ocrAddCandidate_(list, scoreOf, v, 2); }
+  }
+  return ocrSortCandidates_(list);
+}
+
+/** 달력 날짜 유효성 (y 가 null 이면 월·일만 검사) */
+function ocrValidYmd_(y, m, d) {
+  if (!(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) { return false; }
+  if (y === null) { return true; }
+  var t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+}
+
+/** OCR 원문에서 날짜 추출 — YYYY.MM.DD / YYYY-MM-DD / YYYY년 MM월 DD일 / MM월 DD일 / M/D */
+function ocrExtractDate_(text, expectedYmd) {
+  var ey = null;
+  if (expectedYmd && /^\d{4}-\d{2}-\d{2}$/.test(expectedYmd)) {
+    ey = Number(expectedYmd.slice(0, 4));
+  }
+  if (ey === null) {
+    var kt = new Date(new Date().getTime() + KST_OFFSET_MS);
+    ey = kt.getUTCFullYear();
+  }
+  var m, y, mo, dd;
+  var reYmd = /(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?/;
+  if ((m = reYmd.exec(text)) !== null) {
+    y = Number(m[1]); mo = Number(m[2]); dd = Number(m[3]);
+    if (ocrValidYmd_(y, mo, dd)) { return { ymd: y + '-' + pad2_(mo) + '-' + pad2_(dd), hasYear: true }; }
+  }
+  var reMd = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/;
+  if ((m = reMd.exec(text)) !== null) {
+    mo = Number(m[1]); dd = Number(m[2]);
+    if (ocrValidYmd_(null, mo, dd)) { return { ymd: ey + '-' + pad2_(mo) + '-' + pad2_(dd), hasYear: false }; }
+  }
+  var reSlash = /(?:^|[^\d])(\d{1,2})\s*\/\s*(\d{1,2})(?:[^\d]|$)/;
+  if ((m = reSlash.exec(text)) !== null) {
+    mo = Number(m[1]); dd = Number(m[2]);
+    if (mo >= 1 && mo <= 12 && dd >= 1 && dd <= 31 && ocrValidYmd_(null, mo, dd)) {
+      return { ymd: ey + '-' + pad2_(mo) + '-' + pad2_(dd), hasYear: false };
+    }
+  }
+  return { ymd: '', hasYear: false };
+}
+
+/**
+ * OCR 원문 → 거리·시간·날짜 후보와 신뢰도.
+ * @param {string} rawText OCR 원문
+ * @param {string=} sport 선택된 운동 종류 키 (run / stairs / heaven / bike)
+ * @param {string=} expectedYmd 선택한 날짜 'YYYY-MM-DD' (날짜 불일치 판정용)
+ * @return {{sportGuess:string, kmCandidates:Array, detectedKm:number, minutesCandidates:Array,
+ *   detectedMinutes:number, detectedDate:string, dateMismatch:boolean, confidence:string, ocrTextSnippet:string}}
+ */
+function parseRunningText_(rawText, sport, expectedYmd) {
+  var text = ocrNormalizeText_(rawText);
+  var isCrossSelected = !!SPORT_CROSS_KEYS[sport];
+  var kmList = ocrExtractKm_(text);
+  var minList = ocrExtractMinutes_(text);
+  var dateInfo = ocrExtractDate_(text, expectedYmd);
+  var detectedDate = dateInfo.ymd || '';
+  var dateMismatch = !!(detectedDate && expectedYmd && detectedDate !== expectedYmd);
+  var kmCandidates = [], minutesCandidates = [], i;
+  for (i = 0; i < kmList.length; i++) { kmCandidates.push(kmList[i].value); }
+  for (i = 0; i < minList.length; i++) { minutesCandidates.push(minList[i].value); }
+  var detectedKm = kmList.length ? kmList[0].value : null;
+  var detectedMinutes = minList.length ? minList[0].value : null;
+
+  var crossWord = /(계단|천국의|자전거|실내|스텝|stairs?|stepmill|climb|cycling|bike)/i.test(text);
+  var hasKm = kmList.length > 0, hasMin = minList.length > 0;
+  var sportGuess;
+  if (hasKm && (!crossWord || !hasMin)) { sportGuess = 'run'; }
+  else if (hasMin && (crossWord || !hasKm)) { sportGuess = 'cross'; }
+  else if (isCrossSelected) { sportGuess = 'cross'; }
+  else { sportGuess = 'run'; }
+
+  var primary = (sportGuess === 'cross') ? minList : kmList;
+  var confidence;
+  if (!primary.length) {
+    confidence = 'low';
+  } else {
+    var strong = primary[0].score >= 3;
+    if (!strong) { confidence = dateMismatch ? 'low' : 'medium'; }
+    else if (dateMismatch) { confidence = 'medium'; }
+    else { confidence = (primary.length <= 2) ? 'high' : 'medium'; }
+  }
+
+  var snippet = text.replace(/\n/g, ' ').replace(/\s+/g, ' ');
+  if (snippet.length > 300) { snippet = snippet.slice(0, 300); }
+  return {
+    sportGuess: sportGuess,
+    kmCandidates: kmCandidates,
+    detectedKm: detectedKm,
+    minutesCandidates: minutesCandidates,
+    detectedMinutes: detectedMinutes,
+    detectedDate: detectedDate,
+    dateMismatch: dateMismatch,
+    confidence: confidence,
+    ocrTextSnippet: snippet
+  };
+}
+
+/* ── OCR 끝 ── */
+
+/** 대기 중인 사진 판독 메타 읽기 (TTL 지난 키는 삭제하고 null) */
+function readPhotoPending_(photoId) {
+  var props = PropertiesService.getScriptProperties();
+  var key = PHOTO_PENDING_PREFIX + photoId;
+  var raw = props.getProperty(key);
+  if (!raw) { return null; }
+  var meta = null;
+  try { meta = JSON.parse(raw); } catch (e) { meta = null; }
+  if (!meta || !meta.photoId) {
+    try { props.deleteProperty(key); } catch (eD) {}
+    return null;
+  }
+  var ts = Number(meta.ts);
+  if (!isFinite(ts) || (new Date().getTime() - ts) > PHOTO_PENDING_TTL_MS) {
+    try { props.deleteProperty(key); } catch (eD2) {}
+    return null;
+  }
+  return meta;
+}
+
+/** 확정·재사용 방지 — 대기 키 삭제 */
+function consumePhotoPending_(photoId) {
+  try { PropertiesService.getScriptProperties().deleteProperty(PHOTO_PENDING_PREFIX + photoId); } catch (e) {}
+}
+
+/** 사진 전용 모드에서 saveDay 로 들어온 요청에 유효한 photoId 가 있는지 검사 */
+function photoPendingForSave_(req) {
+  var deny = { ok: false, code: 'PHOTO_ONLY', error: '사진 인증 전용 모드입니다. 사진을 올려 자동 판독으로 기록해 주세요.' };
+  var photoId = String(req && req.photoId !== undefined && req.photoId !== null ? req.photoId : '').trim();
+  if (!photoId) { return deny; }
+  var meta = readPhotoPending_(photoId);
+  var w = toInt_(req.weekIdx), p = toInt_(req.personIdx), d = toInt_(req.dayIdx);
+  if (!meta || meta.w !== w || meta.p !== p || meta.d !== d) { return deny; }
+  return { ok: true, photoId: photoId };
+}
+
+/** '웹앱_사진인증로그' 시트 확보 */
+function ensurePhotoLogSheet_(ss) {
+  var sh = ss.getSheetByName(SHEET_PHOTO_LOG);
+  var created = false;
+  if (!sh) {
+    try {
+      sh = ss.insertSheet(SHEET_PHOTO_LOG);
+      created = true;
+    } catch (eCreate) {
+      sh = ss.getSheetByName(SHEET_PHOTO_LOG);
+    }
+  }
+  if (!sh) { throw new Error("'" + SHEET_PHOTO_LOG + "' 시트를 만들 수 없습니다."); }
+  if (created || sh.getLastRow() < 1) {
+    sh.getRange(1, 1, 1, PHOTO_LOG_HEADER.length).setValues([PHOTO_LOG_HEADER]);
+    try { sh.setFrozenRows(1); } catch (e) {}
+  }
+  return sh;
+}
+
+/** '웹앱_사진인증로그' 한 줄 append */
+function appendPhotoLog_(ss, o) {
+  var sh = ensurePhotoLogSheet_(ss);
+  var stamp = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss');
+  var rowVals = [
+    stamp,
+    o.name || '',
+    (o.w + 1),
+    DOW[o.d],
+    dateText_(o.w, o.d),
+    SPORT_NAMES_KO[o.sport] || o.sport || '',
+    o.savedText || '',
+    o.photoId || '',
+    o.photoUrl || '',
+    o.status || '',
+    String(o.snippet || '').slice(0, 300),
+    String(o.memo || '').slice(0, 100)
+  ];
+  var next = Math.max(sh.getLastRow() + 1, 2);
+  sh.getRange(next, 1, 1, PHOTO_LOG_HEADER.length).setValues([rowVals]);
+  return next;
+}
+
+/** 확정값이 판독 후보 목록에 있었는지 (로그 메모용) */
+function photoValueMatched_(parsed, isCross, value) {
+  if (!parsed) { return false; }
+  var list = isCross ? parsed.minutesCandidates : parsed.kmCandidates;
+  if (!list || !list.length) { return false; }
+  var i, v;
+  for (i = 0; i < list.length; i++) {
+    v = Number(list[i]);
+    if (!isFinite(v)) { continue; }
+    if (isCross ? (Math.abs(v - value) < 0.5) : (Math.abs(v - value) < 0.005)) { return true; }
+  }
+  return false;
+}
+
+/**
+ * 사진 판독 — 사진을 Drive 폴더에 보관하고 Drive OCR 로 글자를 읽어 후보를 돌려준다.
+ * { weekIdx, personIdx, dayIdx, sport, imageBase64, mimeType, fileName, pin|token }
+ * 판독 결과 메타는 PropertiesService 에 TTL(2시간)로 보관 → confirmPhotoDay 가 photoId 로 검증한다.
+ */
+function parsePhoto(req) {
+  var w = toInt_(req.weekIdx);
+  var p = toInt_(req.personIdx);
+  var d = toInt_(req.dayIdx);
+  if (!inRange_(w, WEEK_COUNT) || !inRange_(d, DAYS)) {
+    return { ok: false, error: '잘못된 위치입니다.' };
+  }
+  var sport = String(req.sport === undefined || req.sport === null || req.sport === '' ? 'run' : req.sport);
+  if (!SPORT_NAMES_KO[sport]) { sport = 'run'; }
+  var mime = String(req.mimeType === undefined || req.mimeType === null || req.mimeType === '' ? 'image/jpeg' : req.mimeType).toLowerCase();
+  if (PHOTO_MIME_ALLOWED.indexOf(mime) < 0) {
+    return { ok: false, code: 'PHOTO_MIME', error: 'JPG · PNG · WebP 사진만 올릴 수 있습니다.' };
+  }
+  var b64 = String(req.imageBase64 === undefined || req.imageBase64 === null ? '' : req.imageBase64);
+  var commaIdx = b64.indexOf(',');
+  if (b64.indexOf('data:') === 0 && commaIdx > 0) { b64 = b64.slice(commaIdx + 1); }
+  b64 = b64.replace(/\s/g, '');
+  if (!b64) {
+    return { ok: false, code: 'PHOTO_EMPTY', error: '사진 데이터가 비어 있습니다.' };
+  }
+  if (b64.length > PHOTO_MAX_BYTES) {
+    return { ok: false, code: 'PHOTO_TOO_LARGE', error: '사진이 너무 큽니다. 다시 찍거나 조금 더 작은 사진으로 올려 주세요.' };
+  }
+  var bytes;
+  try { bytes = Utilities.base64Decode(b64); }
+  catch (eDec) { return { ok: false, code: 'PHOTO_DECODE', error: '사진 데이터를 읽지 못했습니다.' }; }
+  if (!bytes || !bytes.length) {
+    return { ok: false, code: 'PHOTO_EMPTY', error: '사진 데이터가 비어 있습니다.' };
+  }
+  if (!driveServiceEnabled_()) {
+    return { ok: false, code: 'DRIVE_NOT_ENABLED', error: 'Google Drive 고급 서비스(Drive API)가 켜져 있지 않습니다. Apps Script 편집기 → 서비스에서 Drive API를 추가해 주세요.' };
+  }
+  if (isDeadlinePassed_(w, d)) {
+    return { ok: false, code: 'DEADLINE_PASSED', error: '마감된 날짜입니다.' };
+  }
+  if (isFutureDate_(w, d)) {
+    return { ok: false, code: 'FUTURE_DATE', error: '미래 날짜에는 입력할 수 없습니다.' };
+  }
+
+  try {
+    var ctx = loadContext_();
+    if (!inRange_(p, ctx.people.length)) {
+      return { ok: false, error: '잘못된 위치입니다.' };
+    }
+    var name = ctx.people[p];
+    var pinCheck = checkPinOrToken_(ctx, name, req.pin, req.token);
+    if (!pinCheck.ok) { return pinCheck; }
+
+    var ts = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd_HHmmss');
+    var ext = mime === 'image/png' ? '.png' : (mime === 'image/webp' ? '.webp' : '.jpg');
+    var fileName = 'W' + (w + 1) + '_' + personKey_(name) + '_' + dateText_(w, d) + '_' + ts + ext;
+    var saved;
+    try {
+      saved = savePhotoToDrive_(bytes, mime, fileName);
+    } catch (eSave) {
+      return { ok: false, code: 'PHOTO_SAVE', error: '사진을 Google Drive에 저장하지 못했습니다: ' + describe_(eSave) };
+    }
+    var ocrBlob = Utilities.newBlob(bytes, mime, fileName);
+    var ocr = runDriveOcr_(ocrBlob, fileName);
+    var parsed = parseRunningText_(ocr.ok ? ocr.text : '', sport, dateText_(w, d));
+
+    var photoId = 'ph_' + new Date().getTime().toString(36) + '_' + Math.floor(Math.random() * 1000000000).toString(36);
+    var meta = {
+      w: w, p: p, d: d, sport: sport, name: name, photoId: photoId,
+      fileId: saved.id, photoUrl: saved.url, ts: new Date().getTime(),
+      parsed: parsed
+    };
+    PropertiesService.getScriptProperties().setProperty(PHOTO_PENDING_PREFIX + photoId, JSON.stringify(meta));
+
+    return {
+      ok: true,
+      photoId: photoId,
+      photoUrl: saved.url,
+      ocrOk: ocr.ok,
+      ocrError: ocr.ok ? '' : ocr.error,
+      parsed: parsed,
+      serverTime: new Date().getTime()
+    };
+  } catch (e) {
+    return { ok: false, error: describe_(e) };
+  }
+}
+
+/**
+ * 사진 판독 결과 확정 저장 — photoId 메타 검증(사람·주차·요일 일치) 후 일별 시트·대시보드에 쓰고
+ * '웹앱_사진인증로그'에 '확인완료'를 남긴 뒤 대기 키를 지운다(재전송 방지).
+ * { weekIdx, personIdx, dayIdx, sport, photoId, value, pin|token }
+ *  · 달리기: value = km (0 < km <= 200) → 그 km 저장 · 오운완 표시 없음(0km 초과라 오운완 1회)
+ *  · 기타운동: value = 분 (30 <= min <= 1440) → 거리 0km + 오운완 표시 1
+ */
+function confirmPhotoDay(req) {
+  var w = toInt_(req.weekIdx);
+  var p = toInt_(req.personIdx);
+  var d = toInt_(req.dayIdx);
+  if (!inRange_(w, WEEK_COUNT) || !inRange_(d, DAYS)) {
+    return { ok: false, error: '잘못된 위치입니다.' };
+  }
+  var sport = String(req.sport === undefined || req.sport === null || req.sport === '' ? 'run' : req.sport);
+  if (!SPORT_NAMES_KO[sport]) {
+    return { ok: false, code: 'SPORT_INVALID', error: '운동 종류를 알 수 없습니다.' };
+  }
+  var photoId = String(req.photoId === undefined || req.photoId === null ? '' : req.photoId).trim();
+  if (!photoId) {
+    return { ok: false, code: 'PHOTO_ID_REQUIRED', error: '사진 판독 정보가 없습니다. 사진을 다시 올려 주세요.' };
+  }
+  var meta = readPhotoPending_(photoId);
+  if (!meta) {
+    return { ok: false, code: 'PHOTO_EXPIRED', error: '사진 판독 정보가 만료됐거나 없습니다. 사진을 다시 올려 주세요.' };
+  }
+  if (meta.w !== w || meta.p !== p || meta.d !== d) {
+    return { ok: false, code: 'PHOTO_MISMATCH', error: '이 사진은 지금 선택한 사람·주차·요일과 다릅니다. 사진을 다시 올려 주세요.' };
+  }
+  var isCross = !!SPORT_CROSS_KEYS[sport];
+  var km = null, ow = false, minutes = null;
+  if (isCross) {
+    var mins = parseNumber_(req.value);
+    if (mins === null || !(mins >= PHOTO_MIN_MINUTES) || mins > PHOTO_MAX_MINUTES) {
+      return { ok: false, code: 'VALUE_INVALID', error: '기타운동은 ' + PHOTO_MIN_MINUTES + '분 이상 ' + PHOTO_MAX_MINUTES + '분 이하로 선택해야 합니다.' };
+    }
+    minutes = Math.round(mins);
+    km = 0;
+    ow = true;
+  } else {
+    var k = parseNumber_(req.value);
+    if (k === null || !(k > 0) || k > MAX_KM) {
+      return { ok: false, code: 'VALUE_INVALID', error: '달리기 거리는 0km 초과 ' + MAX_KM + 'km 이하로 선택해야 합니다.' };
+    }
+    km = round2_(k);
+    ow = false;
+  }
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(LOCK_WAIT_MS);
+  } catch (eLock) {
+    return { ok: false, error: '저장이 몰렸습니다. 잠시 후 다시 시도하세요.' };
+  }
+  try {
+    if (isDeadlinePassed_(w, d)) {
+      return { ok: false, code: 'DEADLINE_PASSED', error: '마감된 날짜입니다.' };
+    }
+    if (isFutureDate_(w, d)) {
+      return { ok: false, code: 'FUTURE_DATE', error: '미래 날짜에는 입력할 수 없습니다.' };
+    }
+    /* 잠금 안에서 대기 메타 재확인 — 동시·재전송 요청 차단 */
+    meta = readPhotoPending_(photoId);
+    if (!meta) {
+      return { ok: false, code: 'PHOTO_EXPIRED', error: '사진 판독 정보가 만료됐거나 이미 처리됐습니다.' };
+    }
+    var ctx = loadContext_();
+    if (!inRange_(p, ctx.people.length)) {
+      return { ok: false, error: '잘못된 위치입니다.' };
+    }
+    var name = ctx.people[p];
+    var pinCheck = checkPinOrToken_(ctx, name, req.pin, req.token);
+    if (!pinCheck.ok) { return pinCheck; }
+    var row = dailyRowOf_(ctx.dtable, w, name);
+    if (!row) {
+      return { ok: false, error: '시트에서 해당 참가자 행을 찾지 못했습니다.' };
+    }
+
+    /* 기존 일별 저장 로직 재사용 */
+    var week = writeDayRecord_(ctx, row, w, p, d, km, ow);
+
+    var parsed = meta.parsed || {};
+    var matched = photoValueMatched_(parsed, isCross, isCross ? minutes : km);
+    var savedText = isCross
+      ? (minutes + '분 → 0km · 오운완 1회')
+      : (String(km) + 'km');
+    try {
+      appendPhotoLog_(ctx.ss, {
+        name: name, w: w, d: d, sport: sport, savedText: savedText,
+        photoId: photoId, photoUrl: meta.photoUrl || '',
+        status: '확인완료', snippet: parsed.ocrTextSnippet || '',
+        memo: matched ? '판독 후보 일치' : '판독 후보 외 값'
+      });
+    } catch (eLog) { /* 로그 실패가 저장을 막지는 않는다 */ }
+    consumePhotoPending_(photoId);
+
+    return {
+      ok: true,
+      weekIdx: w,
+      personIdx: p,
+      dayIdx: d,
+      name: name,
+      sport: sport,
+      value: km,
+      minutes: minutes,
+      owunwan: ow,
+      sum: week.sum,
+      ow: week.ow,
+      entered: week.count,
+      photoId: photoId,
+      photoUrl: meta.photoUrl || '',
+      target: readTarget_(ctx.dash),
+      penalty: readFine_(ctx.dash),
+      serverTime: new Date().getTime()
+    };
+  } catch (e) {
+    return { ok: false, error: describe_(e) };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+/**
+ * 오인식 · 관리자 확인 요청 — 기록은 저장하지 않고 '웹앱_사진인증로그'에 '관리자확인대기'만 남긴다.
+ * { weekIdx, personIdx, dayIdx, sport, photoId, memo, pin|token }
+ */
+function flagPhotoReview(req) {
+  var w = toInt_(req.weekIdx);
+  var p = toInt_(req.personIdx);
+  var d = toInt_(req.dayIdx);
+  if (!inRange_(w, WEEK_COUNT) || !inRange_(d, DAYS)) {
+    return { ok: false, error: '잘못된 위치입니다.' };
+  }
+  var sport = String(req.sport === undefined || req.sport === null || req.sport === '' ? 'run' : req.sport);
+  if (!SPORT_NAMES_KO[sport]) { sport = 'run'; }
+  var photoId = String(req.photoId === undefined || req.photoId === null ? '' : req.photoId).trim();
+  if (!photoId) {
+    return { ok: false, code: 'PHOTO_ID_REQUIRED', error: '사진 판독 정보가 없습니다. 사진을 다시 올려 주세요.' };
+  }
+  var meta = readPhotoPending_(photoId);
+  if (!meta) {
+    return { ok: false, code: 'PHOTO_EXPIRED', error: '사진 판독 정보가 만료됐거나 없습니다. 사진을 다시 올려 주세요.' };
+  }
+  if (meta.w !== w || meta.p !== p || meta.d !== d) {
+    return { ok: false, code: 'PHOTO_MISMATCH', error: '이 사진은 지금 선택한 사람·주차·요일과 다릅니다. 사진을 다시 올려 주세요.' };
+  }
+  var memo = String(req.memo === undefined || req.memo === null ? '' : req.memo).replace(/\s+/g, ' ').trim().slice(0, 100);
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(LOCK_WAIT_MS);
+  } catch (eLock) {
+    return { ok: false, error: '요청이 몰렸습니다. 잠시 후 다시 시도하세요.' };
+  }
+  try {
+    var ctx = loadContext_();
+    if (!inRange_(p, ctx.people.length)) {
+      return { ok: false, error: '잘못된 위치입니다.' };
+    }
+    var name = ctx.people[p];
+    var pinCheck = checkPinOrToken_(ctx, name, req.pin, req.token);
+    if (!pinCheck.ok) { return pinCheck; }
+    var parsed = meta.parsed || {};
+    appendPhotoLog_(ctx.ss, {
+      name: name, w: w, d: d, sport: sport, savedText: '미저장(확인요청)',
+      photoId: photoId, photoUrl: meta.photoUrl || '',
+      status: '관리자확인대기', snippet: parsed.ocrTextSnippet || '', memo: memo
+    });
+    return {
+      ok: true,
+      flagged: true,
+      photoId: photoId,
+      photoUrl: meta.photoUrl || '',
+      serverTime: new Date().getTime()
+    };
+  } catch (e) {
+    return { ok: false, error: describe_(e) };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
