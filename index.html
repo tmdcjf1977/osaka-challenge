@@ -2671,6 +2671,16 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
 .poseg.on{border-color:#1E3A5F;background:#fff;color:#1E3A5F;box-shadow:0 0 0 3px rgba(30,58,95,.10)}
 .powarn{margin-top:9px;border:1px solid #F0DCBB;background:#FDF3E3;color:#7C4A03;border-radius:11px;padding:8px 10px;font-size:11.5px;font-weight:800;line-height:1.55}
 .podate.ok{margin-top:9px;border:1px solid #B7E4D2;background:#E9F7F1;color:#0B7A5B;border-radius:11px;padding:8px 10px;font-size:11.5px;font-weight:800}
+/* v5.1 3요소 필수 체크리스트 — 날짜·거리·시간 */
+.poreqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.poreq{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;min-width:0;border-radius:11px;padding:7px 8px;border:1.5px solid #CBD6E3;background:#F5F8FC;color:#33475E;font-size:10px;font-weight:800;line-height:1.3}
+.poreq b{display:flex;align-items:center;gap:3px;font-size:10.5px;font-weight:900;white-space:nowrap}
+.poreq em{font-style:normal;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.poreq.ok{border-color:#B7E4D2;background:#E9F7F1;color:#0B7A5B}
+.poreq.warn{border-color:#F0DCBB;background:#FDF3E3;color:#8A4B07}
+.poreq.bad{border-color:#F2CFCA;background:#FDECEA;color:#B42318}
+.poreq.opt{border-color:#CBD6E3;background:#F5F8FC;color:#51657B}
+.poreqgate{margin-top:9px;border:1.5px solid #F2CFCA;background:#FDECEA;color:#B42318;border-radius:11px;padding:9px 11px;font-size:11.5px;font-weight:900;line-height:1.55}
 .pocands{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pocand{appearance:none;min-height:44px;padding:8px 13px;border-radius:11px;border:1.5px solid #CBD6E3;background:#F8FBFF;color:#14253A;font:inherit;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;cursor:pointer}
 .pocand.on{border-color:#1E3A5F;background:#1E3A5F;color:#fff;box-shadow:0 4px 12px rgba(30,58,95,.18)}
@@ -2790,9 +2800,9 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       <div class="photobox hidden" id="photoBox">
         <div class="pb-head">
           <span class="pobadge" id="photoOnlyBadge">📷 사진 인증 전용</span>
-          <span class="pb-sub">운동 화면(거리·시간이 보이는 사진)을 올리면 무료 OCR이 자동 판독합니다</span>
+          <span class="pb-sub">운동 화면(<b>날짜·거리·시간</b>이 모두 보이는 사진)을 올리면 무료 OCR이 자동 판독합니다</span>
         </div>
-        <div class="pb-rules">달리기 = km · 기타운동 = 30분 이상(0km + 오운완 1회) · <b>사진으로만 기록</b> · 오늘(KST)만</div>
+        <div class="pb-rules"><b>날짜 · 거리 · 시간 모두 필수</b>(달리기) — 날짜 없이 거리·시간만 있는 사진은 저장 불가 · 기타운동은 <b>날짜 + 시간(30분 이상) 필수</b>(거리는 있으면 표시) · <b>사진으로만 기록</b> · 오늘(KST)만</div>
         <input type="file" id="photoInput" accept="image/*" capture="environment" class="pofile" aria-label="운동 화면 사진 선택 또는 촬영">
         <button type="button" class="pb-pick" id="btnPhotoPick">
           <span class="pb-pick-ic" aria-hidden="true">📷</span>
@@ -2853,7 +2863,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
         · 각 날짜 칸은 <b>그 날짜 23:59:59</b>(한국 시간)가 지나면 자동으로 <b>⏱ 마감</b> 처리되고 수정할 수 없습니다. (🔒는 PIN 잠금, ⏱는 시간 마감 표시입니다.)<br>
         · <b>미래 날짜</b>는 아직 입력할 수 없습니다 — 그 날짜 당일(KST)에만 입력됩니다.<br>
         · <b>입력·수정은 본인만</b>: 이름을 누른 뒤 그 사람의 <b>4자리 PIN</b>을 처음 한 번 설정하면, 그 다음부터는 그 기기에서 바로 입력됩니다. 조회(누적·차트·벌금)는 누구나 볼 수 있습니다. 공용 기기라면 <b>🔒 잠금</b>을 눌러 이 기기에 기억된 PIN을 지우세요.<br>
-        · 📷 <b>사진 인증(무료 OCR)</b>: 운동 화면 사진(스크린샷 포함)을 올리면 Google Drive 무료 OCR이 <b>거리(km)</b>·<b>기타운동 시간(분)</b>·<b>날짜</b>를 판독해 확인 카드로 보여줍니다. 판독 후보를 고르고 <b>이 기록으로 저장</b>을 누르며, 오인식이면 <b>다시 찍기</b> 또는 <b>오인식 · 관리자 확인 요청</b>을 누릅니다. 사진 인증 전용 모드에서는 이 화면의 <b>직접 입력(거리·분) 대신 사진으로만</b> 기록합니다. 사진 원본은 Drive 폴더 <b>오사카챌린지_인증사진</b>에 비공개 보관되고, 판독·저장 이력은 <b>웹앱_사진인증로그</b> 시트에 남습니다.<br>
+        · 📷 <b>사진 인증(무료 OCR)</b>: 운동 화면 사진(스크린샷 포함)을 올리면 Google Drive 무료 OCR이 <b>날짜</b>·<b>거리(km)</b>·<b>운동 시간</b>을 판독해 확인 카드로 보여줍니다. <b>달리기는 날짜·거리·시간 3요소가 모두 있어야</b> 저장할 수 있고(날짜 없이 거리·시간만 있는 사진·시간 없는 사진은 저장 불가), <b>기타운동은 날짜 + 시간(30분 이상)</b>이 필수입니다. 사진 속 날짜가 선택한 날짜와 다르면 저장이 제한됩니다. 판독 후보를 고르고 <b>이 기록으로 저장</b>을 누르며, 오인식이면 <b>다시 찍기</b> 또는 <b>오인식 · 관리자 확인 요청</b>을 누릅니다. 사진 인증 전용 모드에서는 이 화면의 <b>직접 입력(거리·분) 대신 사진으로만</b> 기록합니다. 사진 원본은 Drive 폴더 <b>오사카챌린지_인증사진</b>에 비공개 보관되고, 판독·저장 이력은 <b>웹앱_사진인증로그</b> 시트에 남습니다.<br>
         · 아직 마감 전인 날짜는 <b>23:59 마감</b> 표시와 남은 시간이 1초 단위로 갱신됩니다.<br>
         · <b>운동 종류</b>: <b>달리기</b>는 거리(km), <b>기타운동(계단오르기 · 천국의계단 · 실내자전거)</b>은 시간(분)을 입력합니다. 기타운동은 <b>30분 이상 인증 시 거리 0km + 오운완 1회</b>(30분 미만은 미인정, 주간 25km 누적에는 0km로 반영)로 저장되고, 입력하는 즉시 결과가 표시됩니다.<br>
         · <b>마감된 날짜의 빈 칸은 0km</b>로 계산됩니다(기록을 안 넣은 날 = 안 뛴 날).<br>
@@ -6543,6 +6553,35 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     return "사진을 읽지 못했습니다. 다시 시도해 주세요.";
   }
 
+  /* 3요소 필수 검증(v5.1) — 달리기: 날짜(선택 날짜와 일치) + 거리 + 시간 · 기타운동: 날짜(일치) + 시간(30분 이상), 거리는 선택 */
+  function photoReqEval(parsed, isCross, val){
+    var p = parsed || {};
+    var kmC = p.kmCandidates || [];
+    var minC = p.minutesCandidates || [];
+    var hasDate = (typeof p.hasDate === "boolean") ? p.hasDate : !!p.detectedDate;
+    var dateMismatch = !!p.dateMismatch;
+    var hasDistance = (typeof p.hasDistance === "boolean") ? p.hasDistance : (kmC.length > 0);
+    var hasTime = (typeof p.hasTime === "boolean") ? p.hasTime : (minC.length > 0);
+    var timeSecs = (typeof p.detectedTimeSeconds === "number" && isFinite(p.detectedTimeSeconds)) ? p.detectedTimeSeconds : null;
+    if (timeSecs === null && hasTime) timeSecs = Math.round(Number(minC[0]) * 60);
+    var timeText = String(p.detectedTimeText || "") || (hasTime ? photoFmtVal(minC[0], true) : "");
+    var kmText = (kmC.length > 0) ? photoFmtVal(kmC[0], false) : "";
+    var dateStr = String(p.detectedDate || "");
+    var missing = [];
+    if (!hasDate) missing.push("날짜 미감지");
+    else if (dateMismatch) missing.push("날짜 불일치");
+    if (isCross){
+      if (!hasTime) missing.push("시간 미감지");
+      else if ((timeSecs !== null && timeSecs < 1800) || (val !== null && val !== undefined && Number(val) < 30)) missing.push("시간 30분 미만");
+    } else {
+      if (!hasDistance) missing.push("거리 미감지");
+      if (!hasTime) missing.push("시간 미감지");
+    }
+    return { hasDate: hasDate, dateMismatch: dateMismatch, hasDistance: hasDistance, hasTime: hasTime,
+             timeSecs: timeSecs, timeText: timeText, kmText: kmText, dateText: dateStr,
+             missing: missing, ok: missing.length === 0 };
+  }
+
   /* 판독 결과 확인 카드 HTML — 상태가 바뀔 때만 다시 그린다(메모 입력 포커스 유지) */
   function renderPhotoResult(){
     if (!photoResultEl) return;
@@ -6564,6 +6603,8 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     var hasCross = (parsed.minutesCandidates || []).length > 0;
     var sig = [pd.photoId, sportKey, String(val), photoState.busy ? 1 : 0,
                String(parsed.confidence || ""), parsed.dateMismatch ? 1 : 0,
+               parsed.hasDate ? 1 : 0, parsed.hasDistance ? 1 : 0, parsed.hasTime ? 1 : 0,
+               String(parsed.detectedTimeText || ""), String(parsed.detectedTimeSeconds || ""),
                cands.join(","), String(parsed.detectedDate || "")].join("|");
     if (sig === photoState.sig) return;
     photoState.sig = sig;
@@ -6585,9 +6626,28 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
         + '<button type="button" class="poseg' + (isCross ? " on" : "") + '" data-photo-sport="cross" aria-pressed="' + (isCross ? "true" : "false") + '">🏋 기타운동</button>'
         + '</div>';
     }
-    var mismatch = parsed.dateMismatch
-      ? '<div class="powarn" id="photoDateMismatch">⚠️ 사진 속 날짜(' + photoEsc(parsed.detectedDate || "") + ')가 선택한 날짜(' + photoEsc(ymd(dateOf(pd.w, pd.d))) + ')와 다릅니다 — 다른 날 사진인지 확인하세요.</div>'
-      : (parsed.detectedDate ? '<div class="podate ok">📅 사진 속 날짜 ' + photoEsc(parsed.detectedDate) + ' · 선택한 날짜와 일치</div>' : "");
+    var req = photoReqEval(parsed, isCross, val);
+    /* 3요소 필수 체크리스트 — 날짜·거리·시간 (기타운동 거리는 '선택') */
+    var dateState = !req.hasDate ? "bad" : (req.dateMismatch ? "warn" : "ok");
+    var dateVal = !req.hasDate ? "미감지" : (req.dateMismatch ? ("불일치 · " + req.dateText) : ("일치 · " + req.dateText));
+    var distState, distVal;
+    if (isCross){ distState = "opt"; distVal = req.hasDistance ? ("선택 · " + req.kmText) : "선택"; }
+    else { distState = req.hasDistance ? "ok" : "bad"; distVal = req.hasDistance ? req.kmText : "미감지"; }
+    var timeState, timeVal;
+    if (!req.hasTime){ timeState = "bad"; timeVal = "미감지"; }
+    else if (isCross && req.timeSecs !== null && req.timeSecs < 1800){ timeState = "bad"; timeVal = "30분 미만 · " + req.timeText; }
+    else { timeState = "ok"; timeVal = req.timeText || "감지"; }
+    var reqPills = '<div class="poreqs" id="photoReqPills" aria-label="필수 항목 검증">'
+      + '<div class="poreq ' + dateState + '" id="photoReqDate" data-req="date" data-state="' + dateState + '"><b>📅 날짜</b><em>' + photoEsc(dateVal) + '</em></div>'
+      + '<div class="poreq ' + distState + '" id="photoReqDist" data-req="distance" data-state="' + distState + '"><b>📏 거리</b><em>' + photoEsc(distVal) + '</em></div>'
+      + '<div class="poreq ' + timeState + '" id="photoReqTime" data-req="time" data-state="' + timeState + '"><b>⏱️ 시간</b><em>' + photoEsc(timeVal) + '</em></div>'
+      + '</div>';
+    var reqGate = req.ok ? ""
+      : '<div class="poreqgate" id="photoReqGate" role="alert">저장이 제한됩니다: ' + photoEsc(req.missing.join(" · "))
+        + (isCross ? " (날짜와 시간(30분 이상)이 보이게 다시 찍어 주세요)" : " (날짜·거리·시간이 모두 보이게 다시 찍어 주세요)") + '</div>';
+    var mismatch = req.dateMismatch
+      ? '<div class="powarn" id="photoDateMismatch">⚠️ 사진 속 날짜(' + photoEsc(req.dateText || "") + ')가 선택한 날짜(' + photoEsc(ymd(dateOf(pd.w, pd.d))) + ')와 다릅니다 — 다른 날 사진인지 확인하세요.</div>'
+      : "";
     var noCand = cands.length === 0
       ? '<div class="powarn">사진에서 ' + (isCross ? "운동 시간(분)" : "거리(km)") + '을 찾지 못했습니다. 숫자가 크게 보이게 다시 찍거나 <b>관리자 확인 요청</b>을 눌러 주세요.</div>'
       : "";
@@ -6596,9 +6656,10 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     var rawBlock = rawText
       ? '<details class="poraw"><summary>OCR 원문 보기</summary><pre>' + photoEsc(rawText) + '</pre></details>'
       : '<div class="poraw empty">OCR 원문이 비어 있습니다.</div>';
-    var canSave = cands.length > 0 && val !== null && !photoState.busy;
+    var canSave = req.ok && cands.length > 0 && val !== null && !photoState.busy;
     var html = ""
       + '<div class="poreshead"><b>📋 판독 결과 확인</b><span class="poconf ' + confCls + '" id="photoConf">신뢰도 ' + confText + '</span></div>'
+      + reqPills + reqGate
       + '<div class="poached">'
       +   '<span class="pokind" id="photoKind">' + (isCross ? "기타운동" : "달리기") + '</span>'
       +   '<span class="pobest" id="photoBest">' + photoEsc(photoFmtVal(val, isCross)) + '</span>'
@@ -6725,6 +6786,9 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   function photoConfirm(){
     var pd = photoState.pending;
     if (!pd || photoState.busy) return;
+    /* 3요소 필수 최종 가드 — 버튼 비활성과 무관하게 저장 직전 다시 확인 */
+    var req = photoReqEval(pd.parsed || {}, photoState.sport === "cross", photoState.value);
+    if (!req.ok){ toast("저장이 제한됩니다 · " + req.missing.join(" · "), "err"); return; }
     if (photoState.value === null){ toast("판독 후보를 선택해 주세요", "err"); return; }
     var sKey = photoSportKey();
     var isCross = photoState.sport === "cross";
