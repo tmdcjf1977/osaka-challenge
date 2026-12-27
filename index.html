@@ -2646,6 +2646,10 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
 .pb-pick-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .pb-pick-t{font-size:13.5px;font-weight:900;letter-spacing:-.01em}
 .pb-pick-s{font-size:10.5px;font-weight:700;opacity:.82}
+.pb-pick-cam{margin-top:8px;min-height:48px;background:#fff;border:1.5px solid #1E3A5F;color:#1E3A5F;box-shadow:none}
+.pb-pick-cam .pb-pick-ic{font-size:19px}
+.pb-pick-cam .pb-pick-t{font-size:13px}
+.pb-pick-cam .pb-pick-s{opacity:.72}
 .pb-preview{margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid #DCE4ED;background:#0F172A}
 .pb-preview img{display:block;width:100%;max-height:230px;object-fit:contain}
 .pb-loading{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;font-weight:800;color:#1E3A5F}
@@ -2803,10 +2807,15 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
           <span class="pb-sub">운동 화면(<b>날짜·거리·시간</b>이 모두 보이는 사진)을 올리면 무료 OCR이 자동 판독합니다</span>
         </div>
         <div class="pb-rules"><b>날짜 · 거리 · 시간 모두 필수</b>(달리기) — 날짜 없이 거리·시간만 있는 사진은 저장 불가 · 기타운동은 <b>날짜 + 시간(30분 이상) 필수</b>(거리는 있으면 표시) · <b>사진으로만 기록</b> · 오늘(KST)만</div>
-        <input type="file" id="photoInput" accept="image/*" capture="environment" class="pofile" aria-label="운동 화면 사진 선택 또는 촬영">
+        <input type="file" id="photoInput" accept="image/*" class="pofile" aria-label="갤러리에서 운동 화면 사진 선택">
+        <input type="file" id="photoCameraInput" accept="image/*" capture="environment" class="pofile" aria-label="카메라로 운동 화면 사진 촬영">
         <button type="button" class="pb-pick" id="btnPhotoPick">
+          <span class="pb-pick-ic" aria-hidden="true">🖼️</span>
+          <span class="pb-pick-tx"><span class="pb-pick-t">갤러리에서 선택</span><span class="pb-pick-s">스크린샷도 됩니다 · 최대 1280px 자동 압축</span></span>
+        </button>
+        <button type="button" class="pb-pick pb-pick-cam" id="btnPhotoCamera">
           <span class="pb-pick-ic" aria-hidden="true">📷</span>
-          <span class="pb-pick-tx"><span class="pb-pick-t">사진 찍기 · 갤러리에서 선택</span><span class="pb-pick-s">스크린샷도 됩니다 · 최대 1280px 자동 압축</span></span>
+          <span class="pb-pick-tx"><span class="pb-pick-t">카메라로 촬영</span><span class="pb-pick-s">운동 화면을 바로 찍어 인증합니다</span></span>
         </button>
         <div class="pb-preview hidden" id="photoPreview"><img id="photoPreviewImg" alt="선택한 인증 사진 미리보기"></div>
         <div class="pb-loading hidden" id="photoLoading" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span> 사진 판독 중...</div>
@@ -6454,8 +6463,10 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   }
 
   var photoInputEl = document.getElementById("photoInput");
+  var photoCameraInputEl = document.getElementById("photoCameraInput");
   var photoBoxEl = document.getElementById("photoBox");
   var photoPickBtn = document.getElementById("btnPhotoPick");
+  var photoCameraBtn = document.getElementById("btnPhotoCamera");
   var photoPreviewEl = document.getElementById("photoPreview");
   var photoPreviewImg = document.getElementById("photoPreviewImg");
   var photoLoadingEl = document.getElementById("photoLoading");
@@ -6486,7 +6497,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     photoState.fileName = "";
     photoState.sig = "";
     /* 같은 사진을 다시 고를 수 있도록 파일 칸을 비운다 */
-    try{ if (photoInputEl) photoInputEl.value = ""; }catch(err){}
+    try{ if (photoInputEl) photoInputEl.value = ""; if (photoCameraInputEl) photoCameraInputEl.value = ""; }catch(err){}
     if (!keepMsg){ photoState.msg = ""; photoState.msgKind = ""; }
   }
   function photoSetMsg(msg, kind){
@@ -6705,9 +6716,20 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       var t = photoPickBtn.querySelector(".pb-pick-t");
       var s = photoPickBtn.querySelector(".pb-pick-s");
       if (t) t.textContent = !state.loaded ? "데이터 불러오는 중…" : !day ? "오늘 날짜만 사진 인증할 수 있습니다"
-        : locked ? "🔒 PIN 인증 후 사진 인증할 수 있습니다" : photoState.busy ? "사진 판독 중…" : "사진 찍기 · 갤러리에서 선택";
+        : locked ? "🔒 PIN 인증 후 사진 인증할 수 있습니다" : photoState.busy ? "사진 판독 중…" : "갤러리에서 선택";
       if (s) s.textContent = !day ? "이번 주(오늘)로 이동해 주세요"
         : locked ? "위 PIN 안내에서 먼저 인증하세요" : "스크린샷도 됩니다 · 최대 1280px 자동 압축";
+    }
+    if (photoCameraBtn){
+      photoCameraBtn.disabled = !canPick;
+      photoCameraBtn.className = "pb-pick pb-pick-cam" + ((!day || locked) ? " off" : "");
+      photoCameraBtn.setAttribute("aria-disabled", canPick ? "false" : "true");
+      var ct = photoCameraBtn.querySelector(".pb-pick-t");
+      var cs = photoCameraBtn.querySelector(".pb-pick-s");
+      if (ct) ct.textContent = !state.loaded ? "데이터 불러오는 중…" : !day ? "오늘 날짜만 사진 인증할 수 있습니다"
+        : locked ? "🔒 PIN 인증 후 사진 인증할 수 있습니다" : photoState.busy ? "사진 판독 중…" : "카메라로 촬영";
+      if (cs) cs.textContent = !day ? "이번 주(오늘)로 이동해 주세요"
+        : locked ? "위 PIN 안내에서 먼저 인증하세요" : "운동 화면을 바로 찍어 인증합니다";
     }
     if (photoPreviewEl && photoPreviewImg){
       if (photoState.previewUrl){ photoPreviewEl.classList.remove("hidden"); photoPreviewImg.src = photoState.previewUrl; }
@@ -6877,12 +6899,19 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       if (photoInputEl && photoInputEl.click) photoInputEl.click();
     });
   }
-  if (photoInputEl){
-    photoInputEl.addEventListener("change", function(){
-      var f = (photoInputEl.files && photoInputEl.files.length) ? photoInputEl.files[0] : null;
-      if (f) handlePhotoFile(f);
+  if (photoCameraBtn){
+    photoCameraBtn.addEventListener("click", function(){
+      if (photoCameraBtn.disabled) return;
+      if (photoCameraInputEl){ photoCameraInputEl.value = ""; }
+      if (photoCameraInputEl && photoCameraInputEl.click) photoCameraInputEl.click();
     });
   }
+  function onPhotoInputChange(inputEl){
+    var f = (inputEl && inputEl.files && inputEl.files.length) ? inputEl.files[0] : null;
+    if (f) handlePhotoFile(f);
+  }
+  if (photoInputEl){ photoInputEl.addEventListener("change", function(){ onPhotoInputChange(photoInputEl); }); }
+  if (photoCameraInputEl){ photoCameraInputEl.addEventListener("change", function(){ onPhotoInputChange(photoCameraInputEl); }); }
   if (photoResultEl){
     photoResultEl.addEventListener("click", function(e){
       var t = e.target;
