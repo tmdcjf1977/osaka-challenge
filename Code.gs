@@ -42,6 +42,18 @@
  *   (v2 에 application/vnd.google-apps.document 를 넘기면 'OCR is not supported' 로 거절됨)
  *   v3(Drive.Files.create) 는 기존대로 출력 MIME application/vnd.google-apps.document 를 쓴다.
  *
+ * · v5.3: 사진 필수 + 숫자 직접 입력 병행(임시 우회) — MANUAL_ENTRY_WITH_PHOTO = true.
+ *   PHOTO_ONLY_MODE = true 유지(사진 없이 숫자만 저장하는 요청은 여전히 차단).
+ *   사진은 그대로 Drive 에 저장하고(photoId 필수) Drive OCR 을 시도하되, OCR 이 실패
+ *   ('User rate limit exceeded for OCR' 등)하거나 일부 항목이 미감지여도 parsePhoto 는 ok:true ·
+ *   photoId · photoUrl · manualEntryAllowed:true 를 돌려준다. 사용자는 판독 카드에서 사진을 첨부한 채
+ *   숫자(달리기 km · 기타운동 분)를 직접 입력해 confirmPhotoDay 로 저장한다.
+ *   confirmPhotoDay 는 photoId 필수 · (w,p,d) 일치 · PIN/토큰 · 값 범위(달리기 0 < km <= 200,
+ *   기타운동 30 <= 분 <= 1440)를 그대로 엄격히 검증하고, MANUAL_ENTRY_WITH_PHOTO === true 일 때만
+ *   photoRequirementGate_ 의 OCR 3요소/날짜 불일치 차단을 우회한다.
+ *   '웹앱_사진인증로그' 상태: OCR 3요소 검증·후보 일치 건 = '확인완료', OCR 실패·미감지·수동 입력 건 =
+ *   '확인완료(수동입력)'. MANUAL_ENTRY_WITH_PHOTO = false 로 되돌리면 v5.1 3요소 필수 강제가 그대로 복구된다.
+ *
  * ES5 문법만 사용합니다(Apps Script V8 / 구형 런타임 모두 호환).
  */
 
@@ -142,6 +154,10 @@ var LOG_HEADER = ['일시(KST)', '이름', '주차', '날짜', '기존값(km)', 
 
 /* ── 사진 전용 · 무료 OCR (v5) ── */
 var PHOTO_ONLY_MODE = true;            /* true = 사진 인증만 허용(직접 km/분 입력 차단) */
+/* v5.3: 사진 첨부 필수 + 숫자 직접 입력 병행(임시 우회).
+   true = 사진이 있으면 OCR 이 실패·미감지여도 사용자가 직접 입력한 숫자로 저장 허용(confirmPhotoDay 의 OCR 3요소 게이트 우회).
+   false = v5.1 그대로 — OCR 로 날짜·거리·시간 3요소가 확인된 사진만 저장된다. */
+var MANUAL_ENTRY_WITH_PHOTO = true;
 var SHEET_PHOTO_LOG = '웹앱_사진인증로그';
 var PHOTO_FOLDER_NAME = '오사카챌린지_인증사진';
 var PHOTO_MAX_BYTES = 1800000;         /* base64 문자열 길이 안전 상한 (~1.8MB) */
@@ -461,6 +477,8 @@ function getData() {
       driveServiceEnabled: driveServiceEnabled_(),
       /* v5.1: 사진 3요소(날짜·거리·시간) 필수 — 달리기=셋 다, 기타운동=날짜+시간(30분 이상) */
       requireDateDistTime: true,
+      /* v5.3: 사진 필수 + 숫자 직접 입력 병행(임시 우회) — OCR 실패·미감지 시 직접 입력으로 저장 허용 */
+      manualEntryWithPhoto: !!MANUAL_ENTRY_WITH_PHOTO,
       serverTime: now.getTime(),
       serverTimeText: Utilities.formatDate(now, TZ, 'yyyy-MM-dd HH:mm:ss')
     };
@@ -2757,6 +2775,8 @@ function photoValueMatched_(parsed, isCross, value) {
  * 사진 판독 — 사진을 Drive 폴더에 보관하고 Drive OCR 로 글자를 읽어 후보를 돌려준다.
  * { weekIdx, personIdx, dayIdx, sport, imageBase64, mimeType, fileName, pin|token }
  * 판독 결과 메타는 PropertiesService 에 TTL(2시간)로 보관 → confirmPhotoDay 가 photoId 로 검증한다.
+ * v5.3: OCR 이 실패(!ocr.ok)하거나 일부 항목이 미감지여도 ok:true · photoId · photoUrl 과
+ *       manualEntryAllowed(MANUAL_ENTRY_WITH_PHOTO) 를 돌려준다 — 판독 카드에서 숫자 직접 입력으로 저장.
  */
 function parsePhoto(req) {
   var w = toInt_(req.weekIdx);
@@ -2816,13 +2836,24 @@ function parsePhoto(req) {
       return { ok: false, code: 'PHOTO_SAVE', error: '사진을 Google Drive에 저장하지 못했습니다: ' + describe_(eSave) };
     }
     var ocrBlob = Utilities.newBlob(bytes, mime, fileName);
-    var ocr = runDriveOcr_(ocrBlob, fileName);
-    var parsed = parseRunningText_(ocr.ok ? ocr.text : '', sport, dateText_(w, d));
+    /* v5.3: OCR 실패(Drive OCR 한도 초과·권한 오류 등)는 예외를 감싸 반환한다 — 사진은 이미 Drive 에 저장됐고,
+       MANUAL_ENTRY_WITH_PHOTO = true 이면 판독 카드에서 숫자 직접 입력으로 저장을 이어 간다. */
+    var ocr;
+    try {
+      ocr = runDriveOcr_(ocrBlob, fileName);
+    } catch (eOcr) {
+      ocr = { ok: false, text: '', error: 'OCR 실패: ' + describe_(eOcr) };
+    }
+    if (!ocr || typeof ocr !== 'object') { ocr = { ok: false, text: '', error: 'OCR 실패: 판독 응답이 없습니다.' }; }
+    var ocrText = ocr.ok ? String(ocr.text || '') : '';
+    var parsed = parseRunningText_(ocrText, sport, dateText_(w, d));
 
     var photoId = 'ph_' + new Date().getTime().toString(36) + '_' + Math.floor(Math.random() * 1000000000).toString(36);
     var meta = {
       w: w, p: p, d: d, sport: sport, rawSport: sport, name: name, photoId: photoId,
       fileId: saved.id, photoUrl: saved.url, ts: new Date().getTime(),
+      /* v5.3: OCR 성공 여부 — confirmPhotoDay 가 '확인완료' / '확인완료(수동입력)' 상태를 구분하는 데 쓴다 */
+      ocrOk: !!ocr.ok, ocrError: ocr.ok ? '' : String(ocr.error || ''),
       /* v5.1 3요소 필수 검증용 — confirmPhotoDay 가 클라이언트와 별개로 다시 검사한다 */
       hasDate: !!parsed.hasDate, hasDistance: !!parsed.hasDistance, hasTime: !!parsed.hasTime,
       detectedDate: parsed.detectedDate || '', detectedDateText: parsed.detectedDateText || '',
@@ -2838,8 +2869,11 @@ function parsePhoto(req) {
       ok: true,
       photoId: photoId,
       photoUrl: saved.url,
-      ocrOk: ocr.ok,
-      ocrError: ocr.ok ? '' : ocr.error,
+      ocrOk: !!ocr.ok,
+      ocrError: ocr.ok ? '' : String(ocr.error || ''),
+      /* v5.3: OCR 실패·미감지여도 사진(photoId)이 있으면 직접 입력으로 저장 허용 */
+      manualEntryAllowed: !!MANUAL_ENTRY_WITH_PHOTO,
+      manualRequired: !!(MANUAL_ENTRY_WITH_PHOTO && (!ocr.ok || !parsed.validationOk)),
       parsed: parsed,
       serverTime: new Date().getTime()
     };
@@ -2854,6 +2888,9 @@ function parsePhoto(req) {
  * { weekIdx, personIdx, dayIdx, sport, photoId, value, pin|token }
  *  · 달리기: value = km (0 < km <= 200) → 그 km 저장 · 오운완 표시 없음(0km 초과라 오운완 1회)
  *  · 기타운동: value = 분 (30 <= min <= 1440) → 거리 0km + 오운완 표시 1
+ *  · v5.3: MANUAL_ENTRY_WITH_PHOTO === true 이면 OCR 3요소/날짜 불일치 게이트(photoRequirementGate_)를
+ *    우회해 사진 첨부 + 직접 입력값으로 저장 허용. 인증 로그 상태는 OCR 검증·후보 일치 건 '확인완료',
+ *    OCR 실패·미감지·수동 입력 건 '확인완료(수동입력)'.
  */
 function confirmPhotoDay(req) {
   var w = toInt_(req.weekIdx);
@@ -2921,9 +2958,16 @@ function confirmPhotoDay(req) {
     var name = ctx.people[p];
     var pinCheck = checkPinOrToken_(ctx, name, req.pin, req.token);
     if (!pinCheck.ok) { return pinCheck; }
-    /* v5.1 3요소 필수 서버 강제 — 클라이언트 비활성화를 우회해도 여기서 거부한다 */
+    /* v5.1 3요소 필수 서버 강제 — 클라이언트 비활성화를 우회해도 여기서 거부한다.
+       v5.3: MANUAL_ENTRY_WITH_PHOTO === true 이면 OCR 3요소/날짜 불일치 게이트를 우회해
+       사진 첨부 + 사용자가 직접 입력한 숫자로 저장을 허용한다(photoId·위치 일치·PIN·범위 검증은 위에서 이미 통과).
+       MANUAL_ENTRY_WITH_PHOTO = false 로 되돌리면 v5.1 차단이 그대로 복구된다. */
     var reqGate = photoRequirementGate_(meta, sport, w, d);
-    if (!reqGate.ok) { return reqGate; }
+    var manualBypass = false;
+    if (!reqGate.ok) {
+      if (!MANUAL_ENTRY_WITH_PHOTO) { return reqGate; }
+      manualBypass = true;
+    }
     var row = dailyRowOf_(ctx.dtable, w, name);
     if (!row) {
       return { ok: false, error: '시트에서 해당 참가자 행을 찾지 못했습니다.' };
@@ -2937,16 +2981,20 @@ function confirmPhotoDay(req) {
     var savedText = isCross
       ? (minutes + '분 → 0km · 오운완 1회')
       : (String(km) + 'km');
+    /* v5.3: OCR 3요소 검증·후보 일치 건만 '확인완료' — OCR 실패·미감지·수동 입력 건은 '확인완료(수동입력)' */
+    var ocrVerified = !!reqGate.ok && (meta.ocrOk !== false) && matched;
+    var logStatus = ocrVerified ? '확인완료' : '확인완료(수동입력)';
     /* 사진인증로그에는 헤더를 바꾸지 않고 메모 열에 날짜·시간을 함께 남긴다 */
     var detectedDateLog = String(meta.detectedDate || parsed.detectedDate || '');
     var detectedTimeLog = String(meta.detectedTimeText || parsed.detectedTimeText || '');
     var memoLog = (matched ? '판독 후보 일치' : '판독 후보 외 값')
-      + ' · 날짜 ' + (detectedDateLog || '미감지') + ' · 시간 ' + (detectedTimeLog || '미감지');
+      + ' · 날짜 ' + (detectedDateLog || '미감지') + ' · 시간 ' + (detectedTimeLog || '미감지')
+      + (manualBypass ? (' · OCR 검증 우회(' + String(reqGate.code || 'MANUAL') + ')') : '');
     try {
       appendPhotoLog_(ctx.ss, {
         name: name, w: w, d: d, sport: sport, savedText: savedText,
         photoId: photoId, photoUrl: meta.photoUrl || '',
-        status: '확인완료', snippet: parsed.ocrTextSnippet || '',
+        status: logStatus, snippet: parsed.ocrTextSnippet || '',
         memo: memoLog
       });
     } catch (eLog) { /* 로그 실패가 저장을 막지는 않는다 */ }
@@ -2969,6 +3017,9 @@ function confirmPhotoDay(req) {
       photoUrl: meta.photoUrl || '',
       detectedDate: detectedDateLog,
       detectedTimeText: detectedTimeLog,
+      /* v5.3: 수동 입력 우회 여부와 인증 로그 상태 */
+      manualEntry: !ocrVerified,
+      logStatus: logStatus,
       target: readTarget_(ctx.dash),
       penalty: readFine_(ctx.dash),
       serverTime: new Date().getTime()
