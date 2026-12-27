@@ -37,6 +37,11 @@
  *   confirmPhotoDay 가 같은 규칙을 서버에서 강제한다(클라이언트 비활성화를 우회해도 거부).
  *   '30 m'(고도·미터) · 오전/오후 시계 시각 · 'MM:SS /km' 페이스는 운동 시간으로 보지 않는다.
  *
+ * · v5.2: Drive API v2 OCR 수정 — Drive.Files.insert(v2) 의 resource.mimeType 은 '입력 파일'의 실제
+ *   이미지 MIME(blob.getContentType())을 넘기고, { ocr:true, ocrLanguage:'ko' } 로 문서 변환+OCR 을 맡긴다.
+ *   (v2 에 application/vnd.google-apps.document 를 넘기면 'OCR is not supported' 로 거절됨)
+ *   v3(Drive.Files.create) 는 기존대로 출력 MIME application/vnd.google-apps.document 를 쓴다.
+ *
  * ES5 문법만 사용합니다(Apps Script V8 / 구형 런타임 모두 호환).
  */
 
@@ -2224,16 +2229,16 @@ function runDriveOcr_(blob, fileName) {
   var tempId = '';
   var text = '';
   try {
-    var resource = {
-      title: 'ocr-' + (fileName || 'photo'),
-      name: 'ocr-' + (fileName || 'photo'),
-      mimeType: 'application/vnd.google-apps.document'
-    };
     var created;
     if (usedV2) {
-      created = Drive.Files.insert(resource, blob, { ocr: true, ocrLanguage: 'ko' });
+      /* Drive API v2 는 resource.mimeType 을 '입력 파일'의 MIME 타입으로 본다.
+         v2 에서 application/vnd.google-apps.document 를 넘기면 OCR 불가로 거절된다.
+         실제 이미지 타입을 넘기고 ocr:true 옵션이 문서 변환+OCR 을 수행한다. */
+      var v2Mime = (blob && typeof blob.getContentType === 'function' && blob.getContentType()) ? String(blob.getContentType()) : 'image/jpeg';
+      created = Drive.Files.insert({ title: 'ocr-' + (fileName || 'photo'), mimeType: v2Mime }, blob, { ocr: true, ocrLanguage: 'ko' });
     } else if (typeof Drive.Files.create === 'function') {
-      created = Drive.Files.create(resource, blob, { ocrLanguage: 'ko' });
+      /* Drive API v3 는 resource.mimeType 이 '출력' MIME 타입이다. */
+      created = Drive.Files.create({ name: 'ocr-' + (fileName || 'photo'), mimeType: 'application/vnd.google-apps.document' }, blob, { ocrLanguage: 'ko' });
     } else {
       return { ok: false, text: '', error: 'Google Drive 고급 서비스(Drive API)를 찾지 못했습니다.' };
     }
