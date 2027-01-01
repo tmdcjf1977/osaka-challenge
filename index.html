@@ -2719,6 +2719,599 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
   .pobest{font-size:22px}
 }
 </style>
+<style id="osaka-redesign-v2">
+/* ══════════════════════════════════════════════════════════════════════
+   오사카 챌린지 · 구조 개편 v2 (2027-01-01)
+   승인 시안(downloads/osaka-full-redesign-compare.png 오른쪽) 반영
+     1) 다크 슬레이트 히어로 카드 + 밑줄형 주차 탭
+     2) 참가자 현황(주차 현황) — 통합 화이트 표면 · 얇은 구분선 · 순위 점 · 진행 바
+     3) 액션 CTA 클러스터 (사진 인증 기본 CTA + PASS/카메라 2열 보조 버튼)
+     4) 접이식 규칙 요약 + 최소 메타 푸터 + 하단 탭 상단 코발트 인디케이터
+   기존 스크립트·ID·상태 결합은 그대로 두고 겉모습만 덧입힌다.
+   팔레트: #FFFFFF · #1E293B · #3B5BDB · #EEF2FF · #64748B · #E2E8F0 (+ 시안 강조색)
+   ══════════════════════════════════════════════════════════════════════ */
+@media screen {
+
+  /* ── 1. 히어로 = 다크 슬레이트 요약 카드 ───────────────────────── */
+  .hero { padding: 12px 0 0; background: transparent; }
+  .hero > .wrap {
+    position: relative;
+    padding: 18px 16px 16px;
+    color: #E2E8F0;
+    background: #1E293B;
+    border: 1px solid #1E293B;
+    border-radius: 24px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, .22);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    overflow: hidden;
+  }
+  .hero > .wrap::before {                 /* 상단 파란 액센트 바 */
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    margin-bottom: 12px;
+    border-radius: 999px;
+    background: #60A5FA;
+  }
+  .hero-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .hero h1 {
+    display: flex;
+    align-items: baseline;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero h1 .hero-wk {
+    margin-left: 4px;
+    color: #93A4C4;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+  }
+  .hero .pill { display: none; }          /* 규칙 알약은 접이식 규칙 요약으로 옮겨 시각적으로 숨김( DOM·상태 유지 ) */
+
+  /* 라이브 동기화 알약 — #163529 바탕 · #34D399 점 */
+  .hero .syncbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    min-height: 32px;
+    margin: 0 0 0 auto;
+    padding: 4px 10px;
+    background: #163529;
+    border: 1px solid #1F4B3A;
+    border-radius: 999px;
+    box-shadow: none;
+  }
+  .hero .syncdot {
+    order: 1;
+    width: 8px;
+    height: 8px;
+    margin: 0;
+    background: #34D399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, .18);
+  }
+  .hero .syncdot.ok { background: #34D399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .18); }
+  .hero .syncdot.ing { background: #FBBF24; box-shadow: 0 0 0 3px rgba(251, 191, 36, .20); }
+  .hero .syncdot.err { background: #F87171; box-shadow: 0 0 0 3px rgba(248, 113, 113, .22); }
+  .hero .syncmeta { display: none; }      /* 원문(마지막 동기화 시각 등)은 하단 메타 푸터로 미러링 */
+  .hero .syncbtn {
+    order: 2;
+    min-height: 32px;
+    padding: 0 2px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: #6EE7B7;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+  }
+  .hero .syncbtn:hover { background: transparent; color: #A7F3D0; }
+
+  .hero #modeBadge { margin-top: 10px; }
+  .hero p#heroSub {
+    margin: 10px 0 0;
+    color: #94A3B8;
+    font-size: 10.5px;
+    line-height: 1.45;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero .clockline {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 4px;
+    margin-top: 3px;
+    color: #94A3B8;
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .hero .clockline .clock { flex: 0 0 auto; color: #60A5FA; font-weight: 800; }
+  .hero .clockline span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+  /* 팀 누적 거리(왼쪽 크게) + 예상 벌금 / 확정 벌금(오른쪽 정렬 스택) */
+  .hero-stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    gap: 8px 12px;
+    align-items: end;
+    margin-top: 14px;
+  }
+  .hero-stats > .hs,
+  .hero-stats > .hs:first-child {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    min-width: 0;
+  }
+  .hero-stats > .hs .k,
+  .hero-stats > .hs:first-child .k { color: #94A3B8; font-size: 10.5px; font-weight: 700; letter-spacing: 0; }
+  .hero-stats > .hs .v,
+  .hero-stats > .hs:first-child .v { color: #FFFFFF; font-size: 32px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin-top: 4px; }
+  .hero-stats > .hs .v small,
+  .hero-stats > .hs:first-child .v small { color: #CBD5E1; font-size: 13px; font-weight: 600; margin-left: 3px; }
+  .hero-stats > .hs .s,
+  .hero-stats > .hs:first-child .s { color: #94A3B8; font-size: 10px; font-weight: 700; margin-top: 4px; line-height: 1.35; }
+  .hero-stats > .hs:nth-child(2) {
+    text-align: right;
+    padding-left: 14px;
+    border-left: 1px solid rgba(148, 163, 184, .22);
+  }
+  .hero-stats > .hs:nth-child(2) .v { color: #93C5FD; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .hero-stats > .hs:nth-child(2) .v small { color: #93C5FD; font-size: 12px; }
+  .hero-stats > .hs:nth-child(2) .s { color: #CBD5E1; font-size: 9.5px; line-height: 1.35; margin-top: 2px; max-width: 150px; margin-left: auto; }
+  .hero-stats > .hs:nth-child(3) { display: none; }   /* '오늘 입력' 타일은 입력 화면이 직접 보여 준다 */
+
+  /* 주간 팀 진행 바 */
+  .hero-prog { margin-top: 14px; }
+  .hero-prog .hp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .hero-prog .hp-lbl { color: #94A3B8; font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; }
+  .hero-prog .hp-val { color: #60A5FA; font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .hero-prog .hp-track { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, .26); overflow: hidden; }
+  .hero-prog .hp-track i { display: block; width: 0%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #60A5FA, #3B5BDB); transition: width .35s ease; }
+
+  .hero .netalert { background: rgba(248, 113, 113, .12); border-color: rgba(248, 113, 113, .38); }
+  .hero .netalert b { color: #FCA5A5; }
+  .hero .netalert span { color: #FECACA; }
+
+  /* ── 1b. 주차 전환 탭 = 밑줄형 탭(활성 코발트 하단 바) ─────────── */
+  .weeknav {
+    display: flex;
+    grid-template-columns: none;
+    gap: 0;
+    margin: 2px 0 4px;
+    padding: 0 2px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-bottom: 1px solid #E2E8F0;
+    background: transparent;
+  }
+  .weeknav::-webkit-scrollbar { display: none; }
+  .weeknav .wchip {
+    flex: 1 0 auto;
+    min-width: 62px;
+    min-height: 46px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+  }
+  .weeknav .wchip b { font-size: 13px; font-weight: 800; color: #64748B; }
+  .weeknav .wchip span { font-size: 9.5px; font-weight: 700; color: #94A3B8; margin-top: 0; }
+  .weeknav .wchip .dot { top: 8px; right: 9px; width: 5px; height: 5px; }
+  .weeknav .wchip[aria-current="true"] { background: transparent; border-color: transparent; box-shadow: none; }
+  .weeknav .wchip[aria-current="true"] b { color: #3B5BDB; font-weight: 800; }
+  .weeknav .wchip[aria-current="true"] span { color: #3B5BDB; font-weight: 700; }
+  .weeknav .wchip[aria-current="true"] .dot { display: none; }
+  .weeknav .wchip[aria-current="true"]::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: #3B5BDB;
+  }
+  .navlegend { margin: 8px 2px 12px; font-size: 10px; color: #94A3B8; gap: 4px 10px; }
+
+  /* ── 2. 참가자 현황(주차 현황) = 통합 화이트 리스트 ─────────────── */
+  #weekRows { display: flex; flex-direction: column; }
+  #weekRows .trow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name sum"
+      "bar bar"
+      "days days"
+      "meta meta";
+    column-gap: 10px;
+    row-gap: 8px;
+    align-items: center;
+    padding: 14px 0 13px;
+    border-bottom: 1px solid #F1F5F9;
+    border-radius: 0;
+    background: none;
+  }
+  #weekRows .trow:last-child { border-bottom: 0; padding-bottom: 6px; }
+  #weekRows .trow.lead {
+    margin: 0 -10px;
+    padding-left: 10px;
+    padding-right: 10px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(255, 249, 219, .9), rgba(255, 252, 240, .45) 62%, rgba(255, 255, 255, 0) 100%);
+  }
+  #weekRows .tname { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  #weekRows .trank {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #F1F5F9;
+    color: #64748B;
+    font-size: 10.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  #weekRows .trank.r1 { background: #FEF3C7; color: #B45309; }
+  #weekRows .tname .nm { font-size: 14px; font-weight: 800; color: #1E293B; letter-spacing: -.02em; }
+  #weekRows .tsum { text-align: right; line-height: 1.1; }
+  #weekRows .tsum b { font-size: 16px; font-weight: 800; color: #1E293B; letter-spacing: -.01em; }
+  #weekRows .tsum small { font-size: 10px; font-weight: 700; color: #94A3B8; margin-left: 2px; }
+  #weekRows .tsum em { display: block; font-size: 10px; font-weight: 700; color: #94A3B8; margin-top: 2px; }
+  #weekRows .tsum.hit em { color: #0B7A5B; }
+  #weekRows .tsum.miss em { color: #B42318; }
+  #weekRows .tsum.prog em { color: #B45309; }
+
+  #weekRows .tbar { grid-area: bar; height: 6px; border-radius: 999px; background: #EEF2FF; overflow: hidden; }
+  #weekRows .tbar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #8EA5F0, #3B5BDB); }
+  #weekRows .tsum.hit ~ .tbar i { background: linear-gradient(90deg, #43C59E, #0B7A5B); }
+  #weekRows .tsum.miss ~ .tbar i { background: linear-gradient(90deg, #F1998F, #C0392B); }
+
+  #weekRows .tdays { grid-area: days; gap: 4px; }
+  #weekRows .dc {
+    background: #F8FAFC;
+    border: 1px solid #F1F5F9;
+    border-radius: 9px;
+    padding: 5px 1px 4px;
+  }
+  #weekRows .dc.on { background: #FFFFFF; border-color: #EEF2FF; }
+  #weekRows .dc.locked { background: #F8FAFC; border-color: #F1F5F9; }
+  #weekRows .dc.today { background: #EEF2FF; border-color: #A5B4FC; }
+  #weekRows .dc b { font-size: 9px; color: #94A3B8; }
+  #weekRows .dc span { font-size: 11px; color: #1E293B; }
+  #weekRows .dc.empty span { color: #CBD5E1; }
+  #weekRows .dc.passday { background: #EEF2FF; border-color: #C7D2FE; }
+  #weekRows .dc.fineday { background: #FDECEA; border-color: #F2CFCA; }
+  #weekRows .trow.lead .dc { background: rgba(255, 255, 255, .72); border-color: rgba(241, 245, 249, .9); }
+  #weekRows .trow.lead .dc.today { background: rgba(238, 242, 255, .9); border-color: #A5B4FC; }
+  #weekRows .trow.lead .dc.passday { background: rgba(238, 242, 255, .92); border-color: #C7D2FE; }
+  #weekRows .trow.lead .dc.fineday { background: rgba(253, 236, 234, .92); border-color: #F2CFCA; }
+
+  .dc .dc-pass, .dc-pass, #weekRows .dc .dc-pass { background: #EEF2FF; border-color: #C7D2FE; color: #3B5BDB; }
+  .dc .dc-bang, .dc-bang, #weekRows .dc .dc-bang { background: #FDECEA; border-color: #F2CFCA; color: #B42318; }
+  #weekRows .dc .dc-pass, #weekRows .dc .dc-bang { font-weight: 800; }
+
+  #weekRows .tmeta { grid-area: meta; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  #weekRows .badge { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border: 0; border-radius: 999px; }
+  #weekRows .badge.hit { background: #E9F7F1; color: #0B7A5B; }
+  #weekRows .badge.miss { background: #FDECEA; color: #B42318; }
+  #weekRows .badge.prog { background: #FDF3E3; color: #B45309; }
+  #weekRows .badge.fut { background: #F1F5F9; color: #64748B; }
+  #weekRows .trun { font-size: 10.5px; font-weight: 700; color: #64748B; }
+  #weekRows .tpen {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    text-align: right;
+    line-height: 1.15;
+  }
+  #weekRows .tpen b { font-size: 12px; font-weight: 800; font-style: normal; }
+  #weekRows .tpen small { font-size: 9.5px; font-weight: 700; color: #94A3B8; }
+  #weekRows .tpen.exp b { color: #3B5BDB; }
+  #weekRows .tpen.conf b { color: #B42318; }
+  #weekRows .tpen.zero b { color: #0B7A5B; }
+  #weekRows .tpen.none b { color: #94A3B8; }
+
+  /* 월간·대시보드 순위 점·진행 바도 같은 결로 */
+  .mrank { background: #F1F5F9; color: #64748B; border-radius: 50%; }
+  .mrow.lead .mrank { background: #FEF3C7; color: #B45309; box-shadow: none; }
+  .mbar { height: 8px; background: #EEF2FF; }
+  #rankList .rk { width: 24px; height: 24px; border-radius: 50%; background: #F1F5F9; color: #64748B; font-size: 11px; }
+  #rankList .rk.g1 { background: #FEF3C7; color: #B45309; }
+  #rankList .rkbar { height: 8px; background: #EEF2FF; }
+
+  /* 인원 선택 칩 — 가벼운 테두리 */
+  .pchips { gap: 8px; }
+  .pchip { border: 1px solid #E2E8F0; border-radius: 14px; background: #FFFFFF; box-shadow: none; }
+  .pchip.on { border: 1.5px solid #3B5BDB; background: #EEF2FF; box-shadow: none; }
+
+  /* 인원 선택(내 기록 입력) = 참가자 리스트 — 통합 화이트 표면 + 1px 구분선 (#F1F5F9) */
+  #personChips {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0;
+    background: #FFFFFF;
+    border: 1px solid #F1F5F9;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  #personChips .pchip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 54px;
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid #F1F5F9;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+  }
+  #personChips .pchip:last-child { border-bottom: 0; }
+  #personChips .pchip .av { flex: 0 0 auto; width: 28px; height: 28px; font-size: 12px; background: #EEF2FF; color: #3B5BDB; }
+  #personChips .pchip .nm { flex: 1 1 auto; min-width: 0; font-size: 13.5px; color: #1E293B; text-align: left; }
+  #personChips .pchip .pen { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; text-align: right; white-space: normal; line-height: 1.25; }
+  #personChips .pchip .pen .exp { font-size: 11px; font-weight: 800; color: #B45309; }
+  #personChips .pchip .pen .conf { margin-top: 0; }
+  #personChips .pchip .pen .conf small { font-size: 9.5px; font-weight: 600; color: #94A3B8; opacity: 1; }
+  #personChips .pchip .pen .conf .cft { color: #B42318; font-weight: 800; }
+  #personChips .pchip .pl { position: static; order: 4; margin-left: 2px; font-size: 10.5px; opacity: .7; }
+  #personChips .pchip.on { background: #EEF2FF; border-bottom-color: #F1F5F9; box-shadow: none; }
+  #personChips .pchip.on .av { background: #3B5BDB; color: #FFFFFF; }
+  #personChips .pchip.on .nm, #personChips .pchip.on .pen { color: #3B5BDB; }
+  #personChips .pchip.on .pen .exp { color: #3B5BDB; }
+  #personChips .pchip.on .pen .conf small { color: #64748B; }
+
+  /* ── 3. 액션 CTA 클러스터 ────────────────────────────────────── */
+  #photoBox.photobox {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 14px 13px 13px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
+    box-shadow: 0 1px 2px rgba(30, 41, 59, .04), 0 12px 26px rgba(30, 41, 59, .05);
+  }
+  #photoBox .pb-cta { order: 1; display: flex; flex-direction: column; gap: 8px; }
+  #photoBox .pb-cta-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
+  #photoBox .pb-pick {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    padding: 10px 14px;
+    border: 1.5px solid #3B5BDB;
+    border-radius: 15px;
+    background: #3B5BDB;
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(59, 91, 219, .24);
+    text-align: center;
+  }
+  #photoBox #btnPhotoPick { min-height: 58px; border-radius: 16px; }
+  #photoBox .pb-pick .pb-pick-tx { align-items: center; text-align: center; gap: 0; }
+  #photoBox .pb-pick .pb-pick-t { font-size: 13px; font-weight: 800; letter-spacing: -.02em; }
+  #photoBox #btnPhotoPick .pb-pick-t { font-size: 15px; font-weight: 800; letter-spacing: -.025em; }
+  #photoBox #btnPhotoPick:not(.off) .pb-pick-t::after { content: " →"; }
+  #photoBox .pb-pick .pb-pick-ic { display: none; }
+  #photoBox .pb-pick .pb-pick-s { display: none; }
+  #photoBox .pb-pick:active { transform: scale(.985); }
+  #photoBox .pb-pick.off {
+    background: #F1F5F9;
+    border-color: #E2E8F0;
+    color: #94A3B8;
+    box-shadow: none;
+  }
+
+  /* 2열 보조 버튼 — 왼쪽: PASS(코발트 외곽선 실버튼 미러) · 오른쪽: 카메라(중립 외곽선) */
+  #photoBox .pb-pass-slot { display: flex; min-width: 0; }
+  #photoBox .pb-pass-slot:empty { display: none; }
+  #photoBox .pb-pass-slot:empty + .pb-pick { grid-column: 1 / -1; }
+  #photoBox .pb-pass-slot .passrow { grid-area: auto; display: flex; width: 100%; margin: 0; }
+  #photoBox .pb-pass-slot .prow-btn {
+    width: 100%;
+    min-height: 52px;
+    padding: 7px 8px;
+    flex-direction: column;
+    gap: 1px;
+    border: 1.5px solid #3B5BDB;
+    border-radius: 15px;
+    background: #FFFFFF;
+    color: #3B5BDB;
+    box-shadow: none;
+    text-align: center;
+  }
+  #photoBox .pb-pass-slot .prow-btn.ready:hover { background: #EEF2FF; }
+  #photoBox .pb-pass-slot .prow-btn.ready:active { transform: scale(.985); }
+  #photoBox .pb-pass-slot .prow-btn .pb-t { font-size: 11px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+  #photoBox .pb-pass-slot .prow-btn .pb-t em { margin-left: 1px; color: #3B5BDB; font-size: 9.5px; font-weight: 700; }
+  #photoBox .pb-pass-slot .prow-btn .pb-cd { color: #64748B; font-size: 8.5px; font-weight: 700; }
+  #photoBox .pb-pass-slot .prow-btn.off {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 8px;
+    background: #F8FAFC;
+    border-color: #E2E8F0;
+    color: #64748B;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  #photoBox .pb-pass-slot .prow-btn.off.done,
+  #photoBox .pb-pass-slot .prow-btn.off.ow,
+  #photoBox .pb-pass-slot .prow-btn.off.goal { background: #E9F7F1; border-color: #B7E4D2; color: #0B7A5B; }
+  #photoBox .pb-pass-slot .prow-btn.off.limit,
+  #photoBox .pb-pass-slot .prow-btn.off.closed { background: #FDF3E3; border-color: #F0DCBB; color: #B45309; }
+  #photoBox .pb-cta-row .pb-pick {
+    min-height: 52px;
+    padding: 8px 10px;
+    border-radius: 15px;
+    border: 1.5px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #334155;
+    box-shadow: none;
+  }
+  #photoBox .pb-cta-row .pb-pick .pb-pick-t { font-size: 11.5px; font-weight: 800; letter-spacing: -.03em; }
+  #photoBox .pb-cta-row .pb-pick.off { background: #F8FAFC; border-color: #E2E8F0; color: #94A3B8; }
+  body.cta-pass-on #dayList .passrow { display: none; }   /* 실제 PASS 버튼은 CTA 클러스터로 이동해 보인다 */
+
+  #photoBox .pb-preview { order: 2; }
+  #photoBox .pb-loading { order: 3; }
+  #photoBox .pb-msg { order: 4; }
+  #photoBox .pb-result { order: 5; }
+  #photoBox .pb-head { order: 6; margin-top: 12px; gap: 6px; }
+  #photoBox .pb-rules { order: 7; margin-top: 8px; color: #64748B; font-size: 10.5px; font-weight: 600; line-height: 1.55; }
+
+  /* ── 4. 접이식 규칙 요약 · 메타 푸터 · 하단 탭 인디케이터 ──────── */
+  .rule-accordion {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 0 14px;
+  }
+  .rule-accordion > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 4px 0;
+    list-style: none;
+    cursor: pointer;
+    color: #1E293B;
+    background: transparent;
+  }
+  .rule-accordion > summary::-webkit-details-marker { display: none; }
+  .rule-accordion > summary .ra-sum {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748B;
+    line-height: 1.35;
+  }
+  .rule-accordion > summary .ra-sum strong { font-size: 0; color: #1E293B; }
+  .rule-accordion > summary .ra-sum strong::before {
+    content: "규칙 요약 보기";
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: #1E293B;
+  }
+  .rule-accordion > summary .rule-sum { color: #64748B; font-size: 10.5px; font-weight: 600; }
+  .rule-accordion > summary .rule-sum::after { content: " · PASS 11:59"; }
+  .rule-accordion > summary .ra-more { flex: 0 0 auto; font-size: 0; color: transparent; }
+  .rule-accordion > summary .ra-arrow { display: inline-block; font-size: 12px; color: #3B5BDB; transition: transform .2s; }
+  .rule-accordion[open] > summary { border-bottom: 1px solid #F1F5F9; margin-bottom: 2px; }
+  .rule-accordion[open] > summary .ra-arrow { transform: rotate(180deg); }
+  .rule-accordion > .hint { padding: 10px 0 12px; color: #64748B; font-size: 11px; }
+
+  /* 최소 메타 푸터 */
+  .osaka-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 3px 8px;
+    padding: 6px 4px 12px;
+    color: #94A3B8;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    text-align: center;
+  }
+  .osaka-foot .of-live { display: inline-flex; align-items: center; gap: 5px; }
+  .osaka-foot .of-live i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #34D399; }
+  .osaka-foot .of-ver { color: #64748B; font-weight: 700; }
+
+  /* 하단(화면 전환) 탭 — 흰 바탕 + 활성 탭 상단 코발트 인디케이터 */
+  .tabs {
+    background: rgba(255, 255, 255, .94);
+    border: 1px solid #E2E8F0;
+    border-radius: 22px;
+    padding: 4px;
+    gap: 0;
+    box-shadow: 0 12px 30px rgba(30, 41, 59, .14);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
+  .tabs button {
+    position: relative;
+    border-radius: 12px;
+    background: transparent;
+    color: #64748B;
+    font-weight: 700;
+    box-shadow: none;
+  }
+  .tabs button[aria-selected="true"] {
+    background: transparent;
+    color: #3B5BDB;
+    font-weight: 800;
+    box-shadow: none;
+  }
+  .tabs button[aria-selected="true"]::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 26%;
+    right: 26%;
+    height: 3px;
+    border-radius: 3px;
+    background: #3B5BDB;
+  }
+  @media (max-width: 640px) {
+    .tabs { padding: 2px 4px; }
+  }
+
+  /* 넓은 화면(≥960px): 주차 탭을 맨 위로 옮긴 뒤 첫 카드의 전체 폭 유지 */
+  @media (min-width: 960px) {
+    #view-input > .weeknav, #view-input > .navlegend { grid-column: 1 / -1; }
+    #view-input > .card:nth-of-type(3) { grid-column: 1 / -1; }
+  }
+}
+</style>
 </head>
 <body>
 <div class="loadveil" id="loadVeil" role="status" aria-live="polite">
@@ -2732,7 +3325,12 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
 <header class="hero">
   <div class="wrap">
     <div class="hero-top">
-      <h1>🏃 오사카챌린지</h1>
+      <h1>🏃 오사카챌린지<span class="hero-wk" id="heroWeek"></span></h1>
+      <div class="syncbar">
+        <button class="syncbtn" id="btnSync" type="button" aria-label="서버(구글 시트)에서 최신 데이터 새로고침">↻ 새로고침</button>
+        <span class="syncdot" id="syncDot" aria-hidden="true"></span>
+        <span class="syncmeta" id="syncMeta">시트 연결 중 …</span>
+      </div>
       <span class="pill">13주 · 주 25km</span>
       <span class="pill" id="pillPen">주 25km + 오운완 5회 달성 → ₩0</span>
       <span class="pill" id="pillDeduct">미달 시 오운완 1회당 ₩2,000 차감</span>
@@ -2749,10 +3347,12 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       <div class="hs"><div class="k">예상 벌금(오운완 기준)</div><div class="v" id="hsPen">–</div><div class="s" id="hsPenSub">확정 예정 – · 확정 –</div></div>
       <div class="hs"><div class="k">오늘 입력</div><div class="v" id="hsToday">0<small>/–</small></div><div class="s" id="hsTodaySub">–</div></div>
     </div>
-    <div class="syncbar">
-      <button class="syncbtn" id="btnSync" type="button" aria-label="서버(구글 시트)에서 최신 데이터 새로고침">↻ 새로고침</button>
-      <span class="syncdot" id="syncDot" aria-hidden="true"></span>
-      <span class="syncmeta" id="syncMeta">시트 연결 중 …</span>
+    <div class="hero-prog" id="heroProg">
+      <div class="hp-top">
+        <span class="hp-lbl" id="heroProgLbl">주간 목표 달성률</span>
+        <span class="hp-val" id="heroProgVal">–</span>
+      </div>
+      <div class="hp-track" aria-hidden="true"><i id="heroProgBar"></i></div>
     </div>
     <div class="netalert hidden" id="netAlert" role="alert"></div>
   </div>
@@ -2770,6 +3370,9 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
 
   <!-- ══════════ 개인별 입력 ══════════ -->
   <section id="view-input" role="tabpanel" aria-labelledby="tab-input">
+    <div class="weeknav" id="weekNav"></div>
+    <div class="navlegend" aria-label="주차 점 범례"><span><i style="background:var(--green)"></i>달성</span><span><i style="background:var(--amber)"></i>진행·입력 중</span><span><i style="background:var(--red)"></i>마감 미달</span><span><i style="background:#CBD5E1"></i>예정·기록 없음</span></div>
+
     <div class="card">
       <div class="chead">
         <div>
@@ -2781,9 +3384,6 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       <div class="pchips" id="personChips"></div>
       <div class="inmeta" id="inMeta"></div>
     </div>
-
-    <div class="weeknav" id="weekNav"></div>
-    <div class="navlegend" aria-label="주차 점 범례"><span><i style="background:var(--green)"></i>달성</span><span><i style="background:var(--amber)"></i>진행·입력 중</span><span><i style="background:var(--red)"></i>마감 미달</span><span><i style="background:#CBD5E1"></i>예정·기록 없음</span></div>
 
     <div class="card">
       <div class="chead">
@@ -2817,21 +3417,26 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       <div class="passbox hidden" id="passBox" role="status" aria-live="polite"></div>
 
       <div class="photobox hidden" id="photoBox">
+        <input type="file" id="photoInput" accept="image/*" class="pofile" aria-label="갤러리에서 운동 화면 사진 선택">
+        <input type="file" id="photoCameraInput" accept="image/*" capture="environment" class="pofile" aria-label="카메라로 운동 화면 사진 촬영">
+        <div class="pb-cta">
+          <button type="button" class="pb-pick" id="btnPhotoPick">
+            <span class="pb-pick-ic" aria-hidden="true">🖼️</span>
+            <span class="pb-pick-tx"><span class="pb-pick-t">갤러리에서 선택</span><span class="pb-pick-s">스크린샷도 됩니다 · 최대 1280px 자동 압축</span></span>
+          </button>
+          <div class="pb-cta-row">
+            <div class="pb-pass-slot" id="ctaPassSlot"></div>
+            <button type="button" class="pb-pick pb-pick-cam" id="btnPhotoCamera">
+              <span class="pb-pick-ic" aria-hidden="true">📷</span>
+              <span class="pb-pick-tx"><span class="pb-pick-t">카메라로 촬영</span><span class="pb-pick-s">운동 화면을 바로 찍어 인증합니다</span></span>
+            </button>
+          </div>
+        </div>
         <div class="pb-head">
           <span class="pobadge" id="photoOnlyBadge">📷 사진 인증 전용</span>
           <span class="pb-sub">운동 화면(<b>날짜·거리·시간</b>이 보이는 사진)을 올리면 무료 OCR이 자동 판독합니다</span>
         </div>
         <div class="pb-rules"><b>날짜 · 거리 · 시간 모두 필수</b>(달리기) — 날짜 없이 거리·시간만 있는 사진은 저장 불가 · 기타운동은 <b>날짜 + 시간(30분 이상) 필수</b>(거리는 있으면 표시) · <b>사진 첨부 필수</b>(자동 판독이 안 되면 <b>숫자 직접 입력</b>으로 저장) · 오늘(KST)만</div>
-        <input type="file" id="photoInput" accept="image/*" class="pofile" aria-label="갤러리에서 운동 화면 사진 선택">
-        <input type="file" id="photoCameraInput" accept="image/*" capture="environment" class="pofile" aria-label="카메라로 운동 화면 사진 촬영">
-        <button type="button" class="pb-pick" id="btnPhotoPick">
-          <span class="pb-pick-ic" aria-hidden="true">🖼️</span>
-          <span class="pb-pick-tx"><span class="pb-pick-t">갤러리에서 선택</span><span class="pb-pick-s">스크린샷도 됩니다 · 최대 1280px 자동 압축</span></span>
-        </button>
-        <button type="button" class="pb-pick pb-pick-cam" id="btnPhotoCamera">
-          <span class="pb-pick-ic" aria-hidden="true">📷</span>
-          <span class="pb-pick-tx"><span class="pb-pick-t">카메라로 촬영</span><span class="pb-pick-s">운동 화면을 바로 찍어 인증합니다</span></span>
-        </button>
         <div class="pb-preview hidden" id="photoPreview"><img id="photoPreviewImg" alt="선택한 인증 사진 미리보기"></div>
         <div class="pb-loading hidden" id="photoLoading" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span> 사진 판독 중...</div>
         <div class="pb-msg hidden" id="photoMsg" role="alert"></div>
@@ -3082,6 +3687,10 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       <span id="saveState">서버 연결 중 …</span>
     </div>
   </div>
+  <footer class="osaka-foot" id="osakaFoot">
+    <span class="of-live"><i aria-hidden="true"></i><span id="footSync">Google Sheets 실시간</span></span>
+    <span class="of-ver">v5.3 코발트</span>
+  </footer>
 </main>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -4578,6 +5187,7 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     if (!isFinite(w)) return;
     cur = w;
     renderNavs();
+    renderHero();
     if (view === "input") renderInput(true);
     else if (view === "week") renderWeek();
   }
@@ -5374,11 +5984,11 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
 
   btnPrevWeek.addEventListener("click", function(){
     if (cur <= 0) return;
-    cur--; renderNavs(); renderInput(true);
+    cur--; renderNavs(); renderInput(true); renderHero();
   });
   btnNextWeek.addEventListener("click", function(){
     if (cur >= WEEK_COUNT - 1) return;
-    cur++; renderNavs(); renderInput(true);
+    cur++; renderNavs(); renderInput(true); renderHero();
   });
 
   /* ═══════════════════════ 주차 현황 (팀) ═══════════════════════ */
@@ -5529,20 +6139,35 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
               + (passDay ? '<em class="dc-pass">PASS</em>' : '')
               + (fineDay ? '<em class="dc-bang">꽝</em>' : '') + '</div>';
       }
+      var rk = 1;
+      for (var q = 0; q < PEOPLE.length; q++){ if (weekSum(w, q) > rec.sum) rk++; }
+      var barW = Math.max(0, Math.min(100, rec.rate * 100));
+      var penStack;
+      if (rec.penType === "expected"){
+        penStack = '<b>예상 ' + fmtWon(rec.penalty) + '</b><small>확정 예정 ' + fmtWon(rec.confirmedIfClosed) + '</small>';
+      } else if (rec.penType === "confirmed"){
+        penStack = '<b>확정 ' + fmtWon(rec.penalty) + '</b><small>주간 확정 벌금</small>';
+      } else if (rec.status === "hit"){
+        penStack = '<b>확정 ' + fmtWon(0) + '</b><small>예상 ' + fmtWon(0) + '</small>';
+      } else {
+        penStack = '<b>예상 –</b><small>확정 –</small>';
+      }
       html += '<div class="trow' + (isLeader ? ' lead' : '') + '" data-p="' + p + '" role="button" tabindex="0" aria-label="' + PEOPLE[p] + ' ' + (w + 1) + '주차'
         + (isLeader ? ' 1위 ' + fmtKm(rec.sum) + 'km' : '') + ' 상세 입력으로 이동">'
         + (isLeader ? wreathMarkup(p) : '')
         + '<div class="tname">'
+        + '<span class="trank' + (rk === 1 ? ' r1' : '') + '" aria-hidden="true">' + rk + '</span>'
         + '<span class="nm">' + PEOPLE[p] + '</span>'
         + '</div>'
         + '<div class="tsum ' + rec.status + '"><b>' + fmtKm(rec.sum) + '</b><small>km</small><em>' + fmtPct(rec.rate) + '%</em></div>'
+        + '<div class="tbar" aria-hidden="true"><i style="width:' + barW.toFixed(1) + '%"></i></div>'
         + '<div class="tdays">' + cells + '</div>'
         + '<div class="tmeta">'
         + (isLeader ? '<span class="leader-pill">' + leadPill + '</span><span class="leader-gap">' + leadGap + '</span>' : '')
         + '<span class="badge ' + si.cls + '">' + si.text + '</span>'
         + '<span class="trun">오운완 ' + rec.ow + '회</span>'
         + stampGroupHtml(rec.ow, "", "tstamp")
-        + '<span class="tpen ' + pi.cls + '">' + pi.text + '</span></div>'
+        + '<span class="tpen ' + pi.cls + '">' + penStack + '</span></div>'
         + '</div>';
     }
     weekRows.innerHTML = html;
@@ -6064,6 +6689,18 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
       el.innerHTML = '–';
       document.getElementById("hsTodaySub").textContent = "챌린지 기간 외";
     }
+    /* 히어로 주차 라벨 · 주간 팀 진행 바 (redesign v2) */
+    var hw = document.getElementById("heroWeek");
+    if (hw) hw.textContent = " · " + (cur + 1) + "주차" + (curD && curD.w === cur ? " (D-" + Math.max(0, DAYS - 1 - curD.d) + ")" : "");
+    var twk = teamWeek(cur);
+    var hGoal = state.target * PEOPLE.length;
+    var hPct = hGoal > 0 ? Math.max(0, Math.min(100, (twk.sum / hGoal) * 100)) : 0;
+    var hLbl = document.getElementById("heroProgLbl");
+    if (hLbl) hLbl.textContent = "주간 목표 달성률 · " + twk.hits + "/" + PEOPLE.length + "명 완료";
+    var hVal = document.getElementById("heroProgVal");
+    if (hVal) hVal.textContent = Math.round(hPct) + "%";
+    var hBar = document.getElementById("heroProgBar");
+    if (hBar) hBar.style.width = hPct.toFixed(1) + "%";
   }
 
   /* ═══════════════════════ 실시간 시계 · 잠금 전환 ═══════════════════════ */
@@ -7142,6 +7779,51 @@ table.dtab td { padding: 8px 6px; border-bottom-color: var(--line); }
     if (document.hidden || loadingData || hasPendingSaves() || settingsTimer || isTyping()) return;
     fetchAll(false);
   }, AUTO_SYNC_MS);
+})();
+</script>
+<script>
+/* ── osaka-redesign-v2 보조 · 기존 스크립트는 그대로 두고 화면 표시만 이어 준다 ── */
+(function(){
+  "use strict";
+  /* 하단 메타 푸터: 시트 동기화 상태(마지막 동기화 시각)를 푸터에 미러 */
+  var syncMeta = document.getElementById("syncMeta");
+  var footSync = document.getElementById("footSync");
+  if (syncMeta && footSync){
+    var mirrorSync = function(){
+      var t = String(syncMeta.textContent || "").replace(/\s+/g, " ").trim();
+      footSync.textContent = t ? ("Google Sheets 실시간 · " + t.replace(/^연결됨 · /, "")) : "Google Sheets 실시간";
+    };
+    try{ new MutationObserver(mirrorSync).observe(syncMeta, { childList: true, characterData: true, subtree: true }); }catch(e){}
+    mirrorSync();
+  }
+  /* PASS 사용 버튼: 오늘 행의 실제 버튼(.passrow)을 CTA 2열 슬롯에 그대로 미러하고 클릭을 위임 */
+  var dayListEl = document.getElementById("dayList");
+  var passSlot = document.getElementById("ctaPassSlot");
+  var photoBoxEl = document.getElementById("photoBox");
+  if (dayListEl && passSlot && photoBoxEl){
+    var lastPassHtml = null, lastOn = null;
+    var syncPassSlot = function(){
+      var real = dayListEl.querySelector(".passrow");
+      var html = real ? real.innerHTML : "";
+      if (html !== lastPassHtml){ lastPassHtml = html; passSlot.innerHTML = html; }
+      var on = !!html && !photoBoxEl.classList.contains("hidden");
+      if (on !== lastOn){
+        lastOn = on;
+        document.body.classList.toggle("cta-pass-on", on);
+      }
+    };
+    try{
+      new MutationObserver(syncPassSlot).observe(dayListEl, { childList: true, subtree: true });
+      new MutationObserver(syncPassSlot).observe(photoBoxEl, { attributes: true, attributeFilter: ["class"] });
+    }catch(e){}
+    passSlot.addEventListener("click", function(e){
+      var t = e.target;
+      if (!t || !t.closest || !t.closest("[data-passday]")) return;
+      var realBtn = dayListEl.querySelector(".passrow .prow-btn.ready[data-passday]");
+      if (realBtn && !realBtn.disabled) realBtn.click();
+    });
+    syncPassSlot();
+  }
 })();
 </script>
 </body>
